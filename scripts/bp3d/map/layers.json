@@ -1,0 +1,1115 @@
+{
+  "layers": [
+    {
+      "key": "skin",
+      "name": "Skin",
+      "concepts": ["FMA7163"],
+      "triangleBudget": 90000,
+      "byteBudget": 1572864,
+      "parts": [
+        {
+          "slug": "whole-body",
+          "name": "Skin"
+        }
+      ]
+    },
+    {
+      "key": "skeleton",
+      "name": "Skeleton",
+      "concepts": ["FMA5018", "FMA7485", "FMA7591", "FMA10446", "FMA55107"],
+      "triangleBudget": 180000,
+      "byteBudget": 3145728,
+      "parts": [
+        {
+          "slug": "skull",
+          "name": "Skull",
+          "match": "(frontal|occipital|sphenoid|temporal|parietal|zygomatic|lacrimal|nasal) bone|maxilla|palatine bone|nasal concha|^ethmoid|^vomer|nasal cartilage|alar cartilage|malleus|incus|stapes"
+        },
+        {
+          "slug": "mandible",
+          "name": "Mandible",
+          "match": "^mandible$"
+        },
+        {
+          "slug": "hyoid",
+          "name": "Hyoid bone",
+          "match": "^hyoid"
+        },
+        {
+          "slug": "intervertebral-discs",
+          "name": "Intervertebral discs",
+          "match": "intervertebral dis"
+        },
+        {
+          "slug": "cervical-spine",
+          "name": "Cervical vertebrae",
+          "match": "\\b(atlas|axis)\\b|cervical vertebra"
+        },
+        {
+          "slug": "thoracic-spine",
+          "name": "Thoracic vertebrae",
+          "match": "thoracic vertebra"
+        },
+        {
+          "slug": "lumbar-spine",
+          "name": "Lumbar vertebrae",
+          "match": "lumbar vertebra"
+        },
+        {
+          "slug": "sacrum-coccyx",
+          "name": "Sacrum and coccyx",
+          "match": "sacrum|coccy"
+        },
+        {
+          "slug": "sternum",
+          "name": "Sternum",
+          "match": "^manubrium|body of sternum|xiphoid|^sternum"
+        },
+        {
+          "slug": "ribs-left",
+          "name": "Left ribs and costal cartilages",
+          "match": "^left .*(\\brib$|costal cartilage)"
+        },
+        {
+          "slug": "ribs-right",
+          "name": "Right ribs and costal cartilages",
+          "match": "^right .*(\\brib$|costal cartilage)"
+        },
+        {
+          "slug": "clavicle-left",
+          "name": "Left clavicle",
+          "match": "^left clavicle"
+        },
+        {
+          "slug": "clavicle-right",
+          "name": "Right clavicle",
+          "match": "^right clavicle"
+        },
+        {
+          "slug": "scapula-left",
+          "name": "Left scapula",
+          "match": "^left scapula"
+        },
+        {
+          "slug": "scapula-right",
+          "name": "Right scapula",
+          "match": "^right scapula"
+        },
+        {
+          "slug": "humerus-left",
+          "name": "Left humerus",
+          "match": "^left humerus"
+        },
+        {
+          "slug": "humerus-right",
+          "name": "Right humerus",
+          "match": "^right humerus"
+        },
+        {
+          "slug": "radius-left",
+          "name": "Left radius",
+          "match": "^left radius"
+        },
+        {
+          "slug": "radius-right",
+          "name": "Right radius",
+          "match": "^right radius"
+        },
+        {
+          "slug": "ulna-left",
+          "name": "Left ulna",
+          "match": "^left ulna$"
+        },
+        {
+          "slug": "ulna-right",
+          "name": "Right ulna",
+          "match": "^right ulna$"
+        },
+        {
+          "slug": "hip-bone-left",
+          "name": "Left hip bone",
+          "match": "^left hip bone"
+        },
+        {
+          "slug": "hip-bone-right",
+          "name": "Right hip bone",
+          "match": "^right hip bone"
+        },
+        {
+          "slug": "femur-left",
+          "name": "Left femur",
+          "match": "^left femur"
+        },
+        {
+          "slug": "femur-right",
+          "name": "Right femur",
+          "match": "^right femur"
+        },
+        {
+          "slug": "patella-left",
+          "name": "Left patella",
+          "match": "^left patella"
+        },
+        {
+          "slug": "patella-right",
+          "name": "Right patella",
+          "match": "^right patella"
+        },
+        {
+          "slug": "tibia-left",
+          "name": "Left tibia",
+          "match": "^left tibia"
+        },
+        {
+          "slug": "tibia-right",
+          "name": "Right tibia",
+          "match": "^right tibia"
+        },
+        {
+          "slug": "fibula-left",
+          "name": "Left fibula",
+          "match": "^left fibula"
+        },
+        {
+          "slug": "fibula-right",
+          "name": "Right fibula",
+          "match": "^right fibula"
+        },
+        {
+          "slug": "hand-left",
+          "name": "Bones of the left hand",
+          "zone": {
+            "x": [0.9, 3],
+            "y": [-1.5, 0.3]
+          }
+        },
+        {
+          "slug": "hand-right",
+          "name": "Bones of the right hand",
+          "zone": {
+            "x": [-3, -0.9],
+            "y": [-1.5, 0.3]
+          }
+        },
+        {
+          "slug": "foot-left",
+          "name": "Bones of the left foot",
+          "zone": {
+            "x": [0, 3],
+            "y": [-5.1, -4.4]
+          }
+        },
+        {
+          "slug": "foot-right",
+          "name": "Bones of the right foot",
+          "zone": {
+            "x": [-3, 0],
+            "y": [-5.1, -4.4]
+          }
+        },
+        {
+          "slug": "larynx-cartilages",
+          "name": "Cartilages of the larynx",
+          "match": "cricoid|arytenoid|corniculate|cuneiform cartilage|thyroid cartilage|epiglott"
+        }
+      ],
+      "fallback": "other",
+      "fallbackName": "Other bones and cartilages"
+    },
+    {
+      "key": "arteries",
+      "name": "Arteries",
+      "concepts": ["FMA50720", "FMA3734"],
+      "triangleBudget": 110000,
+      "byteBudget": 1572864,
+      "parts": [
+        {
+          "slug": "aorta",
+          "name": "Aorta",
+          "concepts": ["FMA3734"]
+        },
+        {
+          "slug": "coronary",
+          "name": "Coronary arteries",
+          "match": "coronary|interventricular|marginal|diagonal|circumflex branch|sinoatrial|atrioventricular|conus"
+        },
+        {
+          "slug": "pulmonary",
+          "name": "Pulmonary arteries",
+          "match": "pulmonary|segmental artery|lingular|lobar artery|basal artery|apical artery|apicoposterior|superior artery"
+        },
+        {
+          "slug": "head-neck",
+          "name": "Arteries of the head and neck",
+          "zone": {
+            "y": [3.4, 6]
+          }
+        },
+        {
+          "slug": "upper-limb-left",
+          "name": "Arteries of the left upper limb",
+          "zone": {
+            "x": [0.85, 3],
+            "y": [-1.5, 3.4]
+          }
+        },
+        {
+          "slug": "upper-limb-right",
+          "name": "Arteries of the right upper limb",
+          "zone": {
+            "x": [-3, -0.85],
+            "y": [-1.5, 3.4]
+          }
+        },
+        {
+          "slug": "thorax",
+          "name": "Arteries of the thorax",
+          "zone": {
+            "y": [2.1, 3.4]
+          }
+        },
+        {
+          "slug": "abdomen",
+          "name": "Arteries of the abdomen",
+          "zone": {
+            "y": [0.95, 2.1]
+          }
+        },
+        {
+          "slug": "pelvis",
+          "name": "Arteries of the pelvis",
+          "zone": {
+            "y": [-0.2, 0.95]
+          }
+        },
+        {
+          "slug": "lower-limb-left",
+          "name": "Arteries of the left lower limb",
+          "zone": {
+            "x": [0, 3],
+            "y": [-5.2, -0.2]
+          }
+        },
+        {
+          "slug": "lower-limb-right",
+          "name": "Arteries of the right lower limb",
+          "zone": {
+            "x": [-3, 0],
+            "y": [-5.2, -0.2]
+          }
+        }
+      ],
+      "fallback": "other",
+      "fallbackName": "Other arteries"
+    },
+    {
+      "key": "veins",
+      "name": "Veins",
+      "concepts": ["FMA50723", "FMA10951", "FMA4720", "FMA50735"],
+      "triangleBudget": 110000,
+      "byteBudget": 1572864,
+      "parts": [
+        {
+          "slug": "venae-cavae",
+          "name": "Venae cavae",
+          "concepts": ["FMA10951", "FMA4720"]
+        },
+        {
+          "slug": "portal",
+          "name": "Hepatic portal vein",
+          "concepts": ["FMA50735"]
+        },
+        {
+          "slug": "cardiac",
+          "name": "Cardiac veins",
+          "match": "cardiac vein|coronary sinus|posterior vein of left ventricle|marginal vein"
+        },
+        {
+          "slug": "pulmonary",
+          "name": "Pulmonary veins",
+          "match": "pulmonary vein|segmental vein|lingular vein|basal vein|apical vein|apicoposterior|subsegmental"
+        },
+        {
+          "slug": "head-neck",
+          "name": "Veins of the head and neck",
+          "zone": {
+            "y": [3.4, 6]
+          }
+        },
+        {
+          "slug": "upper-limb-left",
+          "name": "Veins of the left upper limb",
+          "zone": {
+            "x": [0.85, 3],
+            "y": [-1.5, 3.4]
+          }
+        },
+        {
+          "slug": "upper-limb-right",
+          "name": "Veins of the right upper limb",
+          "zone": {
+            "x": [-3, -0.85],
+            "y": [-1.5, 3.4]
+          }
+        },
+        {
+          "slug": "thorax",
+          "name": "Veins of the thorax",
+          "zone": {
+            "y": [2.1, 3.4]
+          }
+        },
+        {
+          "slug": "abdomen",
+          "name": "Veins of the abdomen",
+          "zone": {
+            "y": [0.95, 2.1]
+          }
+        },
+        {
+          "slug": "pelvis",
+          "name": "Veins of the pelvis",
+          "zone": {
+            "y": [-0.2, 0.95]
+          }
+        },
+        {
+          "slug": "lower-limb-left",
+          "name": "Veins of the left lower limb",
+          "zone": {
+            "x": [0, 3],
+            "y": [-5.2, -0.2]
+          }
+        },
+        {
+          "slug": "lower-limb-right",
+          "name": "Veins of the right lower limb",
+          "zone": {
+            "x": [-3, 0],
+            "y": [-5.2, -0.2]
+          }
+        }
+      ],
+      "fallback": "other",
+      "fallbackName": "Other veins"
+    },
+    {
+      "key": "muscles",
+      "name": "Muscles",
+      "concepts": ["FMA5022"],
+      "exclude": ["FMA7088"],
+      "triangleBudget": 240000,
+      "byteBudget": 4194304,
+      "parts": [
+        {
+          "slug": "head-neck",
+          "name": "Muscles of the head and neck",
+          "zone": {
+            "y": [3.35, 6]
+          }
+        },
+        {
+          "slug": "upper-limb-left",
+          "name": "Muscles of the left upper limb",
+          "zone": {
+            "x": [0.8, 3],
+            "y": [-1.5, 3.35]
+          }
+        },
+        {
+          "slug": "upper-limb-right",
+          "name": "Muscles of the right upper limb",
+          "zone": {
+            "x": [-3, -0.8],
+            "y": [-1.5, 3.35]
+          }
+        },
+        {
+          "slug": "back",
+          "name": "Muscles of the back",
+          "zone": {
+            "y": [0.6, 3.35],
+            "z": [-3, -0.25]
+          }
+        },
+        {
+          "slug": "thorax",
+          "name": "Muscles of the thorax",
+          "zone": {
+            "y": [2, 3.35]
+          }
+        },
+        {
+          "slug": "abdomen",
+          "name": "Muscles of the abdomen",
+          "zone": {
+            "y": [0.6, 2]
+          }
+        },
+        {
+          "slug": "hip-pelvis",
+          "name": "Muscles of the hip and pelvis",
+          "zone": {
+            "y": [-0.3, 0.6]
+          }
+        },
+        {
+          "slug": "lower-limb-left",
+          "name": "Muscles of the left lower limb",
+          "zone": {
+            "x": [0, 3],
+            "y": [-5.2, -0.3]
+          }
+        },
+        {
+          "slug": "lower-limb-right",
+          "name": "Muscles of the right lower limb",
+          "zone": {
+            "x": [-3, 0],
+            "y": [-5.2, -0.3]
+          }
+        }
+      ],
+      "fallback": "other",
+      "fallbackName": "Other muscles"
+    },
+    {
+      "key": "nerves",
+      "name": "Nerves",
+      "concepts": ["FMA65132", "FMA5865"],
+      "triangleBudget": 70000,
+      "byteBudget": 1572864,
+      "parts": [
+        {
+          "slug": "orbital-cranial-nerves",
+          "name": "Cranial nerves of the orbit",
+          "match": "."
+        }
+      ],
+      "procedural": [
+        {
+          "slug": "spinal-cord",
+          "name": "Spinal cord",
+          "kind": "tube",
+          "radius": [0.05, 0.028],
+          "segments": 14,
+          "points": [
+            {
+              "canal": "FJ3176",
+              "v": 1,
+              "offset": [0, 0.1, 0]
+            },
+            {
+              "canal": "FJ3176",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3161",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3167",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3172",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3160",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3166",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3171",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3174",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3154",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3156",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3157",
+              "v": 0.5
+            },
+            {
+              "canal": "FJ3159",
+              "v": 0.85
+            }
+          ]
+        },
+        {
+          "slug": "median-nerve-left",
+          "name": "Left median nerve",
+          "mirror": "median-nerve-right",
+          "mirrorName": "Right median nerve",
+          "kind": "tube",
+          "radius": [0.018, 0.012],
+          "points": [
+            {
+              "canal": "FJ3172",
+              "v": 0.6,
+              "offset": [0.12, 0, 0.06]
+            },
+            {
+              "at": "FJ3237",
+              "u": [0.55, 0.3, 0.4],
+              "offset": [0, -0.07, 0]
+            },
+            {
+              "at": "FJ3262",
+              "u": [0.12, 0.85, 0.55]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.55,
+              "offset": [-0.07, 0, 0.05]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.05,
+              "offset": [-0.02, 0, 0.07]
+            },
+            {
+              "mean": [
+                {
+                  "along": "FJ3277",
+                  "t": 0.6
+                },
+                {
+                  "along": "FJ3286",
+                  "t": 0.6
+                }
+              ],
+              "offset": [0, 0, 0.06]
+            },
+            {
+              "mean": [
+                {
+                  "along": "FJ3277",
+                  "t": 0.05
+                },
+                {
+                  "along": "FJ3286",
+                  "t": 0.05
+                }
+              ],
+              "offset": [0, 0, 0.05]
+            },
+            {
+              "along": "FJ3246",
+              "t": 0.5,
+              "offset": [0, 0, 0.05]
+            }
+          ]
+        },
+        {
+          "slug": "ulnar-nerve-left",
+          "name": "Left ulnar nerve",
+          "mirror": "ulnar-nerve-right",
+          "mirrorName": "Right ulnar nerve",
+          "kind": "tube",
+          "radius": [0.016, 0.011],
+          "points": [
+            {
+              "canal": "FJ3172",
+              "v": 0.6,
+              "offset": [0.12, 0, 0.06]
+            },
+            {
+              "at": "FJ3237",
+              "u": [0.55, 0.3, 0.4],
+              "offset": [0, -0.07, 0]
+            },
+            {
+              "at": "FJ3262",
+              "u": [0.12, 0.85, 0.55]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.5,
+              "offset": [-0.09, 0, -0.02]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.03,
+              "offset": [-0.1, 0, -0.05]
+            },
+            {
+              "along": "FJ3286",
+              "t": 0.55,
+              "offset": [-0.03, 0, 0.04]
+            },
+            {
+              "along": "FJ3286",
+              "t": 0.03,
+              "offset": [-0.01, 0, 0.05]
+            },
+            {
+              "along": "FJ3246",
+              "t": 0.5,
+              "offset": [-0.08, 0, 0.04]
+            }
+          ]
+        },
+        {
+          "slug": "radial-nerve-left",
+          "name": "Left radial nerve",
+          "mirror": "radial-nerve-right",
+          "mirrorName": "Right radial nerve",
+          "kind": "tube",
+          "radius": [0.018, 0.011],
+          "points": [
+            {
+              "canal": "FJ3172",
+              "v": 0.6,
+              "offset": [0.12, 0, 0.06]
+            },
+            {
+              "at": "FJ3237",
+              "u": [0.55, 0.3, 0.4],
+              "offset": [0, -0.07, 0]
+            },
+            {
+              "at": "FJ3262",
+              "u": [0.12, 0.85, 0.55]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.62,
+              "offset": [0, 0, -0.08]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.35,
+              "offset": [0.07, 0, -0.03]
+            },
+            {
+              "along": "FJ3262",
+              "t": 0.04,
+              "offset": [0.08, 0, 0.03]
+            },
+            {
+              "along": "FJ3277",
+              "t": 0.6,
+              "offset": [0.03, 0, 0.03]
+            },
+            {
+              "along": "FJ3277",
+              "t": 0.05,
+              "offset": [0.03, 0, 0.04]
+            },
+            {
+              "along": "FJ3246",
+              "t": 0.8,
+              "offset": [0.07, 0, 0.03]
+            }
+          ]
+        },
+        {
+          "slug": "femoral-nerve-left",
+          "name": "Left femoral nerve",
+          "mirror": "femoral-nerve-right",
+          "mirrorName": "Right femoral nerve",
+          "kind": "tube",
+          "radius": [0.02, 0.012],
+          "points": [
+            {
+              "canal": "FJ3159",
+              "v": 0.5,
+              "offset": [0.1, -0.05, 0.08]
+            },
+            {
+              "at": "FJ3288",
+              "u": [0.45, 0.6, 0.7]
+            },
+            {
+              "at": "FJ3288",
+              "u": [0.55, 0.3, 0.95]
+            },
+            {
+              "along": "FJ3259",
+              "t": 0.85,
+              "offset": [-0.03, 0, 0.13]
+            },
+            {
+              "along": "FJ3259",
+              "t": 0.6,
+              "offset": [-0.03, 0, 0.11]
+            }
+          ]
+        },
+        {
+          "slug": "sciatic-nerve-left",
+          "name": "Left sciatic nerve",
+          "mirror": "sciatic-nerve-right",
+          "mirrorName": "Right sciatic nerve",
+          "kind": "tube",
+          "radius": [0.03, 0.024],
+          "points": [
+            {
+              "at": "FJ3393",
+              "u": [0.7, 0.6, 0.55]
+            },
+            {
+              "at": "FJ3288",
+              "u": [0.35, 0.45, 0.2]
+            },
+            {
+              "along": "FJ3259",
+              "t": 0.9,
+              "offset": [0, 0, -0.11]
+            },
+            {
+              "along": "FJ3259",
+              "t": 0.6,
+              "offset": [0, 0, -0.11]
+            },
+            {
+              "along": "FJ3259",
+              "t": 0.2,
+              "offset": [0, 0, -0.1]
+            },
+            {
+              "along": "FJ3259",
+              "t": 0.02,
+              "offset": [0, 0, -0.1]
+            }
+          ]
+        },
+        {
+          "slug": "tibial-nerve-left",
+          "name": "Left tibial nerve",
+          "mirror": "tibial-nerve-right",
+          "mirrorName": "Right tibial nerve",
+          "kind": "tube",
+          "radius": [0.02, 0.012],
+          "points": [
+            {
+              "along": "FJ3259",
+              "t": 0.02,
+              "offset": [0, 0, -0.1]
+            },
+            {
+              "along": "FJ3282",
+              "t": 0.6,
+              "offset": [0, 0, -0.1]
+            },
+            {
+              "along": "FJ3282",
+              "t": 0.1,
+              "offset": [-0.03, 0, -0.08]
+            },
+            {
+              "at": "FJ3256",
+              "u": [0.3, 0.4, 0.8]
+            },
+            {
+              "along": "FJ3241",
+              "t": 0.5,
+              "offset": [0, -0.03, 0]
+            }
+          ]
+        },
+        {
+          "slug": "common-fibular-nerve-left",
+          "name": "Left common fibular nerve",
+          "mirror": "common-fibular-nerve-right",
+          "mirrorName": "Right common fibular nerve",
+          "kind": "tube",
+          "radius": [0.016, 0.01],
+          "points": [
+            {
+              "along": "FJ3259",
+              "t": 0.02,
+              "offset": [0, 0, -0.1]
+            },
+            {
+              "along": "FJ3260",
+              "t": 0.93,
+              "offset": [0.05, 0, -0.02]
+            },
+            {
+              "along": "FJ3260",
+              "t": 0.5,
+              "offset": [0.02, 0, 0.08]
+            },
+            {
+              "at": "FJ3280",
+              "u": [0.5, 0.9, 1]
+            },
+            {
+              "along": "FJ3241",
+              "t": 0.5,
+              "offset": [0, 0.03, 0]
+            }
+          ]
+        },
+        {
+          "slug": "vagus-nerve-left",
+          "name": "Left vagus nerve",
+          "mirror": "vagus-nerve-right",
+          "mirrorName": "Right vagus nerve",
+          "kind": "tube",
+          "radius": 0.012,
+          "points": [
+            {
+              "canal": "FJ3176",
+              "v": 0.8,
+              "offset": [0.08, 0, 0.25]
+            },
+            {
+              "canal": "FJ3161",
+              "v": 0.5,
+              "offset": [0.1, 0, 0.3]
+            },
+            {
+              "canal": "FJ3172",
+              "v": 0.5,
+              "offset": [0.08, 0, 0.3]
+            },
+            {
+              "canal": "FJ3166",
+              "v": 0.5,
+              "offset": [0.05, 0, 0.33]
+            },
+            {
+              "at": "FJ2563",
+              "u": [0.65, 0.3, 0.6]
+            },
+            {
+              "at": "FJ2564",
+              "u": [0.45, 0.92, 0.6]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "lymphatic",
+      "name": "Lymphatic system",
+      "concepts": ["FMA7196", "FJ3150", "FJ3151"],
+      "triangleBudget": 40000,
+      "byteBudget": 1572864,
+      "parts": [
+        {
+          "slug": "spleen",
+          "name": "Spleen",
+          "concepts": ["FMA7196"]
+        },
+        {
+          "slug": "thymus",
+          "name": "Thymus",
+          "match": "thymus"
+        }
+      ],
+      "procedural": [
+        {
+          "slug": "thoracic-duct",
+          "name": "Thoracic duct",
+          "kind": "tube",
+          "radius": 0.014,
+          "points": [
+            {
+              "canal": "FJ3159",
+              "v": 0.5,
+              "offset": [0.02, 0, 0.28]
+            },
+            {
+              "canal": "FJ3157",
+              "v": 0.5,
+              "offset": [0.01, 0, 0.3]
+            },
+            {
+              "canal": "FJ3154",
+              "v": 0.5,
+              "offset": [-0.03, 0, 0.32]
+            },
+            {
+              "canal": "FJ3171",
+              "v": 0.5,
+              "offset": [-0.02, 0, 0.3]
+            },
+            {
+              "canal": "FJ3166",
+              "v": 0.5,
+              "offset": [0.02, 0, 0.3]
+            },
+            {
+              "canal": "FJ3160",
+              "v": 0.7,
+              "offset": [0.07, 0, 0.3]
+            },
+            {
+              "at": "FJ3485",
+              "u": [0.5, 0.1, 0.5],
+              "offset": [0.02, 0.05, -0.02]
+            },
+            {
+              "at": "FJ3486",
+              "u": [0.1, 0.6, 0.5]
+            }
+          ]
+        },
+        {
+          "slug": "cisterna-chyli",
+          "name": "Cisterna chyli",
+          "kind": "nodes",
+          "radius": 0.045,
+          "clusters": [
+            {
+              "at": {
+                "canal": "FJ3159",
+                "v": 0.5,
+                "offset": [0.02, 0, 0.28]
+              },
+              "count": 1
+            }
+          ]
+        },
+        {
+          "slug": "cervical-nodes-left",
+          "name": "Left cervical lymph nodes",
+          "mirror": "cervical-nodes-right",
+          "mirrorName": "Right cervical lymph nodes",
+          "kind": "nodes",
+          "radius": 0.028,
+          "clusters": [
+            {
+              "at": {
+                "canal": "FJ3177",
+                "v": 0.5,
+                "offset": [0.2, -0.02, 0.3]
+              },
+              "count": 3,
+              "spread": 0.04
+            },
+            {
+              "at": {
+                "canal": "FJ3167",
+                "v": 0.5,
+                "offset": [0.2, 0, 0.28]
+              },
+              "count": 4,
+              "spread": 0.05
+            },
+            {
+              "at": {
+                "canal": "FJ3172",
+                "v": 0.5,
+                "offset": [0.25, 0, 0.25]
+              },
+              "count": 3,
+              "spread": 0.05
+            }
+          ]
+        },
+        {
+          "slug": "axillary-nodes-left",
+          "name": "Left axillary lymph nodes",
+          "mirror": "axillary-nodes-right",
+          "mirrorName": "Right axillary lymph nodes",
+          "kind": "nodes",
+          "radius": 0.03,
+          "clusters": [
+            {
+              "at": {
+                "at": "FJ3262",
+                "u": [0, 0.8, 0.5],
+                "offset": [-0.12, 0, 0]
+              },
+              "count": 6,
+              "spread": 0.07
+            }
+          ]
+        },
+        {
+          "slug": "mediastinal-nodes",
+          "name": "Mediastinal lymph nodes",
+          "kind": "nodes",
+          "radius": 0.028,
+          "clusters": [
+            {
+              "at": {
+                "canal": "FJ3166",
+                "v": 0.5,
+                "offset": [0, 0, 0.4]
+              },
+              "count": 6,
+              "spread": 0.07
+            }
+          ]
+        },
+        {
+          "slug": "abdominal-nodes",
+          "name": "Para-aortic and mesenteric lymph nodes",
+          "kind": "nodes",
+          "radius": 0.026,
+          "clusters": [
+            {
+              "at": {
+                "canal": "FJ3157",
+                "v": 0.5,
+                "offset": [0.12, 0, 0.3]
+              },
+              "count": 3,
+              "spread": 0.04
+            },
+            {
+              "at": {
+                "canal": "FJ3157",
+                "v": 0.5,
+                "offset": [-0.1, 0, 0.3]
+              },
+              "count": 3,
+              "spread": 0.04
+            },
+            {
+              "at": {
+                "canal": "FJ3162",
+                "v": 0.5,
+                "offset": [0, 0, 0.4]
+              },
+              "count": 6,
+              "spread": 0.12
+            }
+          ]
+        },
+        {
+          "slug": "inguinal-nodes-left",
+          "name": "Left inguinal lymph nodes",
+          "mirror": "inguinal-nodes-right",
+          "mirrorName": "Right inguinal lymph nodes",
+          "kind": "nodes",
+          "radius": 0.03,
+          "clusters": [
+            {
+              "at": {
+                "at": "FJ3288",
+                "u": [0.5, 0.15, 1],
+                "offset": [0, -0.06, 0.05]
+              },
+              "count": 5,
+              "spread": 0.07
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "organsLayer": {
+    "triangleBudget": 400000,
+    "byteBudget": 6291456
+  }
+}

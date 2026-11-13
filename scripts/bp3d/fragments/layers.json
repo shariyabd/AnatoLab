@@ -1,0 +1,725 @@
+{
+  "group": "layers",
+  "organs": [],
+  "layers": [
+    {
+      "key": "skeleton",
+      "name": "Skeleton",
+      "file": "models/bp3d/body/skeleton.glb",
+      "registerId": "BPD-03",
+      "bytes": 856156,
+      "triangles": 179684,
+      "sourceTriangles": 592642,
+      "sha256": "f379b84eac1ec45d466a9db5f31c11e7c1fddfb02aa739111b5f514ff1112737",
+      "bounds": {
+        "min": [
+          -1.8801,
+          -4.955,
+          -0.6907
+        ],
+        "max": [
+          1.8877,
+          4.9703,
+          0.7861
+        ]
+      },
+      "nodes": [
+        {
+          "node": "skeleton__skull",
+          "name": "Skull",
+          "elements": 26
+        },
+        {
+          "node": "skeleton__mandible",
+          "name": "Mandible",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__hyoid",
+          "name": "Hyoid bone",
+          "elements": 2
+        },
+        {
+          "node": "skeleton__intervertebral-discs",
+          "name": "Intervertebral discs",
+          "elements": 23
+        },
+        {
+          "node": "skeleton__cervical-spine",
+          "name": "Cervical vertebrae",
+          "elements": 7
+        },
+        {
+          "node": "skeleton__thoracic-spine",
+          "name": "Thoracic vertebrae",
+          "elements": 12
+        },
+        {
+          "node": "skeleton__lumbar-spine",
+          "name": "Lumbar vertebrae",
+          "elements": 5
+        },
+        {
+          "node": "skeleton__sacrum-coccyx",
+          "name": "Sacrum and coccyx",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__sternum",
+          "name": "Sternum",
+          "elements": 3
+        },
+        {
+          "node": "skeleton__ribs-left",
+          "name": "Left ribs and costal cartilages",
+          "elements": 19
+        },
+        {
+          "node": "skeleton__ribs-right",
+          "name": "Right ribs and costal cartilages",
+          "elements": 19
+        },
+        {
+          "node": "skeleton__clavicle-left",
+          "name": "Left clavicle",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__clavicle-right",
+          "name": "Right clavicle",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__scapula-left",
+          "name": "Left scapula",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__scapula-right",
+          "name": "Right scapula",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__humerus-left",
+          "name": "Left humerus",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__humerus-right",
+          "name": "Right humerus",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__radius-left",
+          "name": "Left radius",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__radius-right",
+          "name": "Right radius",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__ulna-left",
+          "name": "Left ulna",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__ulna-right",
+          "name": "Right ulna",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__hip-bone-left",
+          "name": "Left hip bone",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__hip-bone-right",
+          "name": "Right hip bone",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__femur-left",
+          "name": "Left femur",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__femur-right",
+          "name": "Right femur",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__patella-left",
+          "name": "Left patella",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__patella-right",
+          "name": "Right patella",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__tibia-left",
+          "name": "Left tibia",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__tibia-right",
+          "name": "Right tibia",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__fibula-left",
+          "name": "Left fibula",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__fibula-right",
+          "name": "Right fibula",
+          "elements": 1
+        },
+        {
+          "node": "skeleton__hand-left",
+          "name": "Bones of the left hand",
+          "elements": 27
+        },
+        {
+          "node": "skeleton__hand-right",
+          "name": "Bones of the right hand",
+          "elements": 27
+        },
+        {
+          "node": "skeleton__foot-left",
+          "name": "Bones of the left foot",
+          "elements": 28
+        },
+        {
+          "node": "skeleton__foot-right",
+          "name": "Bones of the right foot",
+          "elements": 28
+        },
+        {
+          "node": "skeleton__larynx-cartilages",
+          "name": "Cartilages of the larynx",
+          "elements": 9
+        }
+      ]
+    },
+    {
+      "key": "arteries",
+      "name": "Arteries",
+      "file": "models/bp3d/body/arteries.glb",
+      "registerId": "BPD-03",
+      "bytes": 491756,
+      "triangles": 109684,
+      "sourceTriangles": 760610,
+      "sha256": "5e53d577b700e247a3e5d1675dd39bbb3feea1d4395cdf3f4ae5301760d91686",
+      "bounds": {
+        "min": [
+          -1.883,
+          -4.9487,
+          -0.6428
+        ],
+        "max": [
+          1.8896,
+          4.9391,
+          0.7458
+        ]
+      },
+      "nodes": [
+        {
+          "node": "arteries__aorta",
+          "name": "Aorta",
+          "elements": 5
+        },
+        {
+          "node": "arteries__coronary",
+          "name": "Coronary arteries",
+          "elements": 70
+        },
+        {
+          "node": "arteries__pulmonary",
+          "name": "Pulmonary arteries",
+          "elements": 105
+        },
+        {
+          "node": "arteries__head-neck",
+          "name": "Arteries of the head and neck",
+          "elements": 125
+        },
+        {
+          "node": "arteries__upper-limb-left",
+          "name": "Arteries of the left upper limb",
+          "elements": 31
+        },
+        {
+          "node": "arteries__upper-limb-right",
+          "name": "Arteries of the right upper limb",
+          "elements": 33
+        },
+        {
+          "node": "arteries__thorax",
+          "name": "Arteries of the thorax",
+          "elements": 40
+        },
+        {
+          "node": "arteries__abdomen",
+          "name": "Arteries of the abdomen",
+          "elements": 98
+        },
+        {
+          "node": "arteries__pelvis",
+          "name": "Arteries of the pelvis",
+          "elements": 24
+        },
+        {
+          "node": "arteries__lower-limb-left",
+          "name": "Arteries of the left lower limb",
+          "elements": 18
+        },
+        {
+          "node": "arteries__lower-limb-right",
+          "name": "Arteries of the right lower limb",
+          "elements": 18
+        }
+      ]
+    },
+    {
+      "key": "veins",
+      "name": "Veins",
+      "file": "models/bp3d/body/veins.glb",
+      "registerId": "BPD-03",
+      "bytes": 493460,
+      "triangles": 109928,
+      "sourceTriangles": 790416,
+      "sha256": "dc3fab0e9c658f55b943e8f860dc8ca92ca3bf94821fa19ff4ca72e911d3b00d",
+      "bounds": {
+        "min": [
+          -1.8825,
+          -4.9678,
+          -0.6754
+        ],
+        "max": [
+          1.8898,
+          3.4902,
+          0.6115
+        ]
+      },
+      "nodes": [
+        {
+          "node": "veins__venae-cavae",
+          "name": "Venae cavae",
+          "elements": 3
+        },
+        {
+          "node": "veins__portal",
+          "name": "Hepatic portal vein",
+          "elements": 18
+        },
+        {
+          "node": "veins__cardiac",
+          "name": "Cardiac veins",
+          "elements": 35
+        },
+        {
+          "node": "veins__pulmonary",
+          "name": "Pulmonary veins",
+          "elements": 84
+        },
+        {
+          "node": "veins__upper-limb-left",
+          "name": "Veins of the left upper limb",
+          "elements": 11
+        },
+        {
+          "node": "veins__upper-limb-right",
+          "name": "Veins of the right upper limb",
+          "elements": 11
+        },
+        {
+          "node": "veins__thorax",
+          "name": "Veins of the thorax",
+          "elements": 43
+        },
+        {
+          "node": "veins__abdomen",
+          "name": "Veins of the abdomen",
+          "elements": 54
+        },
+        {
+          "node": "veins__pelvis",
+          "name": "Veins of the pelvis",
+          "elements": 47
+        },
+        {
+          "node": "veins__lower-limb-left",
+          "name": "Veins of the left lower limb",
+          "elements": 21
+        },
+        {
+          "node": "veins__lower-limb-right",
+          "name": "Veins of the right lower limb",
+          "elements": 20
+        }
+      ]
+    },
+    {
+      "key": "nerves",
+      "name": "Nerves",
+      "file": "models/bp3d/body/nerves.glb",
+      "registerId": "BPD-03",
+      "bytes": 318964,
+      "triangles": 69976,
+      "sourceTriangles": 91746,
+      "sha256": "98d01fcaf8ac961f61089ce5f1cd73106699f85f79b0388661c154b4b0f3f6f3",
+      "bounds": {
+        "min": [
+          -1.5884,
+          -4.8856,
+          -0.4475
+        ],
+        "max": [
+          1.5884,
+          4.53,
+          0.4926
+        ]
+      },
+      "nodes": [
+        {
+          "node": "nerves__orbital-cranial-nerves",
+          "name": "Cranial nerves of the orbit",
+          "elements": 28
+        },
+        {
+          "node": "nerves__spinal-cord",
+          "name": "Spinal cord",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__median-nerve-left",
+          "name": "Left median nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__median-nerve-right",
+          "name": "Right median nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__ulnar-nerve-left",
+          "name": "Left ulnar nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__ulnar-nerve-right",
+          "name": "Right ulnar nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__radial-nerve-left",
+          "name": "Left radial nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__radial-nerve-right",
+          "name": "Right radial nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__femoral-nerve-left",
+          "name": "Left femoral nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__femoral-nerve-right",
+          "name": "Right femoral nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__sciatic-nerve-left",
+          "name": "Left sciatic nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__sciatic-nerve-right",
+          "name": "Right sciatic nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__tibial-nerve-left",
+          "name": "Left tibial nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__tibial-nerve-right",
+          "name": "Right tibial nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__common-fibular-nerve-left",
+          "name": "Left common fibular nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__common-fibular-nerve-right",
+          "name": "Right common fibular nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__vagus-nerve-left",
+          "name": "Left vagus nerve",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "nerves__vagus-nerve-right",
+          "name": "Right vagus nerve",
+          "elements": 0,
+          "illustrative": true
+        }
+      ],
+      "illustrative": [
+        "nerves__spinal-cord",
+        "nerves__median-nerve-left",
+        "nerves__median-nerve-right",
+        "nerves__ulnar-nerve-left",
+        "nerves__ulnar-nerve-right",
+        "nerves__radial-nerve-left",
+        "nerves__radial-nerve-right",
+        "nerves__femoral-nerve-left",
+        "nerves__femoral-nerve-right",
+        "nerves__sciatic-nerve-left",
+        "nerves__sciatic-nerve-right",
+        "nerves__tibial-nerve-left",
+        "nerves__tibial-nerve-right",
+        "nerves__common-fibular-nerve-left",
+        "nerves__common-fibular-nerve-right",
+        "nerves__vagus-nerve-left",
+        "nerves__vagus-nerve-right"
+      ],
+      "illustrativeRegisterId": "PRC-01"
+    },
+    {
+      "key": "lymphatic",
+      "name": "Lymphatic system",
+      "file": "models/bp3d/body/lymphatic.glb",
+      "registerId": "BPD-03",
+      "bytes": 124264,
+      "triangles": 25230,
+      "sourceTriangles": 25230,
+      "sha256": "1fd1b52d94233d92c426428806e42458378319e4b7d9ec95f649b6a1ab9243d3",
+      "bounds": {
+        "min": [
+          -0.8028,
+          -0.1305,
+          -0.3174
+        ],
+        "max": [
+          0.8028,
+          3.966,
+          0.4883
+        ]
+      },
+      "nodes": [
+        {
+          "node": "lymphatic__spleen",
+          "name": "Spleen",
+          "elements": 1
+        },
+        {
+          "node": "lymphatic__thymus",
+          "name": "Thymus",
+          "elements": 2
+        },
+        {
+          "node": "lymphatic__thoracic-duct",
+          "name": "Thoracic duct",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__cisterna-chyli",
+          "name": "Cisterna chyli",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__cervical-nodes-left",
+          "name": "Left cervical lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__cervical-nodes-right",
+          "name": "Right cervical lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__axillary-nodes-left",
+          "name": "Left axillary lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__axillary-nodes-right",
+          "name": "Right axillary lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__mediastinal-nodes",
+          "name": "Mediastinal lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__abdominal-nodes",
+          "name": "Para-aortic and mesenteric lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__inguinal-nodes-left",
+          "name": "Left inguinal lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic__inguinal-nodes-right",
+          "name": "Right inguinal lymph nodes",
+          "elements": 0,
+          "illustrative": true
+        }
+      ],
+      "illustrative": [
+        "lymphatic__thoracic-duct",
+        "lymphatic__cisterna-chyli",
+        "lymphatic__cervical-nodes-left",
+        "lymphatic__cervical-nodes-right",
+        "lymphatic__axillary-nodes-left",
+        "lymphatic__axillary-nodes-right",
+        "lymphatic__mediastinal-nodes",
+        "lymphatic__abdominal-nodes",
+        "lymphatic__inguinal-nodes-left",
+        "lymphatic__inguinal-nodes-right"
+      ],
+      "illustrativeRegisterId": "PRC-01"
+    },
+    {
+      "key": "muscles",
+      "name": "Muscles",
+      "file": "models/bp3d/body/muscles.glb",
+      "registerId": "BPD-03",
+      "bytes": 1087004,
+      "triangles": 239624,
+      "sourceTriangles": 2085434,
+      "sha256": "56a35c61a3ad1b05d3296c404e6d4bd2439c84ecf5e574c0237072f9abd04da4",
+      "bounds": {
+        "min": [
+          -1.8536,
+          -4.9681,
+          -0.7016
+        ],
+        "max": [
+          1.861,
+          4.3928,
+          0.7308
+        ]
+      },
+      "nodes": [
+        {
+          "node": "muscles__head-neck",
+          "name": "Muscles of the head and neck",
+          "elements": 103
+        },
+        {
+          "node": "muscles__upper-limb-left",
+          "name": "Muscles of the left upper limb",
+          "elements": 30
+        },
+        {
+          "node": "muscles__upper-limb-right",
+          "name": "Muscles of the right upper limb",
+          "elements": 30
+        },
+        {
+          "node": "muscles__back",
+          "name": "Muscles of the back",
+          "elements": 42
+        },
+        {
+          "node": "muscles__thorax",
+          "name": "Muscles of the thorax",
+          "elements": 14
+        },
+        {
+          "node": "muscles__abdomen",
+          "name": "Muscles of the abdomen",
+          "elements": 7
+        },
+        {
+          "node": "muscles__hip-pelvis",
+          "name": "Muscles of the hip and pelvis",
+          "elements": 29
+        },
+        {
+          "node": "muscles__lower-limb-left",
+          "name": "Muscles of the left lower limb",
+          "elements": 34
+        },
+        {
+          "node": "muscles__lower-limb-right",
+          "name": "Muscles of the right lower limb",
+          "elements": 34
+        }
+      ]
+    },
+    {
+      "key": "skin",
+      "name": "Skin",
+      "file": "models/bp3d/body/skin.glb",
+      "registerId": "BPD-03",
+      "bytes": 371632,
+      "triangles": 90000,
+      "sourceTriangles": 203382,
+      "sha256": "9692eea6ddb0d7e2aa489825120dc7aa4bf9924912611f94952c42b926269dc7",
+      "bounds": {
+        "min": [
+          -1.9384,
+          -5,
+          -0.8493
+        ],
+        "max": [
+          1.9376,
+          4.9997,
+          0.8487
+        ]
+      },
+      "nodes": [
+        {
+          "node": "skin__whole-body",
+          "name": "Skin",
+          "elements": 1
+        }
+      ]
+    }
+  ],
+  "paths": {}
+}

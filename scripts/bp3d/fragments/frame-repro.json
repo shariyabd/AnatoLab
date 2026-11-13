@@ -1,0 +1,2590 @@
+{
+  "group": "frame-repro",
+  "organs": [
+    {
+      "slug": "biceps-brachii",
+      "name": "Biceps Brachii",
+      "file": "models/bp3d/organs/biceps-brachii.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 385192,
+      "triangles": 89986,
+      "sourceTriangles": 167808,
+      "sha256": "c8691541a14d65d6a712598ab5f46ac634e839c7110aebd53866aaa360bd119c",
+      "placement": {
+        "position": [
+          -0.975,
+          1.7208,
+          -0.2314
+        ],
+        "size": 3.1678,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "biceps-brachii__long-head",
+          "name": "Long head of biceps",
+          "fma": [
+            "FMA37686"
+          ],
+          "anchor": [
+            -0.1523,
+            0.6053,
+            0.1869
+          ],
+          "elements": [
+            "FJ1478"
+          ]
+        },
+        {
+          "node": "biceps-brachii__short-head",
+          "name": "Short head of biceps",
+          "fma": [
+            "FMA37684"
+          ],
+          "anchor": [
+            -0.13,
+            0.7115,
+            0.2028
+          ],
+          "elements": [
+            "FJ1512"
+          ]
+        },
+        {
+          "node": "biceps-brachii__brachialis",
+          "name": "Brachialis",
+          "fma": [
+            "FMA37668"
+          ],
+          "anchor": [
+            -0.28,
+            0.2739,
+            0.087
+          ],
+          "elements": [
+            "FJ1486"
+          ]
+        },
+        {
+          "node": "biceps-brachii__coracobrachialis",
+          "name": "Coracobrachialis",
+          "fma": [
+            "FMA37665"
+          ],
+          "anchor": [
+            0.0369,
+            1.2205,
+            0.1873
+          ],
+          "elements": [
+            "FJ1488"
+          ]
+        },
+        {
+          "node": "biceps-brachii__triceps-brachii",
+          "name": "Triceps brachii (the antagonist)",
+          "fma": [
+            "FMA37697",
+            "FMA37699",
+            "FMA37695"
+          ],
+          "anchor": [
+            -0.173,
+            0.5727,
+            -0.11
+          ],
+          "elements": [
+            "FJ1477",
+            "FJ1479",
+            "FJ1480"
+          ]
+        },
+        {
+          "node": "biceps-brachii__humerus",
+          "name": "Humerus",
+          "fma": [
+            "FMA23130"
+          ],
+          "anchor": [
+            -0.1279,
+            0.7611,
+            0.04
+          ],
+          "elements": [
+            "FJ3368"
+          ]
+        },
+        {
+          "node": "biceps-brachii__scapula",
+          "name": "Scapula",
+          "fma": [
+            "FMA13395"
+          ],
+          "anchor": [
+            0.4148,
+            1.4573,
+            -0.1936
+          ],
+          "elements": [
+            "FJ3384"
+          ]
+        },
+        {
+          "node": "biceps-brachii__radius",
+          "name": "Radius",
+          "fma": [
+            "FMA23464"
+          ],
+          "anchor": [
+            -0.5392,
+            -1.1422,
+            0.2223
+          ],
+          "elements": [
+            "FJ3349"
+          ]
+        },
+        {
+          "node": "biceps-brachii__ulna",
+          "name": "Ulna",
+          "fma": [
+            "FMA23467"
+          ],
+          "anchor": [
+            -0.3488,
+            -0.9072,
+            0.1268
+          ],
+          "elements": [
+            "FJ3391"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "hand",
+      "name": "Hand",
+      "file": "models/bp3d/organs/hand.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 370520,
+      "triangles": 79942,
+      "sourceTriangles": 91688,
+      "sha256": "8cce6368fe995e30ff36f33eee7e2943c2613c44e799fd5a82e3a9a48e3a5a0e",
+      "placement": {
+        "position": [
+          -1.5747,
+          -0.2857,
+          0.3043
+        ],
+        "size": 0.9215,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "hand__carpal-bones",
+          "name": "Carpal (wrist) bones",
+          "fma": [
+            "FMA71894"
+          ],
+          "anchor": [
+            0.4531,
+            1.5117,
+            -0.7026
+          ],
+          "elements": [
+            "FJ3361",
+            "FJ3367",
+            "FJ3374",
+            "FJ3382",
+            "FJ3383",
+            "FJ3388",
+            "FJ3389",
+            "FJ3390"
+          ]
+        },
+        {
+          "node": "hand__metacarpals",
+          "name": "Metacarpal bones",
+          "fma": [
+            "FMA9612"
+          ],
+          "anchor": [
+            0.2163,
+            0.6184,
+            -0.6171
+          ],
+          "elements": [
+            "FJ3350",
+            "FJ3352",
+            "FJ3354",
+            "FJ3356",
+            "FJ3358"
+          ]
+        },
+        {
+          "node": "hand__proximal-phalanges",
+          "name": "Proximal phalanges",
+          "fma": [
+            "FMA75816"
+          ],
+          "anchor": [
+            0.0295,
+            -0.3937,
+            -0.1637
+          ],
+          "elements": [
+            "FJ3322",
+            "FJ3323",
+            "FJ3325",
+            "FJ3326",
+            "FJ3327"
+          ]
+        },
+        {
+          "node": "hand__middle-phalanges",
+          "name": "Middle phalanges",
+          "fma": [
+            "FMA75817"
+          ],
+          "anchor": [
+            0.1125,
+            -1.1882,
+            0.2781
+          ],
+          "elements": [
+            "FJ3292",
+            "FJ3303",
+            "FJ3304",
+            "FJ3306"
+          ]
+        },
+        {
+          "node": "hand__distal-phalanges",
+          "name": "Distal phalanges",
+          "fma": [
+            "FMA75818"
+          ],
+          "anchor": [
+            -0.7277,
+            -1.4264,
+            0.4938
+          ],
+          "elements": [
+            "FJ3193",
+            "FJ3194",
+            "FJ3196",
+            "FJ3197",
+            "FJ3198"
+          ]
+        },
+        {
+          "node": "hand__thenar-muscles",
+          "name": "Thenar muscles (ball of the thumb)",
+          "fma": [
+            "FMA64916"
+          ],
+          "anchor": [
+            -0.1513,
+            1.32,
+            -0.3241
+          ],
+          "elements": [
+            "FJ1469",
+            "FJ1483",
+            "FJ1501"
+          ]
+        },
+        {
+          "node": "hand__adductor-pollicis",
+          "name": "Adductor pollicis",
+          "fma": [
+            "FMA37380"
+          ],
+          "anchor": [
+            -0.1334,
+            0.7913,
+            -0.5042
+          ],
+          "elements": [
+            "FJ1481",
+            "FJ1515"
+          ]
+        },
+        {
+          "node": "hand__hypothenar-muscles",
+          "name": "Hypothenar muscles (little-finger side)",
+          "fma": [
+            "FMA64917"
+          ],
+          "anchor": [
+            0.9739,
+            0.73,
+            -0.3264
+          ],
+          "elements": [
+            "FJ1466",
+            "FJ1470",
+            "FJ1482"
+          ]
+        },
+        {
+          "node": "hand__lumbricals-and-interossei",
+          "name": "Lumbricals and interossei",
+          "fma": [
+            "FMA37385",
+            "FMA37417"
+          ],
+          "anchor": [
+            0.1335,
+            0.2867,
+            -0.3415
+          ],
+          "elements": [
+            "FJ1509",
+            "FJ1510",
+            "FJ1511"
+          ]
+        },
+        {
+          "node": "hand__flexor-retinaculum",
+          "name": "Flexor retinaculum (roof of the carpal tunnel)",
+          "fma": [
+            "FMA40120"
+          ],
+          "anchor": [
+            0.4732,
+            1.5088,
+            -0.353
+          ],
+          "elements": [
+            "FJ1471"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "knee-joint",
+      "name": "Knee Joint",
+      "file": "models/bp3d/organs/knee-joint.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 239852,
+      "triangles": 54856,
+      "sourceTriangles": 54856,
+      "sha256": "bfa2bc826c283971d3c9dd55ad7507e98ff49e1a3f7e5b194079ed0d57c77314",
+      "placement": {
+        "position": [
+          -0.4295,
+          -2.3678,
+          -0.0842
+        ],
+        "size": 1.2,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "knee-joint__femur",
+          "name": "Femur (lower end)",
+          "fma": [
+            "FMA24474"
+          ],
+          "anchor": [
+            -0.0042,
+            0.7958,
+            -0.1698
+          ],
+          "elements": [
+            "FJ3365"
+          ]
+        },
+        {
+          "node": "knee-joint__patella",
+          "name": "Patella (kneecap)",
+          "fma": [
+            "FMA24486"
+          ],
+          "anchor": [
+            -0.1821,
+            0.1587,
+            0.4126
+          ],
+          "elements": [
+            "FJ3381"
+          ]
+        },
+        {
+          "node": "knee-joint__tibia",
+          "name": "Tibia (upper end)",
+          "fma": [
+            "FMA24477"
+          ],
+          "anchor": [
+            -0.0514,
+            -0.814,
+            -0.2361
+          ],
+          "elements": [
+            "FJ3387"
+          ]
+        },
+        {
+          "node": "knee-joint__fibula",
+          "name": "Head of fibula",
+          "fma": [
+            "FMA321499"
+          ],
+          "anchor": [
+            -0.6392,
+            -1.0465,
+            -0.3901
+          ],
+          "elements": [
+            "FJ3366"
+          ]
+        },
+        {
+          "node": "knee-joint__medial-meniscus",
+          "name": "Medial meniscus",
+          "fma": [
+            "FMA44622"
+          ],
+          "anchor": [
+            0.4062,
+            0.0074,
+            0.0209
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "knee-joint__lateral-meniscus",
+          "name": "Lateral meniscus",
+          "fma": [
+            "FMA44632"
+          ],
+          "anchor": [
+            -0.4255,
+            0.0068,
+            -0.0549
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "knee-joint__anterior-cruciate-ligament",
+          "name": "Anterior cruciate ligament (ACL)",
+          "fma": [
+            "FMA44615"
+          ],
+          "anchor": [
+            -0.0641,
+            0.1747,
+            -0.0583
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "knee-joint__posterior-cruciate-ligament",
+          "name": "Posterior cruciate ligament (PCL)",
+          "fma": [
+            "FMA44618"
+          ],
+          "anchor": [
+            0.082,
+            0.1358,
+            -0.239
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "knee-joint__medial-collateral-ligament",
+          "name": "Medial (tibial) collateral ligament",
+          "fma": [
+            "FMA44601"
+          ],
+          "anchor": [
+            0.6238,
+            -0.3599,
+            -0.123
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "knee-joint__lateral-collateral-ligament",
+          "name": "Lateral (fibular) collateral ligament",
+          "fma": [
+            "FMA44609"
+          ],
+          "anchor": [
+            -0.6511,
+            0.0564,
+            -0.2851
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "knee-joint__patellar-ligament",
+          "name": "Patellar ligament",
+          "fma": [
+            "FMA44585"
+          ],
+          "anchor": [
+            -0.2206,
+            -0.4365,
+            0.468
+          ],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-02"
+    },
+    {
+      "slug": "ovaries",
+      "name": "Ovaries",
+      "file": "models/bp3d/organs/ovaries.glb",
+      "system": "reproductive",
+      "registerId": "PRC-02",
+      "bytes": 54904,
+      "triangles": 10044,
+      "sourceTriangles": 10044,
+      "sha256": "694b8d06b133c96cf2f038c5cf95f3b8e9fef0c6f667f74ec3e85ab2c9035780",
+      "placement": {
+        "position": [
+          0,
+          0.4276,
+          -0.0726
+        ],
+        "size": 0.8941,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "ovaries__right-ovary",
+          "name": "Right ovary",
+          "fma": [
+            "FMA7213"
+          ],
+          "anchor": [
+            -1.5795,
+            -0.3356,
+            -0.13
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__right-ovarian-ligament",
+          "name": "Right ovarian ligament",
+          "fma": [
+            "FMA55423"
+          ],
+          "anchor": [
+            -0.9349,
+            -0.2699,
+            0.2015
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__right-suspensory-ligament",
+          "name": "Right suspensory ligament (carries the ovarian vessels)",
+          "fma": [
+            "FMA19823"
+          ],
+          "anchor": [
+            -1.6715,
+            0.3041,
+            -0.3016
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__left-ovary",
+          "name": "Left ovary",
+          "fma": [
+            "FMA7214"
+          ],
+          "anchor": [
+            1.5795,
+            -0.3356,
+            -0.13
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__left-ovarian-ligament",
+          "name": "Left ovarian ligament",
+          "fma": [
+            "FMA55424"
+          ],
+          "anchor": [
+            0.9349,
+            -0.2699,
+            0.2015
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__left-suspensory-ligament",
+          "name": "Left suspensory ligament (carries the ovarian vessels)",
+          "fma": [
+            "FMA19824"
+          ],
+          "anchor": [
+            1.6715,
+            0.3041,
+            -0.3016
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__ovarian-follicles",
+          "name": "Ovarian follicles",
+          "fma": [],
+          "anchor": [
+            1.1781,
+            -0.4285,
+            -0.2172
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ovaries__corpus-luteum",
+          "name": "Corpus luteum (right ovary)",
+          "fma": [
+            "FMA18621"
+          ],
+          "anchor": [
+            -1.5459,
+            -0.4112,
+            -0.1937
+          ],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-02"
+    },
+    {
+      "slug": "pelvis",
+      "name": "Pelvis",
+      "file": "models/bp3d/organs/pelvis.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 333032,
+      "triangles": 69982,
+      "sourceTriangles": 201422,
+      "sha256": "0262f3d1ecc76022d943077325f96e008f3bf34d30be99334321d6674bec4f01",
+      "placement": {
+        "position": [
+          0.0038,
+          0.4269,
+          -0.2028
+        ],
+        "size": 1.6848,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "pelvis__sacrum",
+          "name": "Sacrum",
+          "fma": [
+            "FMA16202"
+          ],
+          "anchor": [
+            -0.0182,
+            0.2365,
+            -0.393
+          ],
+          "elements": [
+            "FJ3393"
+          ]
+        },
+        {
+          "node": "pelvis__right-ilium",
+          "name": "Right ilium",
+          "fma": [
+            "FMA16590"
+          ],
+          "anchor": [
+            -1.1606,
+            0.614,
+            -0.0032
+          ],
+          "elements": [
+            "FJ3152"
+          ],
+          "region": true
+        },
+        {
+          "node": "pelvis__right-ischium",
+          "name": "Right ischium",
+          "fma": [
+            "FMA16593"
+          ],
+          "anchor": [
+            -0.9378,
+            -0.6642,
+            -0.0285
+          ],
+          "elements": [
+            "FJ3152"
+          ],
+          "region": true
+        },
+        {
+          "node": "pelvis__right-pubis",
+          "name": "Right pubis",
+          "fma": [
+            "FMA16596"
+          ],
+          "anchor": [
+            -0.5696,
+            -0.6564,
+            0.4892
+          ],
+          "elements": [
+            "FJ3152"
+          ],
+          "region": true
+        },
+        {
+          "node": "pelvis__left-ilium",
+          "name": "Left ilium",
+          "fma": [
+            "FMA16591"
+          ],
+          "anchor": [
+            1.2575,
+            0.6005,
+            0.0624
+          ],
+          "elements": [
+            "FJ3288"
+          ],
+          "region": true
+        },
+        {
+          "node": "pelvis__left-ischium",
+          "name": "Left ischium",
+          "fma": [
+            "FMA16594"
+          ],
+          "anchor": [
+            0.9782,
+            -0.6663,
+            -0.0605
+          ],
+          "elements": [
+            "FJ3288"
+          ],
+          "region": true
+        },
+        {
+          "node": "pelvis__left-pubis",
+          "name": "Left pubis",
+          "fma": [
+            "FMA16597"
+          ],
+          "anchor": [
+            0.5736,
+            -0.6603,
+            0.4927
+          ],
+          "elements": [
+            "FJ3288"
+          ],
+          "region": true
+        },
+        {
+          "node": "pelvis__pelvic-floor",
+          "name": "Pelvic floor (levator ani and coccygeus)",
+          "fma": [
+            "FMA19089",
+            "FMA19088"
+          ],
+          "anchor": [
+            -0.1885,
+            -1.0057,
+            -0.3912
+          ],
+          "elements": [
+            "FJ2542",
+            "FJ2544",
+            "FJ2545",
+            "FJ2546",
+            "FJ2547",
+            "FJ2549",
+            "FJ2550",
+            "FJ2551"
+          ]
+        },
+        {
+          "node": "pelvis__piriformis",
+          "name": "Piriformis muscles",
+          "fma": [
+            "FMA22340",
+            "FMA22341"
+          ],
+          "anchor": [
+            -0.3926,
+            -0.125,
+            -0.5733
+          ],
+          "elements": [
+            "FJ1428",
+            "FJ1428M"
+          ]
+        },
+        {
+          "node": "pelvis__obturator-internus",
+          "name": "Obturator internus muscles",
+          "fma": [
+            "FMA22324",
+            "FMA22325"
+          ],
+          "anchor": [
+            0.3801,
+            -0.9467,
+            0.1964
+          ],
+          "elements": [
+            "FJ1426",
+            "FJ1426M"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "penis",
+      "name": "Penis",
+      "file": "models/bp3d/organs/penis.glb",
+      "system": "reproductive",
+      "registerId": "BPD-03",
+      "bytes": 262544,
+      "triangles": 58176,
+      "sourceTriangles": 112016,
+      "sha256": "03f14b302b2667fc676b4f529da73d3dac99f076ee891ae4134417ea238348bd",
+      "placement": {
+        "position": [
+          0.0005,
+          -0.1789,
+          0.1852
+        ],
+        "size": 0.7934,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "penis__glans-penis",
+          "name": "Glans penis",
+          "fma": [
+            "FMA18247"
+          ],
+          "anchor": [
+            -0.021,
+            -0.8595,
+            1.6475
+          ],
+          "elements": [
+            "FJ3134"
+          ]
+        },
+        {
+          "node": "penis__right-corpus-cavernosum",
+          "name": "Right corpus cavernosum",
+          "fma": [
+            "FMA19619"
+          ],
+          "anchor": [
+            -0.2471,
+            0.6236,
+            0.2578
+          ],
+          "elements": [
+            "FJ3132"
+          ],
+          "region": true
+        },
+        {
+          "node": "penis__left-corpus-cavernosum",
+          "name": "Left corpus cavernosum",
+          "fma": [
+            "FMA19620"
+          ],
+          "anchor": [
+            0.2215,
+            0.6332,
+            0.1689
+          ],
+          "elements": [
+            "FJ3132"
+          ],
+          "region": true
+        },
+        {
+          "node": "penis__corpus-spongiosum",
+          "name": "Corpus spongiosum",
+          "fma": [
+            "FMA19617"
+          ],
+          "anchor": [
+            0.0489,
+            0.1242,
+            1.0661
+          ],
+          "elements": [
+            "FJ3133"
+          ],
+          "region": true
+        },
+        {
+          "node": "penis__bulb-of-penis",
+          "name": "Bulb of penis",
+          "fma": [
+            "FMA19614"
+          ],
+          "anchor": [
+            0.0773,
+            0.5049,
+            -0.8685
+          ],
+          "elements": [
+            "FJ3133"
+          ],
+          "region": true
+        },
+        {
+          "node": "penis__deep-dorsal-vein",
+          "name": "Deep dorsal vein",
+          "fma": [
+            "FMA21354"
+          ],
+          "anchor": [
+            0.0172,
+            0.9066,
+            0.4803
+          ],
+          "elements": [
+            "FJ2056"
+          ]
+        },
+        {
+          "node": "penis__superficial-dorsal-veins",
+          "name": "Superficial dorsal veins",
+          "fma": [
+            "FMA21384"
+          ],
+          "anchor": [
+            0.0126,
+            0.6598,
+            0.977
+          ],
+          "elements": [
+            "FJ2208",
+            "FJ3426",
+            "FJ3637"
+          ]
+        },
+        {
+          "node": "penis__dorsal-arteries",
+          "name": "Dorsal arteries",
+          "fma": [
+            "FMA19795"
+          ],
+          "anchor": [
+            -0.1393,
+            0.8422,
+            0.301
+          ],
+          "elements": [
+            "FJ3496",
+            "FJ3497",
+            "FJ3592",
+            "FJ3593"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "prostate-gland",
+      "name": "Prostate Gland",
+      "file": "models/bp3d/organs/prostate-gland.glb",
+      "system": "reproductive",
+      "registerId": "BPD-03",
+      "bytes": 97264,
+      "triangles": 19658,
+      "sourceTriangles": 19658,
+      "sha256": "e200b581fb4b4724943a6545b1a812455f65afee2b082c33cd298fef3da58a64",
+      "placement": {
+        "position": [
+          -0.0001,
+          0.0787,
+          -0.1459
+        ],
+        "size": 0.4029,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "prostate-gland__right-lateral-lobe",
+          "name": "Right lateral lobe",
+          "fma": [
+            "FMA19578"
+          ],
+          "anchor": [
+            -0.8431,
+            -0.8692,
+            0.2312
+          ],
+          "elements": [
+            "FJ3139"
+          ],
+          "region": true
+        },
+        {
+          "node": "prostate-gland__left-lateral-lobe",
+          "name": "Left lateral lobe",
+          "fma": [
+            "FMA19579"
+          ],
+          "anchor": [
+            0.8208,
+            -0.8981,
+            0.2367
+          ],
+          "elements": [
+            "FJ3139"
+          ],
+          "region": true
+        },
+        {
+          "node": "prostate-gland__median-lobe",
+          "name": "Median lobe",
+          "fma": [
+            "FMA45701"
+          ],
+          "anchor": [
+            0.0436,
+            -0.1711,
+            -0.0869
+          ],
+          "elements": [
+            "FJ3139"
+          ],
+          "region": true
+        },
+        {
+          "node": "prostate-gland__anterior-lobe",
+          "name": "Anterior lobe (isthmus)",
+          "fma": [
+            "FMA19574"
+          ],
+          "anchor": [
+            -0.0114,
+            -0.7195,
+            1.0861
+          ],
+          "elements": [
+            "FJ3139"
+          ],
+          "region": true
+        },
+        {
+          "node": "prostate-gland__posterior-lobe",
+          "name": "Posterior lobe",
+          "fma": [
+            "FMA19575"
+          ],
+          "anchor": [
+            -0.0265,
+            -0.844,
+            -0.4646
+          ],
+          "elements": [
+            "FJ3139"
+          ],
+          "region": true
+        },
+        {
+          "node": "prostate-gland__right-seminal-vesicle",
+          "name": "Right seminal vesicle",
+          "fma": [
+            "FMA19387"
+          ],
+          "anchor": [
+            -0.9698,
+            0.5045,
+            -0.7617
+          ],
+          "elements": [
+            "FJ3143"
+          ]
+        },
+        {
+          "node": "prostate-gland__left-seminal-vesicle",
+          "name": "Left seminal vesicle",
+          "fma": [
+            "FMA19388"
+          ],
+          "anchor": [
+            0.9486,
+            0.4748,
+            -0.738
+          ],
+          "elements": [
+            "FJ3137"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "rib-cage",
+      "name": "Rib Cage",
+      "file": "models/bp3d/organs/rib-cage.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 456128,
+      "triangles": 99986,
+      "sourceTriangles": 222196,
+      "sha256": "93a68ee2c306292bc496fc9e1ed24e497c97ac344c49bb7a983e78e17dbf2624",
+      "placement": {
+        "position": [
+          -0.0001,
+          2.3894,
+          0.0357
+        ],
+        "size": 2.1444,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "rib-cage__manubrium",
+          "name": "Manubrium of sternum",
+          "fma": [
+            "FMA7486"
+          ],
+          "anchor": [
+            0.0149,
+            1.029,
+            0.4237
+          ],
+          "elements": [
+            "FJ3290"
+          ]
+        },
+        {
+          "node": "rib-cage__body-of-sternum",
+          "name": "Body of sternum",
+          "fma": [
+            "FMA7487"
+          ],
+          "anchor": [
+            0.0112,
+            0.3858,
+            0.7798
+          ],
+          "elements": [
+            "FJ3178"
+          ]
+        },
+        {
+          "node": "rib-cage__xiphoid-process",
+          "name": "Xiphoid process",
+          "fma": [
+            "FMA7488"
+          ],
+          "anchor": [
+            0.009,
+            -0.1886,
+            1.0532
+          ],
+          "elements": [
+            "FJ3153"
+          ]
+        },
+        {
+          "node": "rib-cage__first-ribs",
+          "name": "First ribs",
+          "fma": [
+            "FMA7597"
+          ],
+          "anchor": [
+            0.1612,
+            1.7047,
+            -0.3004
+          ],
+          "elements": [
+            "FJ3228",
+            "FJ3334"
+          ]
+        },
+        {
+          "node": "rib-cage__true-ribs",
+          "name": "True ribs (2nd–7th)",
+          "fma": [
+            "FMA7592"
+          ],
+          "anchor": [
+            -0.1775,
+            0.6272,
+            -0.625
+          ],
+          "elements": [
+            "FJ3229",
+            "FJ3230",
+            "FJ3231",
+            "FJ3232",
+            "FJ3233",
+            "FJ3234",
+            "FJ3336",
+            "FJ3338",
+            "FJ3340",
+            "FJ3342",
+            "FJ3344",
+            "FJ3346"
+          ]
+        },
+        {
+          "node": "rib-cage__false-ribs",
+          "name": "False ribs (8th–10th)",
+          "fma": [
+            "FMA7594"
+          ],
+          "anchor": [
+            0.1922,
+            -0.4997,
+            -0.5681
+          ],
+          "elements": [
+            "FJ3225",
+            "FJ3235",
+            "FJ3236",
+            "FJ3330",
+            "FJ3347",
+            "FJ3348"
+          ]
+        },
+        {
+          "node": "rib-cage__floating-ribs",
+          "name": "Floating ribs (11th–12th)",
+          "fma": [
+            "FMA7595"
+          ],
+          "anchor": [
+            0.2029,
+            -1.1898,
+            -0.5026
+          ],
+          "elements": [
+            "FJ3226",
+            "FJ3227",
+            "FJ3331",
+            "FJ3332"
+          ]
+        },
+        {
+          "node": "rib-cage__costal-cartilages",
+          "name": "Costal cartilages",
+          "fma": [
+            "FMA7591"
+          ],
+          "anchor": [
+            0.0497,
+            -0.0932,
+            1.0174
+          ],
+          "elements": [
+            "FJ3239",
+            "FJ3242",
+            "FJ3245",
+            "FJ3248",
+            "FJ3251",
+            "FJ3254",
+            "FJ3255",
+            "FJ3333",
+            "FJ3335",
+            "FJ3337",
+            "FJ3339",
+            "FJ3341",
+            "FJ3343",
+            "FJ3345"
+          ]
+        },
+        {
+          "node": "rib-cage__thoracic-vertebrae",
+          "name": "Thoracic vertebrae",
+          "fma": [
+            "FMA9139"
+          ],
+          "anchor": [
+            0.0013,
+            0.1669,
+            -0.686
+          ],
+          "elements": [
+            "FJ3154",
+            "FJ3155",
+            "FJ3156",
+            "FJ3158",
+            "FJ3160",
+            "FJ3163",
+            "FJ3166",
+            "FJ3169",
+            "FJ3171",
+            "FJ3173",
+            "FJ3174",
+            "FJ3175"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "skin",
+      "name": "Skin",
+      "file": "models/bp3d/organs/skin.glb",
+      "system": "integumentary",
+      "registerId": "BPD-03",
+      "bytes": 492304,
+      "triangles": 109990,
+      "sourceTriangles": 203382,
+      "sha256": "634748e9324ba3fd7fe41034b73bf07b785f7b29435a2bc20ca279755a628f1a",
+      "placement": {
+        "position": [
+          0.0001,
+          0,
+          0
+        ],
+        "size": 10,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "skin__head",
+          "name": "Skin of the head and face",
+          "fma": [
+            "FMA12166"
+          ],
+          "anchor": [
+            0.1506,
+            1.689,
+            0.013
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__neck",
+          "name": "Skin of the neck",
+          "fma": [
+            "FMA23021"
+          ],
+          "anchor": [
+            0.0722,
+            1.3882,
+            0.0324
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__chest",
+          "name": "Skin of the chest",
+          "fma": [
+            "FMA10461"
+          ],
+          "anchor": [
+            -0.0044,
+            1.0786,
+            0.1928
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__abdomen",
+          "name": "Skin of the abdomen and pelvis",
+          "fma": [
+            "FMA22988"
+          ],
+          "anchor": [
+            0.0028,
+            0.3888,
+            0.2051
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__back",
+          "name": "Skin of the back",
+          "fma": [
+            "FMA10462"
+          ],
+          "anchor": [
+            0.0081,
+            0.7915,
+            -0.2343
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__right-upper-limb",
+          "name": "Skin of the right upper limb",
+          "fma": [
+            "FMA23103"
+          ],
+          "anchor": [
+            -0.5212,
+            0.4585,
+            0.0259
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__left-upper-limb",
+          "name": "Skin of the left upper limb",
+          "fma": [
+            "FMA23104"
+          ],
+          "anchor": [
+            0.5247,
+            0.4682,
+            0.0241
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__right-lower-limb",
+          "name": "Skin of the right lower limb",
+          "fma": [
+            "FMA23105"
+          ],
+          "anchor": [
+            -0.2801,
+            -0.8089,
+            -0.04
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        },
+        {
+          "node": "skin__left-lower-limb",
+          "name": "Skin of the left lower limb",
+          "fma": [
+            "FMA23106"
+          ],
+          "anchor": [
+            0.2811,
+            -0.8002,
+            -0.043
+          ],
+          "elements": [
+            "FJ2810"
+          ],
+          "region": true
+        }
+      ]
+    },
+    {
+      "slug": "skull",
+      "name": "Skull",
+      "file": "models/bp3d/organs/skull.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 472592,
+      "triangles": 99986,
+      "sourceTriangles": 166716,
+      "sha256": "447e71e784e06b47d453f00896f1bf930dcbabdca8c93e2d7b772d97e363fcb7",
+      "placement": {
+        "position": [
+          -0.0001,
+          4.3462,
+          -0.0835
+        ],
+        "size": 1.2482,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "skull__frontal-bone",
+          "name": "Frontal bone",
+          "fma": [
+            "FMA52734"
+          ],
+          "anchor": [
+            0.0542,
+            0.9068,
+            1.4206
+          ],
+          "elements": [
+            "FJ3200"
+          ]
+        },
+        {
+          "node": "skull__parietal-bones",
+          "name": "Parietal bones",
+          "fma": [
+            "FMA52789",
+            "FMA52788"
+          ],
+          "anchor": [
+            0.044,
+            1.6888,
+            -0.8827
+          ],
+          "elements": [
+            "FJ3274",
+            "FJ3380"
+          ]
+        },
+        {
+          "node": "skull__occipital-bone",
+          "name": "Occipital bone",
+          "fma": [
+            "FMA52735"
+          ],
+          "anchor": [
+            -0.0203,
+            -0.3784,
+            -1.3332
+          ],
+          "elements": [
+            "FJ3309"
+          ]
+        },
+        {
+          "node": "skull__temporal-bones",
+          "name": "Temporal bones",
+          "fma": [
+            "FMA52739",
+            "FMA52738"
+          ],
+          "anchor": [
+            -0.2232,
+            -0.3637,
+            0.0641
+          ],
+          "elements": [
+            "FJ3281",
+            "FJ3386"
+          ]
+        },
+        {
+          "node": "skull__sphenoid-bone",
+          "name": "Sphenoid bone",
+          "fma": [
+            "FMA52736"
+          ],
+          "anchor": [
+            -0.0112,
+            -0.2094,
+            0.553
+          ],
+          "elements": [
+            "FJ3394"
+          ]
+        },
+        {
+          "node": "skull__zygomatic-bones",
+          "name": "Zygomatic (cheek) bones",
+          "fma": [
+            "FMA52893",
+            "FMA52892"
+          ],
+          "anchor": [
+            -0.6094,
+            -0.3494,
+            0.8969
+          ],
+          "elements": [
+            "FJ3287",
+            "FJ3392"
+          ]
+        },
+        {
+          "node": "skull__maxillae",
+          "name": "Maxillae (upper jaw)",
+          "fma": [
+            "FMA53650",
+            "FMA53649"
+          ],
+          "anchor": [
+            0.0072,
+            -0.8657,
+            1.1819
+          ],
+          "elements": [
+            "FJ3269",
+            "FJ3375"
+          ]
+        },
+        {
+          "node": "skull__mandible",
+          "name": "Mandible (lower jaw)",
+          "fma": [
+            "FMA52748"
+          ],
+          "anchor": [
+            0.3915,
+            -1.3487,
+            0.8209
+          ],
+          "elements": [
+            "FJ3289"
+          ]
+        },
+        {
+          "node": "skull__teeth",
+          "name": "Teeth",
+          "fma": [
+            "FMA12516"
+          ],
+          "anchor": [
+            0.0294,
+            -1.4273,
+            1.4686
+          ],
+          "elements": [
+            "FJ1254",
+            "FJ1255",
+            "FJ1256",
+            "FJ1257",
+            "FJ1258",
+            "FJ1259",
+            "FJ1260",
+            "FJ1261",
+            "FJ1262",
+            "FJ1263",
+            "FJ1264",
+            "FJ1265",
+            "FJ1266",
+            "FJ1267",
+            "FJ1268",
+            "FJ1269",
+            "FJ1270",
+            "FJ1271",
+            "FJ1272",
+            "FJ1273",
+            "FJ1274",
+            "FJ1275",
+            "FJ1276",
+            "FJ1277",
+            "FJ1278",
+            "FJ1279",
+            "FJ1280",
+            "FJ1281"
+          ]
+        },
+        {
+          "node": "skull__nasal-and-orbital-bones",
+          "name": "Ethmoid, nasal and small facial bones",
+          "fma": [
+            "FMA52740",
+            "FMA53648",
+            "FMA53647",
+            "FMA53646",
+            "FMA53645",
+            "FMA53656",
+            "FMA53655",
+            "FMA54738",
+            "FMA54737",
+            "FMA9710"
+          ],
+          "anchor": [
+            -0.0029,
+            -0.4799,
+            0.9939
+          ],
+          "elements": [
+            "FJ3199",
+            "FJ3263",
+            "FJ3265",
+            "FJ3272",
+            "FJ3273",
+            "FJ3369",
+            "FJ3371",
+            "FJ3378",
+            "FJ3379",
+            "FJ3395"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "testes",
+      "name": "Testes",
+      "file": "models/bp3d/organs/testes.glb",
+      "system": "reproductive",
+      "registerId": "BPD-03",
+      "bytes": 68820,
+      "triangles": 12304,
+      "sourceTriangles": 12304,
+      "sha256": "97cb1a91cd7613f3ca5329340d209df6fdc3679af0ff8d7566b5e662575a9806",
+      "placement": {
+        "position": [
+          -0.0059,
+          -0.4319,
+          0.2942
+        ],
+        "size": 0.3386,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "testes__right-testis",
+          "name": "Right testis",
+          "fma": [
+            "FMA7211"
+          ],
+          "anchor": [
+            -0.6921,
+            -0.0887,
+            0.3447
+          ],
+          "elements": [
+            "FJ3142"
+          ]
+        },
+        {
+          "node": "testes__left-testis",
+          "name": "Left testis",
+          "fma": [
+            "FMA7212"
+          ],
+          "anchor": [
+            0.7119,
+            -0.1126,
+            0.3273
+          ],
+          "elements": [
+            "FJ3138"
+          ]
+        },
+        {
+          "node": "testes__right-epididymis-head",
+          "name": "Head of right epididymis",
+          "fma": [
+            "FMA18262"
+          ],
+          "anchor": [
+            -1.1478,
+            1.0109,
+            0.0703
+          ],
+          "elements": [
+            "FJ3141"
+          ],
+          "region": true
+        },
+        {
+          "node": "testes__right-epididymis-body",
+          "name": "Body of right epididymis",
+          "fma": [
+            "FMA18264"
+          ],
+          "anchor": [
+            -1.2569,
+            0.3542,
+            -0.322
+          ],
+          "elements": [
+            "FJ3141"
+          ],
+          "region": true
+        },
+        {
+          "node": "testes__right-epididymis-tail",
+          "name": "Tail of right epididymis",
+          "fma": [
+            "FMA18266"
+          ],
+          "anchor": [
+            -1.2746,
+            -0.288,
+            -0.4961
+          ],
+          "elements": [
+            "FJ3141"
+          ],
+          "region": true
+        },
+        {
+          "node": "testes__left-epididymis-head",
+          "name": "Head of left epididymis",
+          "fma": [
+            "FMA18263"
+          ],
+          "anchor": [
+            1.0743,
+            0.9498,
+            0.0909
+          ],
+          "elements": [
+            "FJ3136"
+          ],
+          "region": true
+        },
+        {
+          "node": "testes__left-epididymis-body",
+          "name": "Body of left epididymis",
+          "fma": [
+            "FMA18265"
+          ],
+          "anchor": [
+            1.3599,
+            0.3549,
+            -0.4152
+          ],
+          "elements": [
+            "FJ3136"
+          ],
+          "region": true
+        },
+        {
+          "node": "testes__left-epididymis-tail",
+          "name": "Tail of left epididymis",
+          "fma": [
+            "FMA18267"
+          ],
+          "anchor": [
+            1.2732,
+            -0.33,
+            -0.4961
+          ],
+          "elements": [
+            "FJ3136"
+          ],
+          "region": true
+        }
+      ]
+    },
+    {
+      "slug": "uterine-tubes",
+      "name": "Uterine Tubes",
+      "file": "models/bp3d/organs/uterine-tubes.glb",
+      "system": "reproductive",
+      "registerId": "PRC-02",
+      "bytes": 61448,
+      "triangles": 10752,
+      "sourceTriangles": 10752,
+      "sha256": "940e60192b77f32e2bff09395782192a18024a7e17f78fa09e17c78b65559c4c",
+      "placement": {
+        "position": [
+          0,
+          0.4201,
+          -0.105
+        ],
+        "size": 0.9014,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "uterine-tubes__right-intramural-part",
+          "name": "Right intramural (uterine) part",
+          "fma": [
+            "FMA18487"
+          ],
+          "anchor": [
+            -0.3984,
+            0.0368,
+            0.8052
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__right-isthmus",
+          "name": "Right isthmus",
+          "fma": [
+            "FMA18493"
+          ],
+          "anchor": [
+            -0.9328,
+            0.0632,
+            0.6632
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__right-ampulla",
+          "name": "Right ampulla (where fertilisation happens)",
+          "fma": [
+            "FMA18491"
+          ],
+          "anchor": [
+            -1.6952,
+            0.3016,
+            0.1249
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__right-infundibulum",
+          "name": "Right infundibulum",
+          "fma": [
+            "FMA18489"
+          ],
+          "anchor": [
+            -1.4582,
+            -0.0489,
+            -0.4583
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__right-fimbriae",
+          "name": "Right fimbriae",
+          "fma": [
+            "FMA18497"
+          ],
+          "anchor": [
+            -1.4583,
+            -0.127,
+            -0.2942
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__left-intramural-part",
+          "name": "Left intramural (uterine) part",
+          "fma": [
+            "FMA18488"
+          ],
+          "anchor": [
+            0.3984,
+            0.0368,
+            0.8052
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__left-isthmus",
+          "name": "Left isthmus",
+          "fma": [
+            "FMA18494"
+          ],
+          "anchor": [
+            0.9328,
+            0.0632,
+            0.6632
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__left-ampulla",
+          "name": "Left ampulla (where fertilisation happens)",
+          "fma": [
+            "FMA18492"
+          ],
+          "anchor": [
+            1.6952,
+            0.3016,
+            0.1249
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__left-infundibulum",
+          "name": "Left infundibulum",
+          "fma": [
+            "FMA18490"
+          ],
+          "anchor": [
+            1.4582,
+            -0.0489,
+            -0.4583
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterine-tubes__left-fimbriae",
+          "name": "Left fimbriae",
+          "fma": [
+            "FMA18498"
+          ],
+          "anchor": [
+            1.4919,
+            -0.1515,
+            -0.3155
+          ],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-02"
+    },
+    {
+      "slug": "uterus",
+      "name": "Uterus",
+      "file": "models/bp3d/organs/uterus.glb",
+      "system": "reproductive",
+      "registerId": "PRC-02",
+      "bytes": 88036,
+      "triangles": 15656,
+      "sourceTriangles": 15656,
+      "sha256": "93fa02a95f89ad3ecf1509084e3e436b06e8d6ccfdc094ee8a9c39959df6b82d",
+      "placement": {
+        "position": [
+          0,
+          0.3491,
+          -0.0144
+        ],
+        "size": 0.8608,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "uterus__fundus",
+          "name": "Fundus",
+          "fma": [
+            "FMA17561"
+          ],
+          "anchor": [
+            0,
+            0.4447,
+            0.7068
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__body",
+          "name": "Body of the uterus",
+          "fma": [
+            "FMA17739"
+          ],
+          "anchor": [
+            0,
+            -0.1425,
+            0.1337
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__isthmus",
+          "name": "Isthmus",
+          "fma": [
+            "FMA17778"
+          ],
+          "anchor": [
+            0,
+            0.1501,
+            -0.5627
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__cervix",
+          "name": "Cervix",
+          "fma": [
+            "FMA17740"
+          ],
+          "anchor": [
+            0,
+            -0.126,
+            -0.8856
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__external-os",
+          "name": "External os (opening of the cervix)",
+          "fma": [],
+          "anchor": [
+            0,
+            -0.5399,
+            -0.9876
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__round-ligaments",
+          "name": "Round ligaments",
+          "fma": [
+            "FMA20420"
+          ],
+          "anchor": [
+            0.559,
+            0.1188,
+            0.3915
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__broad-ligament",
+          "name": "Broad ligament",
+          "fma": [
+            "FMA16516"
+          ],
+          "anchor": [
+            0.3564,
+            0.0313,
+            -0.3229
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "uterus__uterine-arteries",
+          "name": "Uterine arteries",
+          "fma": [
+            "FMA18830",
+            "FMA18831"
+          ],
+          "anchor": [
+            0.3467,
+            0.0298,
+            -0.3419
+          ],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-02"
+    },
+    {
+      "slug": "vagina",
+      "name": "Vagina",
+      "file": "models/bp3d/organs/vagina.glb",
+      "system": "reproductive",
+      "registerId": "PRC-02",
+      "bytes": 39952,
+      "triangles": 6144,
+      "sourceTriangles": 6144,
+      "sha256": "cadd805f4c020e222fb13777b9f87c3b352273a3a76157c1f0249e13a5ad8fb1",
+      "placement": {
+        "position": [
+          0,
+          0.067,
+          -0.2084
+        ],
+        "size": 0.506,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "vagina__vaginal-orifice",
+          "name": "Vaginal orifice",
+          "fma": [
+            "FMA19984"
+          ],
+          "anchor": [
+            0,
+            -1.6438,
+            0.6008
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__anterior-wall",
+          "name": "Anterior wall",
+          "fma": [
+            "FMA19972"
+          ],
+          "anchor": [
+            0,
+            -0.2212,
+            0.5052
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__posterior-wall",
+          "name": "Posterior wall",
+          "fma": [
+            "FMA19973"
+          ],
+          "anchor": [
+            0,
+            -0.4536,
+            -0.1334
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__right-lateral-wall",
+          "name": "Right lateral wall",
+          "fma": [
+            "FMA20075"
+          ],
+          "anchor": [
+            -0.61,
+            -0.3374,
+            0.1859
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__left-lateral-wall",
+          "name": "Left lateral wall",
+          "fma": [
+            "FMA20076"
+          ],
+          "anchor": [
+            0.61,
+            -0.3374,
+            0.1859
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__anterior-fornix",
+          "name": "Anterior fornix",
+          "fma": [
+            "FMA19986"
+          ],
+          "anchor": [
+            0,
+            1.4778,
+            -0.0562
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__posterior-fornix",
+          "name": "Posterior fornix",
+          "fma": [
+            "FMA19987"
+          ],
+          "anchor": [
+            0,
+            1.2453,
+            -0.8083
+          ],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "vagina__lateral-fornices",
+          "name": "Lateral fornices",
+          "fma": [
+            "FMA19988"
+          ],
+          "anchor": [
+            -0.0858,
+            1.8846,
+            -0.5712
+          ],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-02"
+    },
+    {
+      "slug": "vertebral-column",
+      "name": "Vertebral Column",
+      "file": "models/bp3d/organs/vertebral-column.glb",
+      "system": "musculoskeletal",
+      "registerId": "BPD-03",
+      "bytes": 459248,
+      "triangles": 99888,
+      "sourceTriangles": 124136,
+      "sha256": "7d645598ffe0fccc8198b35c246d32a6aed6545ebf367cc6c3dfa55bcc765ac3",
+      "placement": {
+        "position": [
+          -0.0003,
+          2.0385,
+          -0.2698
+        ],
+        "size": 4.0628,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "structures": [
+        {
+          "node": "vertebral-column__atlas",
+          "name": "Atlas (C1)",
+          "fma": [
+            "FMA12519"
+          ],
+          "anchor": [
+            0.0491,
+            1.8453,
+            0.0968
+          ],
+          "elements": [
+            "FJ3176"
+          ]
+        },
+        {
+          "node": "vertebral-column__axis",
+          "name": "Axis (C2)",
+          "fma": [
+            "FMA12520"
+          ],
+          "anchor": [
+            0.0024,
+            1.7316,
+            0.0871
+          ],
+          "elements": [
+            "FJ3177"
+          ]
+        },
+        {
+          "node": "vertebral-column__cervical-vertebrae",
+          "name": "Cervical vertebrae (C3–C7)",
+          "fma": [
+            "FMA9915"
+          ],
+          "anchor": [
+            0.0001,
+            1.4914,
+            0.0444
+          ],
+          "elements": [
+            "FJ3161",
+            "FJ3164",
+            "FJ3167",
+            "FJ3170",
+            "FJ3172"
+          ]
+        },
+        {
+          "node": "vertebral-column__thoracic-vertebrae",
+          "name": "Thoracic vertebrae (T1–T12)",
+          "fma": [
+            "FMA9139"
+          ],
+          "anchor": [
+            -0.0152,
+            0.4194,
+            -0.0651
+          ],
+          "elements": [
+            "FJ3154",
+            "FJ3155",
+            "FJ3156",
+            "FJ3158",
+            "FJ3160",
+            "FJ3163",
+            "FJ3166",
+            "FJ3169",
+            "FJ3171",
+            "FJ3173",
+            "FJ3174",
+            "FJ3175"
+          ]
+        },
+        {
+          "node": "vertebral-column__lumbar-vertebrae",
+          "name": "Lumbar vertebrae (L1–L5)",
+          "fma": [
+            "FMA9921"
+          ],
+          "anchor": [
+            0.0007,
+            -0.8081,
+            0.1291
+          ],
+          "elements": [
+            "FJ3157",
+            "FJ3159",
+            "FJ3162",
+            "FJ3165",
+            "FJ3168"
+          ]
+        },
+        {
+          "node": "vertebral-column__sacrum",
+          "name": "Sacrum",
+          "fma": [
+            "FMA16202"
+          ],
+          "anchor": [
+            -0.0161,
+            -1.4175,
+            -0.1133
+          ],
+          "elements": [
+            "FJ3393"
+          ]
+        },
+        {
+          "node": "vertebral-column__cervical-discs",
+          "name": "Cervical intervertebral discs",
+          "fma": [
+            "FMA13895"
+          ],
+          "anchor": [
+            0.0032,
+            1.4594,
+            0.1308
+          ],
+          "elements": [
+            "FJ3202",
+            "FJ3213",
+            "FJ3218",
+            "FJ3219",
+            "FJ3220",
+            "FJ3221"
+          ]
+        },
+        {
+          "node": "vertebral-column__thoracic-discs",
+          "name": "Thoracic intervertebral discs",
+          "fma": [
+            "FMA10455"
+          ],
+          "anchor": [
+            0.001,
+            0.2912,
+            0.0435
+          ],
+          "elements": [
+            "FJ3203",
+            "FJ3204",
+            "FJ3205",
+            "FJ3206",
+            "FJ3207",
+            "FJ3208",
+            "FJ3209",
+            "FJ3210",
+            "FJ3211",
+            "FJ3222",
+            "FJ3223",
+            "FJ3224"
+          ]
+        },
+        {
+          "node": "vertebral-column__lumbar-discs",
+          "name": "Lumbar intervertebral discs",
+          "fma": [
+            "FMA13894"
+          ],
+          "anchor": [
+            0.0101,
+            -0.8661,
+            0.1728
+          ],
+          "elements": [
+            "FJ3212",
+            "FJ3214",
+            "FJ3215",
+            "FJ3216",
+            "FJ3217"
+          ]
+        }
+      ]
+    }
+  ],
+  "layers": [],
+  "paths": {}
+}

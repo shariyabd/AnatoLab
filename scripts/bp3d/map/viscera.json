@@ -1,0 +1,980 @@
+{
+  "group": "viscera",
+  "organs": [
+    {
+      "slug": "stomach",
+      "name": "Stomach",
+      "system": "digestive",
+      "rootConcepts": ["FMA7148"],
+      "refine": 1,
+      "triangleBudget": 60000,
+      "structures": [
+        {
+          "slug": "cardia",
+          "name": "Cardia",
+          "fma": ["FMA14561"],
+          "region": {
+            "of": "FMA7148",
+            "near": "FMA7131",
+            "weight": -0.06
+          }
+        },
+        {
+          "slug": "fundus",
+          "name": "Fundus",
+          "fma": ["FMA14559"],
+          "region": {
+            "of": "FMA7148",
+            "seed": [0.82, 1.0, 0.35]
+          }
+        },
+        {
+          "slug": "body",
+          "name": "Body",
+          "fma": ["FMA14560"],
+          "region": {
+            "of": "FMA7148",
+            "seed": [0.7, 0.5, 0.55]
+          }
+        },
+        {
+          "slug": "pyloric-antrum",
+          "name": "Pyloric antrum",
+          "fma": ["FMA14579"],
+          "region": {
+            "of": "FMA7148",
+            "seed": [0.35, 0.12, 0.6]
+          }
+        },
+        {
+          "slug": "pyloric-canal",
+          "name": "Pyloric canal",
+          "fma": ["FMA14580"],
+          "region": {
+            "of": "FMA7148",
+            "seed": [0.12, 0.25, 0.55]
+          }
+        },
+        {
+          "slug": "pylorus",
+          "name": "Pylorus",
+          "fma": ["FMA14581"],
+          "region": {
+            "of": "FMA7148",
+            "near": "FMA7206"
+          }
+        },
+        {
+          "slug": "left-gastric-artery",
+          "name": "Left gastric artery",
+          "concepts": ["FMA14768"]
+        },
+        {
+          "slug": "right-gastric-artery",
+          "name": "Right gastric artery",
+          "concepts": ["FMA14776"]
+        }
+      ]
+    },
+    {
+      "slug": "liver",
+      "name": "Liver",
+      "system": "digestive",
+      "rootConcepts": [
+        "FMA7197",
+        "FJ2817",
+        "FJ2414",
+        "FJ1867",
+        "FJ3084",
+        "FJ3085",
+        "FJ3097",
+        "FJ3098",
+        "FJ3099",
+        "FJ3100",
+        "FJ3101",
+        "FJ3118",
+        "FJ3119",
+        "FJ3120",
+        "FJ3121",
+        "FJ1853",
+        "FJ3079",
+        "FJ3080",
+        "FJ1874",
+        "FJ1924",
+        "FJ3078"
+      ],
+      "exclude": ["FJ2386", "FJ2394", "FJ3082"],
+      "triangleBudget": 140000,
+      "structures": [
+        {
+          "slug": "right-lobe",
+          "name": "Right lobe",
+          "fma": ["FMA15809"],
+          "concepts": ["FJ2821", "FJ2822", "FJ2409", "FJ2823", "FJ2824"]
+        },
+        {
+          "slug": "left-lobe",
+          "name": "Left lobe",
+          "fma": ["FMA15810"],
+          "concepts": ["FJ2818", "FJ2819"]
+        },
+        {
+          "slug": "quadrate-lobe",
+          "name": "Quadrate lobe (segment IV)",
+          "fma": ["FMA13364"],
+          "concepts": ["FJ2820"]
+        },
+        {
+          "slug": "caudate-lobe",
+          "name": "Caudate lobe",
+          "fma": ["FMA13365"],
+          "concepts": ["FJ2816"]
+        },
+        {
+          "slug": "gallbladder",
+          "name": "Gallbladder",
+          "fma": ["FMA7202"],
+          "concepts": ["FJ2817"]
+        },
+        {
+          "slug": "hepatic-portal-vein",
+          "name": "Hepatic portal vein",
+          "fma": ["FMA50735"],
+          "concepts": [
+            "FJ1853",
+            "FJ1893",
+            "FJ1913",
+            "FJ1914",
+            "FJ2404",
+            "FJ2405",
+            "FJ3073",
+            "FJ3074",
+            "FJ3102",
+            "FJ3111",
+            "FJ3112",
+            "FJ3113",
+            "FJ3122",
+            "FJ3124",
+            "FJ3125",
+            "FJ3126",
+            "FJ3127",
+            "FJ3128"
+          ]
+        },
+        {
+          "slug": "hepatic-veins",
+          "name": "Hepatic veins",
+          "fma": ["FMA14337"],
+          "concepts": [
+            "FJ1867",
+            "FJ2414",
+            "FJ2415",
+            "FJ2416",
+            "FJ3083",
+            "FJ3084",
+            "FJ3085",
+            "FJ3086",
+            "FJ3097",
+            "FJ3098",
+            "FJ3099",
+            "FJ3100",
+            "FJ3101",
+            "FJ3118",
+            "FJ3119",
+            "FJ3120",
+            "FJ3121"
+          ]
+        },
+        {
+          "slug": "hepatic-artery",
+          "name": "Hepatic artery",
+          "fma": ["FMA14772"],
+          "concepts": [
+            "FJ1874",
+            "FJ1916",
+            "FJ1924",
+            "FJ3075",
+            "FJ3076",
+            "FJ3077",
+            "FJ3078",
+            "FJ3081",
+            "FJ3091",
+            "FJ3092",
+            "FJ3093",
+            "FJ3095",
+            "FJ3106",
+            "FJ3107",
+            "FJ3114",
+            "FJ3115",
+            "FJ3116",
+            "FJ3117"
+          ]
+        },
+        {
+          "slug": "bile-ducts",
+          "name": "Bile ducts",
+          "fma": ["FMA14665"],
+          "concepts": [
+            "FJ1883",
+            "FJ3071",
+            "FJ3072",
+            "FJ3079",
+            "FJ3080",
+            "FJ3088",
+            "FJ3089",
+            "FJ3090",
+            "FJ3096",
+            "FJ3103",
+            "FJ3104",
+            "FJ3105",
+            "FJ3108",
+            "FJ3109",
+            "FJ3110",
+            "FJ3123"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "kidneys",
+      "name": "Kidneys",
+      "system": "urinary",
+      "rootConcepts": ["FJ3145", "FJ3147", "FJ3144", "FJ3146"],
+      "refine": 1,
+      "triangleBudget": 80000,
+      "structures": [
+        {
+          "slug": "right-kidney",
+          "name": "Right kidney",
+          "fma": ["FMA7204"],
+          "concepts": ["FJ3147"]
+        },
+        {
+          "slug": "left-kidney",
+          "name": "Left kidney",
+          "fma": ["FMA7205"],
+          "concepts": ["FJ3145"]
+        },
+        {
+          "slug": "right-ureter",
+          "name": "Right ureter",
+          "fma": ["FMA15571"],
+          "concepts": ["FJ3146"]
+        },
+        {
+          "slug": "left-ureter",
+          "name": "Left ureter",
+          "fma": ["FMA15572"],
+          "concepts": ["FJ3144"]
+        },
+        {
+          "slug": "right-renal-artery",
+          "name": "Right renal artery",
+          "fma": ["FMA14752"],
+          "concepts": [
+            "FJ2038",
+            "FJ2042",
+            "FJ2043",
+            "FJ2045",
+            "FJ3558",
+            "FJ3559",
+            "FJ3560",
+            "FJ3561",
+            "FJ3562",
+            "FJ3563",
+            "FJ3573",
+            "FJ3574",
+            "FJ3575",
+            "FJ3576",
+            "FJ3581",
+            "FJ3582"
+          ]
+        },
+        {
+          "slug": "left-renal-artery",
+          "name": "Left renal artery",
+          "fma": ["FMA14753"],
+          "concepts": [
+            "FJ2046",
+            "FJ2049",
+            "FJ2052",
+            "FJ2053",
+            "FJ2054",
+            "FJ3458",
+            "FJ3459",
+            "FJ3460",
+            "FJ3461",
+            "FJ3462",
+            "FJ3463",
+            "FJ3473",
+            "FJ3474",
+            "FJ3475",
+            "FJ3476",
+            "FJ3481"
+          ]
+        },
+        {
+          "slug": "right-renal-vein",
+          "name": "Right renal vein",
+          "fma": ["FMA14335"],
+          "concepts": ["FJ3577", "FJ3578"]
+        },
+        {
+          "slug": "left-renal-vein",
+          "name": "Left renal vein",
+          "fma": ["FMA14336"],
+          "concepts": ["FJ3477", "FJ3478"]
+        }
+      ]
+    },
+    {
+      "slug": "pancreas",
+      "name": "Pancreas",
+      "system": "digestive",
+      "rootConcepts": ["FJ1895", "FJ2630"],
+      "refine": 1,
+      "triangleBudget": 60000,
+      "structures": [
+        {
+          "slug": "head",
+          "name": "Head",
+          "fma": ["FMA10468"],
+          "region": {
+            "of": "FJ1895",
+            "seed": [0.15, 0.45, 0.6]
+          }
+        },
+        {
+          "slug": "uncinate-process",
+          "name": "Uncinate process",
+          "fma": ["FMA15857"],
+          "region": {
+            "of": "FJ1895",
+            "seed": [0.3, 0.02, 0.35]
+          }
+        },
+        {
+          "slug": "neck",
+          "name": "Neck",
+          "fma": ["FMA14517"],
+          "region": {
+            "of": "FJ1895",
+            "seed": [0.38, 0.6, 0.85]
+          }
+        },
+        {
+          "slug": "body",
+          "name": "Body",
+          "fma": ["FMA14518"],
+          "region": {
+            "of": "FJ1895",
+            "seed": [0.62, 0.7, 0.55]
+          }
+        },
+        {
+          "slug": "tail",
+          "name": "Tail",
+          "fma": ["FMA14519"],
+          "region": {
+            "of": "FJ1895",
+            "seed": [0.95, 0.9, 0.3]
+          }
+        },
+        {
+          "slug": "pancreatic-duct",
+          "name": "Main pancreatic duct",
+          "fma": ["FMA16003"],
+          "concepts": ["FJ2630"]
+        },
+        {
+          "slug": "splenic-artery",
+          "name": "Splenic artery",
+          "fma": ["FMA14773"],
+          "concepts": ["FJ2562", "FJ3420", "FJ3544", "FJ3640"]
+        },
+        {
+          "slug": "splenic-vein",
+          "name": "Splenic vein",
+          "fma": ["FMA14331"],
+          "concepts": ["FJ3641"]
+        }
+      ]
+    },
+    {
+      "slug": "intestine",
+      "name": "Intestine",
+      "system": "digestive",
+      "rootConcepts": ["FMA7200", "FMA7201", "FJ2565"],
+      "refine": 1,
+      "triangleBudget": 150000,
+      "structures": [
+        {
+          "slug": "duodenum",
+          "name": "Duodenum",
+          "fma": ["FMA7206"],
+          "concepts": ["FJ2573"]
+        },
+        {
+          "slug": "jejunum",
+          "name": "Jejunum",
+          "fma": ["FMA7207"],
+          "concepts": ["FMA7207"]
+        },
+        {
+          "slug": "ileum",
+          "name": "Ileum",
+          "fma": ["FMA7208"],
+          "concepts": ["FMA7208"]
+        },
+        {
+          "slug": "caecum",
+          "name": "Caecum and ileocaecal junction",
+          "fma": ["FMA14541", "FMA11338"],
+          "concepts": ["FJ2599"]
+        },
+        {
+          "slug": "appendix",
+          "name": "Appendix",
+          "fma": ["FMA14542"],
+          "concepts": ["FJ2565"]
+        },
+        {
+          "slug": "ascending-colon",
+          "name": "Ascending colon",
+          "fma": ["FMA14545"],
+          "concepts": ["FJ2566"]
+        },
+        {
+          "slug": "transverse-colon",
+          "name": "Transverse colon",
+          "fma": ["FMA14546"],
+          "concepts": ["FJ2572"]
+        },
+        {
+          "slug": "descending-colon",
+          "name": "Descending colon",
+          "fma": ["FMA14547"],
+          "region": {
+            "of": "FJ2567",
+            "seed": [0.5, 0.6931, 0.5],
+            "weight": 0.0465
+          }
+        },
+        {
+          "slug": "sigmoid-colon",
+          "name": "Sigmoid colon",
+          "fma": ["FMA14548"],
+          "region": {
+            "of": "FJ2567",
+            "seed": [0.5, 0.0815, 0.5],
+            "weight": -0.0465
+          }
+        },
+        {
+          "slug": "rectum",
+          "name": "Rectum",
+          "fma": ["FMA14544"],
+          "region": {
+            "of": "FJ2571",
+            "seed": [0.5, 0.7246, 0.5],
+            "weight": 0.0219
+          }
+        },
+        {
+          "slug": "anal-canal",
+          "name": "Anal canal",
+          "fma": ["FMA15703"],
+          "region": {
+            "of": "FJ2571",
+            "seed": [0.5, 0.0609, 0.5],
+            "weight": -0.0219
+          }
+        },
+        {
+          "slug": "taeniae-coli",
+          "name": "Taeniae coli",
+          "fma": ["FMA15041"],
+          "concepts": ["FJ2568", "FJ2569", "FJ2570"]
+        }
+      ]
+    },
+    {
+      "slug": "esophagus",
+      "name": "Oesophagus",
+      "system": "digestive",
+      "rootConcepts": ["FJ2563", "FJ1934", "FJ3431"],
+      "refine": 2,
+      "triangleBudget": 40000,
+      "structures": [
+        {
+          "slug": "upper-sphincter",
+          "name": "Upper oesophageal sphincter",
+          "fma": ["FMA265203"],
+          "region": {
+            "of": "FJ2563",
+            "seed": [0.5, 0.9903, 0.5],
+            "weight": -0.083
+          }
+        },
+        {
+          "slug": "cervical-part",
+          "name": "Cervical part",
+          "fma": ["FMA9395"],
+          "region": {
+            "of": "FJ2563",
+            "seed": [0.5, 0.9308, 0.5],
+            "weight": -0.0822
+          }
+        },
+        {
+          "slug": "thoracic-part",
+          "name": "Thoracic part",
+          "fma": ["FMA9396"],
+          "region": {
+            "of": "FJ2563",
+            "seed": [0.5, 0.4734, 0.5],
+            "weight": 0.083
+          }
+        },
+        {
+          "slug": "abdominal-part",
+          "name": "Abdominal part",
+          "fma": ["FMA9397"],
+          "region": {
+            "of": "FJ2563",
+            "seed": [0.5, 0.0661, 0.5],
+            "weight": -0.0496
+          }
+        },
+        {
+          "slug": "lower-sphincter",
+          "name": "Lower oesophageal sphincter",
+          "fma": ["FMA9434"],
+          "region": {
+            "of": "FJ2563",
+            "seed": [0.5, 0.0128, 0.5],
+            "weight": -0.0504
+          }
+        },
+        {
+          "slug": "oesophageal-arteries",
+          "name": "Oesophageal arteries",
+          "fma": ["FMA4149"],
+          "concepts": ["FJ1934", "FJ3431"]
+        }
+      ]
+    },
+    {
+      "slug": "urinary-bladder",
+      "name": "Urinary Bladder",
+      "system": "urinary",
+      "rootConcepts": ["FJ3149"],
+      "refine": 3,
+      "subdivision": "loop",
+      "triangleBudget": 30000,
+      "structures": [
+        {
+          "slug": "apex",
+          "name": "Apex",
+          "fma": ["FMA15914"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [0.5, 0.8, 1.0]
+          }
+        },
+        {
+          "slug": "body",
+          "name": "Body (superior surface)",
+          "fma": ["FMA15909", "FMA15917"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [0.5, 1.0, 0.45]
+          }
+        },
+        {
+          "slug": "fundus",
+          "name": "Fundus (base)",
+          "fma": ["FMA15908"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [0.5, 0.75, 0.0]
+          }
+        },
+        {
+          "slug": "trigone",
+          "name": "Trigone",
+          "fma": ["FMA15910"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [0.5, 0.3, 0.08]
+          }
+        },
+        {
+          "slug": "neck",
+          "name": "Neck",
+          "fma": ["FMA15912"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [0.5, 0.02, 0.36]
+          }
+        },
+        {
+          "slug": "right-inferolateral-surface",
+          "name": "Right inferolateral surface",
+          "fma": ["FMA15925"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [0.0, 0.35, 0.6]
+          }
+        },
+        {
+          "slug": "left-inferolateral-surface",
+          "name": "Left inferolateral surface",
+          "fma": ["FMA15926"],
+          "region": {
+            "of": "FJ3149",
+            "seed": [1.0, 0.35, 0.6]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adrenal-glands",
+      "name": "Adrenal Glands",
+      "system": "endocrine",
+      "rootConcepts": ["FJ3129", "FJ3130"],
+      "refine": 1,
+      "triangleBudget": 50000,
+      "structures": [
+        {
+          "slug": "right-adrenal-gland",
+          "name": "Right adrenal gland",
+          "fma": ["FMA15629"],
+          "concepts": ["FJ3130"]
+        },
+        {
+          "slug": "left-adrenal-gland",
+          "name": "Left adrenal gland",
+          "fma": ["FMA15630"],
+          "concepts": ["FJ3129"]
+        },
+        {
+          "slug": "right-middle-suprarenal-artery",
+          "name": "Right middle suprarenal artery",
+          "fma": ["FMA14755"],
+          "concepts": ["FJ3586"]
+        },
+        {
+          "slug": "left-middle-suprarenal-artery",
+          "name": "Left middle suprarenal artery",
+          "fma": ["FMA14756"],
+          "concepts": ["FJ3472"]
+        },
+        {
+          "slug": "right-inferior-suprarenal-artery",
+          "name": "Right inferior suprarenal artery",
+          "fma": ["FMA69265"],
+          "concepts": ["FJ3584"]
+        },
+        {
+          "slug": "left-inferior-suprarenal-artery",
+          "name": "Left inferior suprarenal artery",
+          "fma": ["FMA69266"],
+          "concepts": ["FJ3467"]
+        },
+        {
+          "slug": "right-suprarenal-vein",
+          "name": "Right suprarenal vein",
+          "fma": ["FMA14343"],
+          "concepts": ["FJ3580"]
+        },
+        {
+          "slug": "left-suprarenal-vein",
+          "name": "Left suprarenal vein",
+          "fma": ["FMA14349"],
+          "concepts": ["FJ3480"]
+        }
+      ]
+    },
+    {
+      "slug": "pituitary-gland",
+      "name": "Pituitary Gland",
+      "system": "endocrine",
+      "rootConcepts": ["FJ1796"],
+      "refine": 2,
+      "triangleBudget": 40000,
+      "structures": [
+        {
+          "slug": "anterior-lobe",
+          "name": "Anterior lobe (adenohypophysis)",
+          "fma": ["FMA74627"],
+          "region": {
+            "of": "FJ1796",
+            "seed": [0.5, 0.35, 0.6998],
+            "weight": 0.0109
+          }
+        },
+        {
+          "slug": "pars-intermedia",
+          "name": "Pars intermedia",
+          "fma": ["FMA74632"],
+          "region": {
+            "of": "FJ1796",
+            "seed": [0.5, 0.35, 0.3412],
+            "weight": -0.0109
+          }
+        },
+        {
+          "slug": "posterior-lobe",
+          "name": "Posterior lobe (neurohypophysis)",
+          "fma": ["FMA74636"],
+          "region": {
+            "of": "FJ1796",
+            "seed": [0.5, 0.35, 0.152],
+            "weight": -0.0064
+          }
+        },
+        {
+          "slug": "infundibulum",
+          "name": "Infundibulum (pituitary stalk)",
+          "fma": ["FMA74635"],
+          "region": {
+            "of": "FJ1796",
+            "seed": [0.5, 1.0, 0.15]
+          }
+        },
+        {
+          "slug": "hypothalamus",
+          "name": "Hypothalamus",
+          "fma": ["FMA62008"],
+          "concepts": ["FJ1760", "FJ1808"]
+        },
+        {
+          "slug": "optic-chiasm",
+          "name": "Optic chiasm",
+          "fma": ["FMA62045"],
+          "concepts": ["FJ1771", "FJ1818"]
+        },
+        {
+          "slug": "mammillary-bodies",
+          "name": "Mammillary bodies",
+          "fma": ["FMA74877"],
+          "concepts": ["FJ1768", "FJ1815"]
+        }
+      ]
+    },
+    {
+      "slug": "pineal-gland",
+      "name": "Pineal Gland",
+      "system": "endocrine",
+      "rootConcepts": ["FJ1795"],
+      "refine": 2,
+      "triangleBudget": 60000,
+      "structures": [
+        {
+          "slug": "pineal-body",
+          "name": "Pineal gland",
+          "fma": ["FMA62033"],
+          "concepts": ["FJ1795"]
+        },
+        {
+          "slug": "habenula",
+          "name": "Habenula",
+          "fma": ["FMA62032"],
+          "concepts": ["FJ1743"]
+        },
+        {
+          "slug": "right-stria-medullaris",
+          "name": "Right stria medullaris",
+          "fma": ["FMA62080"],
+          "concepts": ["FJ1824"]
+        },
+        {
+          "slug": "left-stria-medullaris",
+          "name": "Left stria medullaris",
+          "fma": ["FMA62080"],
+          "concepts": ["FJ1777"]
+        },
+        {
+          "slug": "superior-colliculi",
+          "name": "Superior colliculi",
+          "fma": ["FMA62403"],
+          "concepts": ["FJ1779", "FJ1826"]
+        },
+        {
+          "slug": "inferior-colliculi",
+          "name": "Inferior colliculi",
+          "fma": ["FMA62404"],
+          "concepts": ["FJ1762", "FJ1810"]
+        },
+        {
+          "slug": "third-ventricle",
+          "name": "Third ventricle",
+          "fma": ["FMA78454"],
+          "concepts": ["FJ1730"]
+        },
+        {
+          "slug": "right-thalamus",
+          "name": "Right thalamus",
+          "fma": ["FMA258714"],
+          "concepts": ["FJ1827"]
+        },
+        {
+          "slug": "left-thalamus",
+          "name": "Left thalamus",
+          "fma": ["FMA258716"],
+          "concepts": ["FJ1782"]
+        }
+      ]
+    },
+    {
+      "slug": "spleen",
+      "name": "Spleen",
+      "system": "lymphatic",
+      "rootConcepts": ["FJ2561"],
+      "refine": 1,
+      "triangleBudget": 50000,
+      "structures": [
+        {
+          "slug": "superior-pole",
+          "name": "Superior (posterior) pole",
+          "fma": [],
+          "region": {
+            "of": "FJ2561",
+            "seed": [0.51, 0.95, 0.3]
+          }
+        },
+        {
+          "slug": "inferior-pole",
+          "name": "Inferior (anterior) pole",
+          "fma": [],
+          "region": {
+            "of": "FJ2561",
+            "seed": [0.77, 0.04, 0.7]
+          }
+        },
+        {
+          "slug": "diaphragmatic-surface",
+          "name": "Diaphragmatic surface",
+          "fma": ["FMA15828"],
+          "region": {
+            "of": "FJ2561",
+            "seed": [1.0, 0.45, 0.45],
+            "weight": 0.06
+          }
+        },
+        {
+          "slug": "gastric-impression",
+          "name": "Gastric impression",
+          "fma": ["FMA15837"],
+          "region": {
+            "of": "FJ2561",
+            "seed": [0.22, 0.5, 0.8],
+            "weight": 0.03
+          }
+        },
+        {
+          "slug": "renal-impression",
+          "name": "Renal impression",
+          "fma": ["FMA15839"],
+          "region": {
+            "of": "FJ2561",
+            "seed": [0.28, 0.3, 0.2]
+          }
+        },
+        {
+          "slug": "hilum",
+          "name": "Hilum",
+          "fma": ["FMA15841"],
+          "region": {
+            "of": "FJ2561",
+            "near": "FJ3641",
+            "weight": -0.01
+          }
+        },
+        {
+          "slug": "splenic-artery",
+          "name": "Splenic artery",
+          "fma": ["FMA14773"],
+          "concepts": ["FJ2562", "FJ3420", "FJ3544", "FJ3640"]
+        },
+        {
+          "slug": "splenic-vein",
+          "name": "Splenic vein",
+          "fma": ["FMA14331"],
+          "concepts": ["FJ3641"]
+        }
+      ]
+    },
+    {
+      "slug": "thymus",
+      "name": "Thymus",
+      "system": "lymphatic",
+      "rootConcepts": ["FJ3150", "FJ3151"],
+      "refine": 1,
+      "triangleBudget": 50000,
+      "structures": [
+        {
+          "slug": "right-lobe-upper-pole",
+          "name": "Right lobe, upper pole",
+          "fma": ["FMA71194"],
+          "region": {
+            "of": "FJ3151",
+            "seed": [0.5, 0.97, 0.5]
+          }
+        },
+        {
+          "slug": "right-lobe-body",
+          "name": "Right lobe, body",
+          "fma": ["FMA71194"],
+          "region": {
+            "of": "FJ3151",
+            "seed": [0.5, 0.55, 0.5]
+          }
+        },
+        {
+          "slug": "right-lobe-lower-pole",
+          "name": "Right lobe, lower pole",
+          "fma": ["FMA71194"],
+          "region": {
+            "of": "FJ3151",
+            "seed": [0.5, 0.08, 0.5]
+          }
+        },
+        {
+          "slug": "left-lobe-upper-pole",
+          "name": "Left lobe, upper pole",
+          "fma": ["FMA71195"],
+          "region": {
+            "of": "FJ3150",
+            "seed": [0.5, 0.97, 0.5]
+          }
+        },
+        {
+          "slug": "left-lobe-body",
+          "name": "Left lobe, body",
+          "fma": ["FMA71195"],
+          "region": {
+            "of": "FJ3150",
+            "seed": [0.5, 0.55, 0.5]
+          }
+        },
+        {
+          "slug": "left-lobe-lower-pole",
+          "name": "Left lobe, lower pole",
+          "fma": ["FMA71195"],
+          "region": {
+            "of": "FJ3150",
+            "seed": [0.5, 0.08, 0.5]
+          }
+        },
+        {
+          "slug": "left-brachiocephalic-vein",
+          "name": "Left brachiocephalic vein",
+          "fma": ["FMA4761"],
+          "concepts": ["FJ3482"]
+        }
+      ]
+    }
+  ]
+}

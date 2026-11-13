@@ -1,0 +1,730 @@
+{
+  "group": "frame-repro",
+  "organs": [
+    {
+      "slug": "skull",
+      "name": "Skull",
+      "system": "musculoskeletal",
+      "tissue": "bone",
+      "organsLayer": false,
+      "rootConcepts": ["FMA46565", "FMA12516"],
+      "exclude": [
+        "FJ1282",
+        "FJ1285",
+        "FJ1286",
+        "FJ1289",
+        "FJ1297",
+        "FJ1299",
+        "FJ1305",
+        "FJ1317",
+        "FJ1320",
+        "FJ1331",
+        "FJ1336",
+        "FJ1337",
+        "FJ1340",
+        "FJ1348",
+        "FJ1350",
+        "FJ1356",
+        "FJ1368",
+        "FJ1371",
+        "FJ1382",
+        "FJ2772",
+        "FJ3201"
+      ],
+      "structures": [
+        {
+          "slug": "frontal-bone",
+          "name": "Frontal bone",
+          "concepts": ["FJ3200"],
+          "fma": ["FMA52734"]
+        },
+        {
+          "slug": "parietal-bones",
+          "name": "Parietal bones",
+          "concepts": ["FJ3274", "FJ3380"],
+          "fma": ["FMA52789", "FMA52788"]
+        },
+        {
+          "slug": "occipital-bone",
+          "name": "Occipital bone",
+          "concepts": ["FJ3309"],
+          "fma": ["FMA52735"]
+        },
+        {
+          "slug": "temporal-bones",
+          "name": "Temporal bones",
+          "concepts": ["FJ3281", "FJ3386"],
+          "fma": ["FMA52739", "FMA52738"]
+        },
+        {
+          "slug": "sphenoid-bone",
+          "name": "Sphenoid bone",
+          "concepts": ["FJ3394"],
+          "fma": ["FMA52736"]
+        },
+        {
+          "slug": "zygomatic-bones",
+          "name": "Zygomatic (cheek) bones",
+          "concepts": ["FJ3287", "FJ3392"],
+          "fma": ["FMA52893", "FMA52892"]
+        },
+        {
+          "slug": "maxillae",
+          "name": "Maxillae (upper jaw)",
+          "concepts": ["FJ3269", "FJ3375"],
+          "fma": ["FMA53650", "FMA53649"]
+        },
+        {
+          "slug": "mandible",
+          "name": "Mandible (lower jaw)",
+          "concepts": ["FJ3289"],
+          "fma": ["FMA52748"]
+        },
+        {
+          "slug": "teeth",
+          "name": "Teeth",
+          "concepts": ["FMA12516"],
+          "fma": ["FMA12516"],
+          "tissue": "teeth"
+        },
+        {
+          "slug": "nasal-and-orbital-bones",
+          "name": "Ethmoid, nasal and small facial bones",
+          "concepts": [
+            "FJ3199",
+            "FJ3272",
+            "FJ3378",
+            "FJ3265",
+            "FJ3371",
+            "FJ3273",
+            "FJ3379",
+            "FJ3263",
+            "FJ3369",
+            "FJ3395"
+          ],
+          "fma": [
+            "FMA52740",
+            "FMA53648",
+            "FMA53647",
+            "FMA53646",
+            "FMA53645",
+            "FMA53656",
+            "FMA53655",
+            "FMA54738",
+            "FMA54737",
+            "FMA9710"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "rib-cage",
+      "name": "Rib Cage",
+      "system": "musculoskeletal",
+      "tissue": "bone",
+      "organsLayer": false,
+      "rootConcepts": ["FMA7480"],
+      "structures": [
+        {
+          "slug": "manubrium",
+          "name": "Manubrium of sternum",
+          "concepts": ["FJ3290"],
+          "fma": ["FMA7486"]
+        },
+        {
+          "slug": "body-of-sternum",
+          "name": "Body of sternum",
+          "concepts": ["FJ3178"],
+          "fma": ["FMA7487"]
+        },
+        {
+          "slug": "xiphoid-process",
+          "name": "Xiphoid process",
+          "concepts": ["FJ3153"],
+          "fma": ["FMA7488"]
+        },
+        {
+          "slug": "first-ribs",
+          "name": "First ribs",
+          "concepts": ["FMA7597"]
+        },
+        {
+          "slug": "true-ribs",
+          "name": "True ribs (2nd–7th)",
+          "concepts": ["FMA7592"]
+        },
+        {
+          "slug": "false-ribs",
+          "name": "False ribs (8th–10th)",
+          "concepts": ["FMA7594"]
+        },
+        {
+          "slug": "floating-ribs",
+          "name": "Floating ribs (11th–12th)",
+          "concepts": ["FMA7595"]
+        },
+        {
+          "slug": "costal-cartilages",
+          "name": "Costal cartilages",
+          "concepts": ["FMA7591"],
+          "tissue": "cartilage"
+        },
+        {
+          "slug": "thoracic-vertebrae",
+          "name": "Thoracic vertebrae",
+          "concepts": ["FMA9139"]
+        }
+      ]
+    },
+    {
+      "slug": "vertebral-column",
+      "name": "Vertebral Column",
+      "system": "musculoskeletal",
+      "tissue": "bone",
+      "organsLayer": false,
+      "rootConcepts": ["FMA13478"],
+      "structures": [
+        {
+          "slug": "atlas",
+          "name": "Atlas (C1)",
+          "concepts": ["FJ3176"],
+          "fma": ["FMA12519"]
+        },
+        {
+          "slug": "axis",
+          "name": "Axis (C2)",
+          "concepts": ["FJ3177"],
+          "fma": ["FMA12520"]
+        },
+        {
+          "slug": "cervical-vertebrae",
+          "name": "Cervical vertebrae (C3–C7)",
+          "concepts": ["FMA9915"]
+        },
+        {
+          "slug": "thoracic-vertebrae",
+          "name": "Thoracic vertebrae (T1–T12)",
+          "concepts": ["FMA9139"]
+        },
+        {
+          "slug": "lumbar-vertebrae",
+          "name": "Lumbar vertebrae (L1–L5)",
+          "concepts": ["FMA9921"]
+        },
+        {
+          "slug": "sacrum",
+          "name": "Sacrum",
+          "concepts": ["FJ3393"],
+          "fma": ["FMA16202"]
+        },
+        {
+          "slug": "cervical-discs",
+          "name": "Cervical intervertebral discs",
+          "concepts": ["FMA13895"],
+          "tissue": "disc"
+        },
+        {
+          "slug": "thoracic-discs",
+          "name": "Thoracic intervertebral discs",
+          "concepts": ["FMA10455", "FJ3211"],
+          "fma": ["FMA10455"],
+          "tissue": "disc"
+        },
+        {
+          "slug": "lumbar-discs",
+          "name": "Lumbar intervertebral discs",
+          "concepts": ["FMA13894"],
+          "tissue": "disc"
+        }
+      ]
+    },
+    {
+      "slug": "pelvis",
+      "name": "Pelvis",
+      "system": "musculoskeletal",
+      "tissue": "bone",
+      "organsLayer": false,
+      "rootConcepts": ["FMA72062"],
+      "refine": 1,
+      "triangleBudget": 70000,
+      "structures": [
+        {
+          "slug": "sacrum",
+          "name": "Sacrum",
+          "concepts": ["FJ3393"],
+          "fma": ["FMA16202"]
+        },
+        {
+          "slug": "right-ilium",
+          "name": "Right ilium",
+          "fma": ["FMA16590"],
+          "region": {
+            "of": "FJ3152",
+            "seed": [0.45, 0.85, 0.35]
+          }
+        },
+        {
+          "slug": "right-ischium",
+          "name": "Right ischium",
+          "fma": ["FMA16593"],
+          "region": {
+            "of": "FJ3152",
+            "seed": [0.45, 0.08, 0.3]
+          }
+        },
+        {
+          "slug": "right-pubis",
+          "name": "Right pubis",
+          "fma": ["FMA16596"],
+          "region": {
+            "of": "FJ3152",
+            "seed": [0.88, 0.2, 0.88]
+          }
+        },
+        {
+          "slug": "left-ilium",
+          "name": "Left ilium",
+          "fma": ["FMA16591"],
+          "region": {
+            "of": "FJ3288",
+            "seed": [0.55, 0.85, 0.35]
+          }
+        },
+        {
+          "slug": "left-ischium",
+          "name": "Left ischium",
+          "fma": ["FMA16594"],
+          "region": {
+            "of": "FJ3288",
+            "seed": [0.55, 0.08, 0.3]
+          }
+        },
+        {
+          "slug": "left-pubis",
+          "name": "Left pubis",
+          "fma": ["FMA16597"],
+          "region": {
+            "of": "FJ3288",
+            "seed": [0.12, 0.2, 0.88]
+          }
+        },
+        {
+          "slug": "pelvic-floor",
+          "name": "Pelvic floor (levator ani and coccygeus)",
+          "concepts": [
+            "FJ2544",
+            "FJ2545",
+            "FJ2546",
+            "FJ2549",
+            "FJ2550",
+            "FJ2551",
+            "FJ2542",
+            "FJ2547"
+          ],
+          "fma": ["FMA19089", "FMA19088"],
+          "tissue": "muscle"
+        },
+        {
+          "slug": "piriformis",
+          "name": "Piriformis muscles",
+          "concepts": ["FJ1428", "FJ1428M"],
+          "fma": ["FMA22340", "FMA22341"],
+          "tissue": "muscle"
+        },
+        {
+          "slug": "obturator-internus",
+          "name": "Obturator internus muscles",
+          "concepts": ["FJ1426", "FJ1426M"],
+          "fma": ["FMA22324", "FMA22325"],
+          "tissue": "muscle"
+        }
+      ]
+    },
+    {
+      "slug": "hand",
+      "name": "Hand",
+      "system": "musculoskeletal",
+      "tissue": "bone",
+      "organsLayer": false,
+      "rootConcepts": ["FMA9713"],
+      "refine": 1,
+      "triangleBudget": 80000,
+      "structures": [
+        {
+          "slug": "carpal-bones",
+          "name": "Carpal (wrist) bones",
+          "concepts": [
+            "FJ3383",
+            "FJ3374",
+            "FJ3390",
+            "FJ3382",
+            "FJ3388",
+            "FJ3389",
+            "FJ3361",
+            "FJ3367"
+          ],
+          "fma": ["FMA71894"]
+        },
+        {
+          "slug": "metacarpals",
+          "name": "Metacarpal bones",
+          "concepts": ["FMA79181"],
+          "fma": ["FMA9612"]
+        },
+        {
+          "slug": "proximal-phalanges",
+          "name": "Proximal phalanges",
+          "concepts": ["FJ3322", "FJ3323", "FJ3325", "FJ3326", "FJ3327"],
+          "fma": ["FMA75816"]
+        },
+        {
+          "slug": "middle-phalanges",
+          "name": "Middle phalanges",
+          "concepts": ["FJ3292", "FJ3303", "FJ3304", "FJ3306"],
+          "fma": ["FMA75817"]
+        },
+        {
+          "slug": "distal-phalanges",
+          "name": "Distal phalanges",
+          "concepts": ["FJ3193", "FJ3194", "FJ3196", "FJ3197", "FJ3198"],
+          "fma": ["FMA75818"]
+        },
+        {
+          "slug": "thenar-muscles",
+          "name": "Thenar muscles (ball of the thumb)",
+          "concepts": ["FJ1469", "FJ1483", "FJ1501"],
+          "fma": ["FMA64916"],
+          "tissue": "muscle"
+        },
+        {
+          "slug": "adductor-pollicis",
+          "name": "Adductor pollicis",
+          "concepts": ["FJ1515", "FJ1481"],
+          "fma": ["FMA37380"],
+          "tissue": "muscle"
+        },
+        {
+          "slug": "hypothenar-muscles",
+          "name": "Hypothenar muscles (little-finger side)",
+          "concepts": ["FJ1466", "FJ1470", "FJ1482"],
+          "fma": ["FMA64917"],
+          "tissue": "muscle"
+        },
+        {
+          "slug": "lumbricals-and-interossei",
+          "name": "Lumbricals and interossei",
+          "concepts": ["FJ1510", "FJ1509", "FJ1511"],
+          "fma": ["FMA37385", "FMA37417"],
+          "tissue": "muscle"
+        },
+        {
+          "slug": "flexor-retinaculum",
+          "name": "Flexor retinaculum (roof of the carpal tunnel)",
+          "concepts": ["FJ1471"],
+          "fma": ["FMA40120"],
+          "tissue": "ligament"
+        }
+      ]
+    },
+    {
+      "slug": "biceps-brachii",
+      "name": "Biceps Brachii",
+      "system": "musculoskeletal",
+      "tissue": "muscle",
+      "organsLayer": false,
+      "refine": 1,
+      "triangleBudget": 90000,
+      "structures": [
+        {
+          "slug": "long-head",
+          "name": "Long head of biceps",
+          "concepts": ["FJ1478"],
+          "fma": ["FMA37686"]
+        },
+        {
+          "slug": "short-head",
+          "name": "Short head of biceps",
+          "concepts": ["FJ1512"],
+          "fma": ["FMA37684"]
+        },
+        {
+          "slug": "brachialis",
+          "name": "Brachialis",
+          "concepts": ["FJ1486"],
+          "fma": ["FMA37668"]
+        },
+        {
+          "slug": "coracobrachialis",
+          "name": "Coracobrachialis",
+          "concepts": ["FJ1488"],
+          "fma": ["FMA37665"]
+        },
+        {
+          "slug": "triceps-brachii",
+          "name": "Triceps brachii (the antagonist)",
+          "concepts": ["FJ1477", "FJ1479", "FJ1480"],
+          "fma": ["FMA37697", "FMA37699", "FMA37695"]
+        },
+        {
+          "slug": "humerus",
+          "name": "Humerus",
+          "concepts": ["FJ3368"],
+          "fma": ["FMA23130"],
+          "tissue": "bone"
+        },
+        {
+          "slug": "scapula",
+          "name": "Scapula",
+          "concepts": ["FJ3384"],
+          "fma": ["FMA13395"],
+          "tissue": "bone"
+        },
+        {
+          "slug": "radius",
+          "name": "Radius",
+          "concepts": ["FJ3349"],
+          "fma": ["FMA23464"],
+          "tissue": "bone"
+        },
+        {
+          "slug": "ulna",
+          "name": "Ulna",
+          "concepts": ["FJ3391"],
+          "fma": ["FMA23467"],
+          "tissue": "bone"
+        }
+      ]
+    },
+    {
+      "slug": "testes",
+      "name": "Testes",
+      "system": "reproductive",
+      "tissue": "testis",
+      "rootConcepts": ["FMA7210", "FMA18255"],
+      "refine": 2,
+      "triangleBudget": 40000,
+      "structures": [
+        {
+          "slug": "right-testis",
+          "name": "Right testis",
+          "concepts": ["FJ3142"],
+          "fma": ["FMA7211"]
+        },
+        {
+          "slug": "left-testis",
+          "name": "Left testis",
+          "concepts": ["FJ3138"],
+          "fma": ["FMA7212"]
+        },
+        {
+          "slug": "right-epididymis-head",
+          "name": "Head of right epididymis",
+          "fma": ["FMA18262"],
+          "region": {
+            "of": "FJ3141",
+            "seed": [0.5, 1.0, 0.6]
+          },
+          "tissue": "epididymis"
+        },
+        {
+          "slug": "right-epididymis-body",
+          "name": "Body of right epididymis",
+          "fma": ["FMA18264"],
+          "region": {
+            "of": "FJ3141",
+            "seed": [0.5, 0.5, 0.2]
+          },
+          "tissue": "epididymis"
+        },
+        {
+          "slug": "right-epididymis-tail",
+          "name": "Tail of right epididymis",
+          "fma": ["FMA18266"],
+          "region": {
+            "of": "FJ3141",
+            "seed": [0.5, 0.0, 0.5]
+          },
+          "tissue": "epididymis"
+        },
+        {
+          "slug": "left-epididymis-head",
+          "name": "Head of left epididymis",
+          "fma": ["FMA18263"],
+          "region": {
+            "of": "FJ3136",
+            "seed": [0.5, 1.0, 0.6]
+          },
+          "tissue": "epididymis"
+        },
+        {
+          "slug": "left-epididymis-body",
+          "name": "Body of left epididymis",
+          "fma": ["FMA18265"],
+          "region": {
+            "of": "FJ3136",
+            "seed": [0.5, 0.5, 0.2]
+          },
+          "tissue": "epididymis"
+        },
+        {
+          "slug": "left-epididymis-tail",
+          "name": "Tail of left epididymis",
+          "fma": ["FMA18267"],
+          "region": {
+            "of": "FJ3136",
+            "seed": [0.5, 0.0, 0.5]
+          },
+          "tissue": "epididymis"
+        }
+      ]
+    },
+    {
+      "slug": "prostate-gland",
+      "name": "Prostate Gland",
+      "system": "reproductive",
+      "tissue": "gland",
+      "rootConcepts": ["FJ3139"],
+      "refine": 2,
+      "triangleBudget": 40000,
+      "structures": [
+        {
+          "slug": "right-lateral-lobe",
+          "name": "Right lateral lobe",
+          "fma": ["FMA19578"],
+          "region": {
+            "of": "FJ3139",
+            "seed": [0.08, 0.45, 0.45]
+          }
+        },
+        {
+          "slug": "left-lateral-lobe",
+          "name": "Left lateral lobe",
+          "fma": ["FMA19579"],
+          "region": {
+            "of": "FJ3139",
+            "seed": [0.92, 0.45, 0.45]
+          }
+        },
+        {
+          "slug": "median-lobe",
+          "name": "Median lobe",
+          "fma": ["FMA45701"],
+          "region": {
+            "of": "FJ3139",
+            "seed": [0.5, 0.95, 0.35],
+            "weight": -0.02
+          }
+        },
+        {
+          "slug": "anterior-lobe",
+          "name": "Anterior lobe (isthmus)",
+          "fma": ["FMA19574"],
+          "region": {
+            "of": "FJ3139",
+            "seed": [0.5, 0.5, 1.0],
+            "weight": -0.02
+          }
+        },
+        {
+          "slug": "posterior-lobe",
+          "name": "Posterior lobe",
+          "fma": ["FMA19575"],
+          "region": {
+            "of": "FJ3139",
+            "seed": [0.5, 0.3, 0.0],
+            "weight": -0.02
+          }
+        },
+        {
+          "slug": "right-seminal-vesicle",
+          "name": "Right seminal vesicle",
+          "concepts": ["FJ3143"],
+          "fma": ["FMA19387"],
+          "tissue": "vesicle"
+        },
+        {
+          "slug": "left-seminal-vesicle",
+          "name": "Left seminal vesicle",
+          "concepts": ["FJ3137"],
+          "fma": ["FMA19388"],
+          "tissue": "vesicle"
+        }
+      ]
+    },
+    {
+      "slug": "penis",
+      "name": "Penis",
+      "system": "reproductive",
+      "tissue": "erectile",
+      "rootConcepts": ["FJ3132", "FJ3133", "FJ3134"],
+      "refine": 1,
+      "triangleBudget": 60000,
+      "structures": [
+        {
+          "slug": "glans-penis",
+          "name": "Glans penis",
+          "concepts": ["FJ3134"],
+          "fma": ["FMA18247"],
+          "tissue": "glans"
+        },
+        {
+          "slug": "right-corpus-cavernosum",
+          "name": "Right corpus cavernosum",
+          "fma": ["FMA19619"],
+          "region": {
+            "of": "FJ3132",
+            "seed": [0.0, 0.5, 0.5]
+          }
+        },
+        {
+          "slug": "left-corpus-cavernosum",
+          "name": "Left corpus cavernosum",
+          "fma": ["FMA19620"],
+          "region": {
+            "of": "FJ3132",
+            "seed": [1.0, 0.5, 0.5]
+          }
+        },
+        {
+          "slug": "corpus-spongiosum",
+          "name": "Corpus spongiosum",
+          "fma": ["FMA19617"],
+          "region": {
+            "of": "FJ3133",
+            "seed": [0.5, 0.2, 0.8]
+          }
+        },
+        {
+          "slug": "bulb-of-penis",
+          "name": "Bulb of penis",
+          "fma": ["FMA19614"],
+          "region": {
+            "of": "FJ3133",
+            "seed": [0.5, 0.9, 0.0]
+          }
+        },
+        {
+          "slug": "deep-dorsal-vein",
+          "name": "Deep dorsal vein",
+          "concepts": ["FJ2056"],
+          "fma": ["FMA21354"],
+          "tissue": "vein"
+        },
+        {
+          "slug": "superficial-dorsal-veins",
+          "name": "Superficial dorsal veins",
+          "concepts": ["FJ2208", "FJ3426", "FJ3637"],
+          "fma": ["FMA21384"],
+          "tissue": "vein"
+        },
+        {
+          "slug": "dorsal-arteries",
+          "name": "Dorsal arteries",
+          "concepts": ["FJ3496", "FJ3497", "FJ3592", "FJ3593"],
+          "fma": ["FMA19795"],
+          "tissue": "artery"
+        }
+      ]
+    }
+  ]
+}

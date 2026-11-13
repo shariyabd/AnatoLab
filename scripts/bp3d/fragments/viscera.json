@@ -1,0 +1,2080 @@
+{
+  "group": "viscera",
+  "organs": [
+    {
+      "slug": "adrenal-glands",
+      "name": "Adrenal Glands",
+      "file": "models/bp3d/organs/adrenal-glands.glb",
+      "system": "endocrine",
+      "registerId": "BPD-03",
+      "bytes": 189344,
+      "triangles": 41944,
+      "sourceTriangles": 41944,
+      "sha256": "15eb7671f98d7cea406363b782b4f86911b3d45b4208dd46e8d39ac055152c74",
+      "placement": {
+        "position": [0.0209, 1.6727, -0.0663],
+        "size": 0.8497,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "adrenal-glands__right-adrenal-gland",
+          "name": "Right adrenal gland",
+          "fma": [
+            "FMA15629"
+          ],
+          "anchor": [-1.2223, -0.0783, 0.0255],
+          "elements": [
+            "FJ3130"
+          ]
+        },
+        {
+          "node": "adrenal-glands__left-adrenal-gland",
+          "name": "Left adrenal gland",
+          "fma": [
+            "FMA15630"
+          ],
+          "anchor": [1.2139, 0.3742, -0.4428],
+          "elements": [
+            "FJ3129"
+          ]
+        },
+        {
+          "node": "adrenal-glands__right-middle-suprarenal-artery",
+          "name": "Right middle suprarenal artery",
+          "fma": [
+            "FMA14755"
+          ],
+          "anchor": [-0.7154, -0.1485, 0.2414],
+          "elements": [
+            "FJ3586"
+          ]
+        },
+        {
+          "node": "adrenal-glands__left-middle-suprarenal-artery",
+          "name": "Left middle suprarenal artery",
+          "fma": [
+            "FMA14756"
+          ],
+          "anchor": [0.6118, 0.1789, -0.0904],
+          "elements": [
+            "FJ3472"
+          ]
+        },
+        {
+          "node": "adrenal-glands__right-inferior-suprarenal-artery",
+          "name": "Right inferior suprarenal artery",
+          "fma": [
+            "FMA69265"
+          ],
+          "anchor": [-1.3318, -0.1303, -0.0691],
+          "elements": [
+            "FJ3584"
+          ]
+        },
+        {
+          "node": "adrenal-glands__left-inferior-suprarenal-artery",
+          "name": "Left inferior suprarenal artery",
+          "fma": [
+            "FMA69266"
+          ],
+          "anchor": [0.9315, 0.0124, -0.274],
+          "elements": [
+            "FJ3467"
+          ]
+        },
+        {
+          "node": "adrenal-glands__right-suprarenal-vein",
+          "name": "Right suprarenal vein",
+          "fma": [
+            "FMA14343"
+          ],
+          "anchor": [-0.8595, -0.2496, 0.2968],
+          "elements": [
+            "FJ3580"
+          ]
+        },
+        {
+          "node": "adrenal-glands__left-suprarenal-vein",
+          "name": "Left suprarenal vein",
+          "fma": [
+            "FMA14349"
+          ],
+          "anchor": [0.6828, 0.0282, -0.2524],
+          "elements": [
+            "FJ3480"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "esophagus",
+      "name": "Oesophagus",
+      "file": "models/bp3d/organs/esophagus.glb",
+      "system": "digestive",
+      "registerId": "BPD-03",
+      "bytes": 175932,
+      "triangles": 39994,
+      "sourceTriangles": 47818,
+      "sha256": "a648fe987571cbec5f25363162069c149195bafb5350c7b8f83bc3237c0c387c",
+      "placement": {
+        "position": [-0.0146, 2.7425, -0.0665],
+        "size": 1.5955,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "esophagus__upper-sphincter",
+          "name": "Upper oesophageal sphincter",
+          "fma": [
+            "FMA265203"
+          ],
+          "anchor": [0.0439, 1.8818, 0.023],
+          "elements": [
+            "FJ2563"
+          ],
+          "region": true
+        },
+        {
+          "node": "esophagus__cervical-part",
+          "name": "Cervical part",
+          "fma": [
+            "FMA9395"
+          ],
+          "anchor": [0.051, 1.6071, 0.0797],
+          "elements": [
+            "FJ2563"
+          ],
+          "region": true
+        },
+        {
+          "node": "esophagus__thoracic-part",
+          "name": "Thoracic part",
+          "fma": [
+            "FMA9396"
+          ],
+          "anchor": [0.0776, -0.053, -0.1809],
+          "elements": [
+            "FJ2563"
+          ],
+          "region": true
+        },
+        {
+          "node": "esophagus__abdominal-part",
+          "name": "Abdominal part",
+          "fma": [
+            "FMA9397"
+          ],
+          "anchor": [0.2061, -1.6114, 0.361],
+          "elements": [
+            "FJ2563"
+          ],
+          "region": true
+        },
+        {
+          "node": "esophagus__lower-sphincter",
+          "name": "Lower oesophageal sphincter",
+          "fma": [
+            "FMA9434"
+          ],
+          "anchor": [0.2351, -1.8723, 0.3706],
+          "elements": [
+            "FJ2563"
+          ],
+          "region": true
+        },
+        {
+          "node": "esophagus__oesophageal-arteries",
+          "name": "Oesophageal arteries",
+          "fma": [
+            "FMA4149"
+          ],
+          "anchor": [0.0764, -0.3717, -0.1852],
+          "elements": [
+            "FJ1934",
+            "FJ3431"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "intestine",
+      "name": "Intestine",
+      "file": "models/bp3d/organs/intestine.glb",
+      "system": "digestive",
+      "registerId": "BPD-03",
+      "bytes": 666800,
+      "triangles": 149958,
+      "sourceTriangles": 301486,
+      "sha256": "f1dcaf5766376bd61bc78a03de6ce2b9297aa1b3ef8a02566978f9825a2fef8a",
+      "placement": {
+        "position": [-0.0235, 0.7881, 0.0196],
+        "size": 1.8597,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "intestine__duodenum",
+          "name": "Duodenum",
+          "fma": [
+            "FMA7206"
+          ],
+          "anchor": [-0.4534, 1.2938, 0.2264],
+          "elements": [
+            "FJ2573"
+          ]
+        },
+        {
+          "node": "intestine__jejunum",
+          "name": "Jejunum",
+          "fma": [
+            "FMA7207"
+          ],
+          "anchor": [0.2606, 0.5838, 0.6362],
+          "elements": [
+            "FJ2606",
+            "FJ2607",
+            "FJ2608",
+            "FJ2609",
+            "FJ2610",
+            "FJ2611",
+            "FJ2612",
+            "FJ2613",
+            "FJ2614",
+            "FJ2615",
+            "FJ2616",
+            "FJ2617",
+            "FJ2618",
+            "FJ2619",
+            "FJ2620",
+            "FJ2621",
+            "FJ2622",
+            "FJ2623",
+            "FJ2624",
+            "FJ2625",
+            "FJ2626",
+            "FJ2627",
+            "FJ2628"
+          ]
+        },
+        {
+          "node": "intestine__ileum",
+          "name": "Ileum",
+          "fma": [
+            "FMA7208"
+          ],
+          "anchor": [0.0703, -0.5235, 0.5012],
+          "elements": [
+            "FJ2574",
+            "FJ2575",
+            "FJ2576",
+            "FJ2577",
+            "FJ2578",
+            "FJ2579",
+            "FJ2580",
+            "FJ2581",
+            "FJ2582",
+            "FJ2583",
+            "FJ2584",
+            "FJ2585",
+            "FJ2586",
+            "FJ2587",
+            "FJ2588",
+            "FJ2589",
+            "FJ2590",
+            "FJ2591",
+            "FJ2592",
+            "FJ2593",
+            "FJ2594",
+            "FJ2595",
+            "FJ2596",
+            "FJ2597",
+            "FJ2598",
+            "FJ2600",
+            "FJ2601",
+            "FJ2602",
+            "FJ2603",
+            "FJ2604",
+            "FJ2605"
+          ]
+        },
+        {
+          "node": "intestine__caecum",
+          "name": "Caecum and ileocaecal junction",
+          "fma": [
+            "FMA14541",
+            "FMA11338"
+          ],
+          "anchor": [-0.7481, -0.2621, 0.2596],
+          "elements": [
+            "FJ2599"
+          ]
+        },
+        {
+          "node": "intestine__appendix",
+          "name": "Appendix",
+          "fma": [
+            "FMA14542"
+          ],
+          "anchor": [-0.5713, -0.5182, 0.0177],
+          "elements": [
+            "FJ2565"
+          ]
+        },
+        {
+          "node": "intestine__ascending-colon",
+          "name": "Ascending colon",
+          "fma": [
+            "FMA14545"
+          ],
+          "anchor": [-1.0238, 0.5403, 0.2783],
+          "elements": [
+            "FJ2566"
+          ]
+        },
+        {
+          "node": "intestine__transverse-colon",
+          "name": "Transverse colon",
+          "fma": [
+            "FMA14546"
+          ],
+          "anchor": [0.1294, 1.2724, 0.6415],
+          "elements": [
+            "FJ2572"
+          ]
+        },
+        {
+          "node": "intestine__descending-colon",
+          "name": "Descending colon",
+          "fma": [
+            "FMA14547"
+          ],
+          "anchor": [1.0757, 0.6906, 0.2836],
+          "elements": [
+            "FJ2567"
+          ],
+          "region": true
+        },
+        {
+          "node": "intestine__sigmoid-colon",
+          "name": "Sigmoid colon",
+          "fma": [
+            "FMA14548"
+          ],
+          "anchor": [0.499, -0.5519, 0.0146],
+          "elements": [
+            "FJ2567"
+          ],
+          "region": true
+        },
+        {
+          "node": "intestine__rectum",
+          "name": "Rectum",
+          "fma": [
+            "FMA14544"
+          ],
+          "anchor": [0.0361, -1.0685, -0.6934],
+          "elements": [
+            "FJ2571"
+          ],
+          "region": true
+        },
+        {
+          "node": "intestine__anal-canal",
+          "name": "Anal canal",
+          "fma": [
+            "FMA15703"
+          ],
+          "anchor": [-0.0773, -1.6397, -0.8885],
+          "elements": [
+            "FJ2571"
+          ],
+          "region": true
+        },
+        {
+          "node": "intestine__taeniae-coli",
+          "name": "Taeniae coli",
+          "fma": [
+            "FMA15041"
+          ],
+          "anchor": [0.145, 0.9391, 0.7731],
+          "elements": [
+            "FJ2568",
+            "FJ2569",
+            "FJ2570"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "kidneys",
+      "name": "Kidneys",
+      "file": "models/bp3d/organs/kidneys.glb",
+      "system": "urinary",
+      "registerId": "BPD-03",
+      "bytes": 360144,
+      "triangles": 79994,
+      "sourceTriangles": 196864,
+      "sha256": "ecbac2c65aec843b76602f602086eee249fcf25670c507c2b61c0d4dbbeca8f0",
+      "placement": {
+        "position": [-0.0469, 0.9844, -0.0549],
+        "size": 1.6227,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "kidneys__right-kidney",
+          "name": "Right kidney",
+          "fma": [
+            "FMA7204"
+          ],
+          "anchor": [-0.6197, 0.944, 0.0208],
+          "elements": [
+            "FJ3147"
+          ]
+        },
+        {
+          "node": "kidneys__left-kidney",
+          "name": "Left kidney",
+          "fma": [
+            "FMA7205"
+          ],
+          "anchor": [0.9672, 1.1724, -0.1571],
+          "elements": [
+            "FJ3145"
+          ]
+        },
+        {
+          "node": "kidneys__right-ureter",
+          "name": "Right ureter",
+          "fma": [
+            "FMA15571"
+          ],
+          "anchor": [-0.3173, 0.3011, 0.1228],
+          "elements": [
+            "FJ3146"
+          ]
+        },
+        {
+          "node": "kidneys__left-ureter",
+          "name": "Left ureter",
+          "fma": [
+            "FMA15572"
+          ],
+          "anchor": [0.8361, 0.7109, -0.0487],
+          "elements": [
+            "FJ3144"
+          ]
+        },
+        {
+          "node": "kidneys__right-renal-artery",
+          "name": "Right renal artery",
+          "fma": [
+            "FMA14752"
+          ],
+          "anchor": [-0.3988, 1.0734, 0.0471],
+          "elements": [
+            "FJ2038",
+            "FJ2042",
+            "FJ2043",
+            "FJ2045",
+            "FJ3558",
+            "FJ3559",
+            "FJ3560",
+            "FJ3561",
+            "FJ3562",
+            "FJ3563",
+            "FJ3573",
+            "FJ3574",
+            "FJ3575",
+            "FJ3576",
+            "FJ3581",
+            "FJ3582"
+          ]
+        },
+        {
+          "node": "kidneys__left-renal-artery",
+          "name": "Left renal artery",
+          "fma": [
+            "FMA14753"
+          ],
+          "anchor": [0.7054, 1.2066, 0.0258],
+          "elements": [
+            "FJ2046",
+            "FJ2049",
+            "FJ2052",
+            "FJ2053",
+            "FJ2054",
+            "FJ3458",
+            "FJ3459",
+            "FJ3460",
+            "FJ3461",
+            "FJ3462",
+            "FJ3463",
+            "FJ3473",
+            "FJ3474",
+            "FJ3475",
+            "FJ3476",
+            "FJ3481"
+          ]
+        },
+        {
+          "node": "kidneys__right-renal-vein",
+          "name": "Right renal vein",
+          "fma": [
+            "FMA14335"
+          ],
+          "anchor": [-0.3184, 0.9993, 0.0103],
+          "elements": [
+            "FJ3577",
+            "FJ3578"
+          ]
+        },
+        {
+          "node": "kidneys__left-renal-vein",
+          "name": "Left renal vein",
+          "fma": [
+            "FMA14336"
+          ],
+          "anchor": [0.496, 1.1446, 0.0915],
+          "elements": [
+            "FJ3477",
+            "FJ3478"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "liver",
+      "name": "Liver",
+      "file": "models/bp3d/organs/liver.glb",
+      "system": "digestive",
+      "registerId": "BPD-03",
+      "bytes": 618284,
+      "triangles": 139918,
+      "sourceTriangles": 219834,
+      "sha256": "42fdbef4d92f4d591999065c0bf494fd6ce627cd93ec714bdc104c82905ef1fd",
+      "placement": {
+        "position": [-0.0564, 1.8595, 0.1285],
+        "size": 1.218,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "liver__right-lobe",
+          "name": "Right lobe",
+          "fma": [
+            "FMA15809"
+          ],
+          "anchor": [-1.0851, 0.0955, -0.1147],
+          "elements": [
+            "FJ2409",
+            "FJ2821",
+            "FJ2822",
+            "FJ2823",
+            "FJ2824"
+          ]
+        },
+        {
+          "node": "liver__left-lobe",
+          "name": "Left lobe",
+          "fma": [
+            "FMA15810"
+          ],
+          "anchor": [0.8438, 0.7021, 0.6624],
+          "elements": [
+            "FJ2818",
+            "FJ2819"
+          ]
+        },
+        {
+          "node": "liver__quadrate-lobe",
+          "name": "Quadrate lobe (segment IV)",
+          "fma": [
+            "FMA13364"
+          ],
+          "anchor": [-0.1062, 0.5087, 0.613],
+          "elements": [
+            "FJ2820"
+          ]
+        },
+        {
+          "node": "liver__caudate-lobe",
+          "name": "Caudate lobe",
+          "fma": [
+            "FMA13365"
+          ],
+          "anchor": [-0.0186, 0.4815, -0.1322],
+          "elements": [
+            "FJ2816"
+          ]
+        },
+        {
+          "node": "liver__gallbladder",
+          "name": "Gallbladder",
+          "fma": [
+            "FMA7202"
+          ],
+          "anchor": [-0.5643, -0.6751, 0.5562],
+          "elements": [
+            "FJ2817"
+          ]
+        },
+        {
+          "node": "liver__hepatic-portal-vein",
+          "name": "Hepatic portal vein",
+          "fma": [
+            "FMA50735"
+          ],
+          "anchor": [-0.2814, 0.3398, 0.5115],
+          "elements": [
+            "FJ1853",
+            "FJ1893",
+            "FJ1913",
+            "FJ1914",
+            "FJ2404",
+            "FJ2405",
+            "FJ3073",
+            "FJ3074",
+            "FJ3102",
+            "FJ3111",
+            "FJ3112",
+            "FJ3113",
+            "FJ3122",
+            "FJ3124",
+            "FJ3125",
+            "FJ3126",
+            "FJ3127",
+            "FJ3128"
+          ]
+        },
+        {
+          "node": "liver__hepatic-veins",
+          "name": "Hepatic veins",
+          "fma": [
+            "FMA14337"
+          ],
+          "anchor": [-0.2843, 0.8534, -0.1684],
+          "elements": [
+            "FJ1867",
+            "FJ2414",
+            "FJ2415",
+            "FJ2416",
+            "FJ3083",
+            "FJ3084",
+            "FJ3085",
+            "FJ3086",
+            "FJ3097",
+            "FJ3098",
+            "FJ3099",
+            "FJ3100",
+            "FJ3101",
+            "FJ3118",
+            "FJ3119",
+            "FJ3120",
+            "FJ3121"
+          ]
+        },
+        {
+          "node": "liver__hepatic-artery",
+          "name": "Hepatic artery",
+          "fma": [
+            "FMA14772"
+          ],
+          "anchor": [-0.295, 0.2078, 0.4322],
+          "elements": [
+            "FJ1874",
+            "FJ1916",
+            "FJ1924",
+            "FJ3075",
+            "FJ3076",
+            "FJ3077",
+            "FJ3078",
+            "FJ3081",
+            "FJ3091",
+            "FJ3092",
+            "FJ3093",
+            "FJ3095",
+            "FJ3106",
+            "FJ3107",
+            "FJ3114",
+            "FJ3115",
+            "FJ3116",
+            "FJ3117"
+          ]
+        },
+        {
+          "node": "liver__bile-ducts",
+          "name": "Bile ducts",
+          "fma": [
+            "FMA14665"
+          ],
+          "anchor": [-0.2614, 0.0355, 0.3247],
+          "elements": [
+            "FJ1883",
+            "FJ3071",
+            "FJ3072",
+            "FJ3079",
+            "FJ3080",
+            "FJ3088",
+            "FJ3089",
+            "FJ3090",
+            "FJ3096",
+            "FJ3103",
+            "FJ3104",
+            "FJ3105",
+            "FJ3108",
+            "FJ3109",
+            "FJ3110",
+            "FJ3123"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "lymphatic-system",
+      "name": "Lymphatic System",
+      "file": "models/bp3d/organs/lymphatic-system.glb",
+      "system": "lymphatic",
+      "registerId": "BPD-03",
+      "bytes": 302368,
+      "triangles": 65956,
+      "sourceTriangles": 65956,
+      "sha256": "96fcb28e45f375368fb423b725fce6461cb517f560c91789b89496a5bb63416e",
+      "placement": {
+        "position": [0, -0.4008, 0.0957],
+        "size": 8.8121,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "lymphatic-system__thoracic-duct",
+          "name": "Thoracic duct",
+          "fma": [
+            "FMA5031"
+          ],
+          "anchor": [-0.0024, 1.2056, -0.0359],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__right-lymphatic-duct",
+          "name": "Right lymphatic duct",
+          "fma": [
+            "FMA5832"
+          ],
+          "anchor": [-0.069, 1.5786, -0.0099],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__cisterna-chyli",
+          "name": "Cisterna chyli",
+          "fma": [
+            "FMA5835"
+          ],
+          "anchor": [0.0086, 0.7607, 0.0599],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__lymphatic-trunks",
+          "name": "Jugular and lumbar lymphatic trunks",
+          "fma": [
+            "FMA12250",
+            "FMA12765"
+          ],
+          "anchor": [0.0097, 0.7608, 0.0742],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__cervical-lymph-nodes",
+          "name": "Cervical and submandibular lymph nodes",
+          "fma": [
+            "FMA228927",
+            "FMA61224"
+          ],
+          "anchor": [-0.0487, 1.7543, 0.013],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__axillary-lymph-nodes",
+          "name": "Axillary and cubital lymph nodes",
+          "fma": [
+            "FMA276805",
+            "FMA44315"
+          ],
+          "anchor": [0.2454, 1.4188, -0.086],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__mediastinal-lymph-nodes",
+          "name": "Mediastinal lymph nodes",
+          "fma": [
+            "FMA12774"
+          ],
+          "anchor": [0.0078, 1.4761, 0.0184],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__abdominal-lymph-nodes",
+          "name": "Abdominal and pelvic lymph nodes (para-aortic, mesenteric, iliac)",
+          "fma": [
+            "FMA277687",
+            "FMA12793",
+            "FMA16646"
+          ],
+          "anchor": [-0.0189, 0.655, 0.0704],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__inguinal-lymph-nodes",
+          "name": "Inguinal lymph nodes",
+          "fma": [
+            "FMA44226"
+          ],
+          "anchor": [0.1348, 0.1343, 0.0582],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__popliteal-lymph-nodes",
+          "name": "Popliteal lymph nodes",
+          "fma": [
+            "FMA44227"
+          ],
+          "anchor": [0.1516, -0.8088, -0.1567],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__upper-limb-lymphatic-vessels",
+          "name": "Upper-limb lymphatic vessels",
+          "fma": [
+            "FMA30315"
+          ],
+          "anchor": [0.4862, 0.8735, -0.0968],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__lower-limb-lymphatic-vessels",
+          "name": "Lower-limb lymphatic vessels",
+          "fma": [
+            "FMA30315"
+          ],
+          "anchor": [0.1402, -0.8598, -0.0995],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lymphatic-system__spleen",
+          "name": "Spleen",
+          "fma": [
+            "FMA7196"
+          ],
+          "anchor": [0.2132, 0.9297, -0.0636],
+          "elements": [
+            "FJ2561"
+          ]
+        },
+        {
+          "node": "lymphatic-system__thymus",
+          "name": "Thymus",
+          "fma": [
+            "FMA9607"
+          ],
+          "anchor": [0.0023, 1.4444, 0.0444],
+          "elements": [
+            "FJ3150",
+            "FJ3151"
+          ]
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-03"
+    },
+    {
+      "slug": "pancreas",
+      "name": "Pancreas",
+      "file": "models/bp3d/organs/pancreas.glb",
+      "system": "digestive",
+      "registerId": "BPD-03",
+      "bytes": 272256,
+      "triangles": 59992,
+      "sourceTriangles": 68814,
+      "sha256": "3c0b5f9d3834bc25d2801b06136ac2e556f306ce5afdaa0c9dec61a4c564ea2a",
+      "placement": {
+        "position": [0.1312, 1.5581, 0.073],
+        "size": 0.9145,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "pancreas__head",
+          "name": "Head",
+          "fma": [
+            "FMA10468"
+          ],
+          "anchor": [-1.4281, -0.3141, 0.4739],
+          "elements": [
+            "FJ1895"
+          ],
+          "region": true
+        },
+        {
+          "node": "pancreas__uncinate-process",
+          "name": "Uncinate process",
+          "fma": [
+            "FMA15857"
+          ],
+          "anchor": [-0.9509, -0.9828, 0.3662],
+          "elements": [
+            "FJ1895"
+          ],
+          "region": true
+        },
+        {
+          "node": "pancreas__neck",
+          "name": "Neck",
+          "fma": [
+            "FMA14517"
+          ],
+          "anchor": [-0.5468, -0.0462, 0.3457],
+          "elements": [
+            "FJ1895"
+          ],
+          "region": true
+        },
+        {
+          "node": "pancreas__body",
+          "name": "Body",
+          "fma": [
+            "FMA14518"
+          ],
+          "anchor": [0.2582, 0.1773, 0.2803],
+          "elements": [
+            "FJ1895"
+          ],
+          "region": true
+        },
+        {
+          "node": "pancreas__tail",
+          "name": "Tail",
+          "fma": [
+            "FMA14519"
+          ],
+          "anchor": [0.8362, 0.3903, -0.1449],
+          "elements": [
+            "FJ1895"
+          ],
+          "region": true
+        },
+        {
+          "node": "pancreas__pancreatic-duct",
+          "name": "Main pancreatic duct",
+          "fma": [
+            "FMA16003"
+          ],
+          "anchor": [-0.6912, -0.1594, 0.5316],
+          "elements": [
+            "FJ2630"
+          ]
+        },
+        {
+          "node": "pancreas__splenic-artery",
+          "name": "Splenic artery",
+          "fma": [
+            "FMA14773"
+          ],
+          "anchor": [0.6351, 0.6774, -0.0117],
+          "elements": [
+            "FJ2562",
+            "FJ3420",
+            "FJ3544",
+            "FJ3640"
+          ]
+        },
+        {
+          "node": "pancreas__splenic-vein",
+          "name": "Splenic vein",
+          "fma": [
+            "FMA14331"
+          ],
+          "anchor": [0.4506, 0.5494, -0.1779],
+          "elements": [
+            "FJ3641"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "parathyroid-glands",
+      "name": "Parathyroid Glands",
+      "file": "models/bp3d/organs/parathyroid-glands.glb",
+      "system": "endocrine",
+      "registerId": "PRC-03",
+      "bytes": 58904,
+      "triangles": 11856,
+      "sourceTriangles": 11856,
+      "sha256": "8fcb7431558a83b99702b898fc785dc7ce63a8ab7d102bdb3ed73d7133ba06fc",
+      "placement": {
+        "position": [0, 3.5027, 0.011],
+        "size": 0.3023,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "parathyroid-glands__right-superior-parathyroid",
+          "name": "Right superior parathyroid gland",
+          "fma": [
+            "FMA55560"
+          ],
+          "anchor": [-1.1992, 0.7122, -0.8229],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "parathyroid-glands__right-inferior-parathyroid",
+          "name": "Right inferior parathyroid gland",
+          "fma": [
+            "FMA55562"
+          ],
+          "anchor": [-1.4007, -1.1637, -0.611],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "parathyroid-glands__left-superior-parathyroid",
+          "name": "Left superior parathyroid gland",
+          "fma": [
+            "FMA55561"
+          ],
+          "anchor": [1.1992, 0.7122, -0.8278],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "parathyroid-glands__left-inferior-parathyroid",
+          "name": "Left inferior parathyroid gland",
+          "fma": [
+            "FMA55563"
+          ],
+          "anchor": [1.4007, -1.1637, -0.4214],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "parathyroid-glands__thyroid-right-lobe",
+          "name": "Right lobe of thyroid gland",
+          "fma": [
+            "FMA13368"
+          ],
+          "anchor": [-1.1298, 0.0447, 0.2279],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "parathyroid-glands__thyroid-left-lobe",
+          "name": "Left lobe of thyroid gland",
+          "fma": [
+            "FMA13369"
+          ],
+          "anchor": [1.1298, 0.0447, 0.2279],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "parathyroid-glands__thyroid-isthmus",
+          "name": "Isthmus of thyroid gland",
+          "fma": [
+            "FMA49178"
+          ],
+          "anchor": [0.0309, -0.6392, 0.5424],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-03"
+    },
+    {
+      "slug": "pineal-gland",
+      "name": "Pineal Gland",
+      "file": "models/bp3d/organs/pineal-gland.glb",
+      "system": "endocrine",
+      "registerId": "BPD-03",
+      "bytes": 268916,
+      "triangles": 59992,
+      "sourceTriangles": 156544,
+      "sha256": "cf0291fbd96432ffdfa550dc0bc92240d5e3903112c8e28fc0715c6c9d54a179",
+      "placement": {
+        "position": [0.0002, 4.4529, -0.1082],
+        "size": 0.2789,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "pineal-gland__pineal-body",
+          "name": "Pineal gland",
+          "fma": [
+            "FMA62033"
+          ],
+          "anchor": [0.0579, -0.4119, -1.3447],
+          "elements": [
+            "FJ1795"
+          ]
+        },
+        {
+          "node": "pineal-gland__habenula",
+          "name": "Habenula",
+          "fma": [
+            "FMA62032"
+          ],
+          "anchor": [-0.0275, -0.0701, -0.9966],
+          "elements": [
+            "FJ1743"
+          ]
+        },
+        {
+          "node": "pineal-gland__right-stria-medullaris",
+          "name": "Right stria medullaris",
+          "fma": [
+            "FMA62080"
+          ],
+          "anchor": [-0.1173, 0.9497, 0.0316],
+          "elements": [
+            "FJ1824"
+          ]
+        },
+        {
+          "node": "pineal-gland__left-stria-medullaris",
+          "name": "Left stria medullaris",
+          "fma": [
+            "FMA62080"
+          ],
+          "anchor": [0.1001, 0.9492, 0.0384],
+          "elements": [
+            "FJ1777"
+          ]
+        },
+        {
+          "node": "pineal-gland__superior-colliculi",
+          "name": "Superior colliculi",
+          "fma": [
+            "FMA62403"
+          ],
+          "anchor": [0.0074, -0.5604, -0.868],
+          "elements": [
+            "FJ1779",
+            "FJ1826"
+          ]
+        },
+        {
+          "node": "pineal-gland__inferior-colliculi",
+          "name": "Inferior colliculi",
+          "fma": [
+            "FMA62404"
+          ],
+          "anchor": [-0.0581, -1.1141, -0.8662],
+          "elements": [
+            "FJ1762",
+            "FJ1810"
+          ]
+        },
+        {
+          "node": "pineal-gland__third-ventricle",
+          "name": "Third ventricle",
+          "fma": [
+            "FMA78454"
+          ],
+          "anchor": [0.0013, 0.4193, 0.4733],
+          "elements": [
+            "FJ1730"
+          ]
+        },
+        {
+          "node": "pineal-gland__right-thalamus",
+          "name": "Right thalamus",
+          "fma": [
+            "FMA258714"
+          ],
+          "anchor": [-1.55, 0.2538, -0.0377],
+          "elements": [
+            "FJ1827"
+          ]
+        },
+        {
+          "node": "pineal-gland__left-thalamus",
+          "name": "Left thalamus",
+          "fma": [
+            "FMA258716"
+          ],
+          "anchor": [1.5273, 0.2132, -0.035],
+          "elements": [
+            "FJ1782"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "pituitary-gland",
+      "name": "Pituitary Gland",
+      "file": "models/bp3d/organs/pituitary-gland.glb",
+      "system": "endocrine",
+      "registerId": "BPD-03",
+      "bytes": 183376,
+      "triangles": 38820,
+      "sourceTriangles": 120746,
+      "sha256": "2f69f35fcef88fd9c27f0ffb9ee063c67da9ebe7026913aadfdb56096b8ad180",
+      "placement": {
+        "position": [-0.0001, 4.395, 0.0021],
+        "size": 0.1717,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "pituitary-gland__anterior-lobe",
+          "name": "Anterior lobe (adenohypophysis)",
+          "fma": [
+            "FMA74627"
+          ],
+          "anchor": [0.0453, -1.2842, 1.2128],
+          "elements": [
+            "FJ1796"
+          ],
+          "region": true
+        },
+        {
+          "node": "pituitary-gland__pars-intermedia",
+          "name": "Pars intermedia",
+          "fma": [
+            "FMA74632"
+          ],
+          "anchor": [0.0203, -1.8637, 0.3644],
+          "elements": [
+            "FJ1796"
+          ],
+          "region": true
+        },
+        {
+          "node": "pituitary-gland__posterior-lobe",
+          "name": "Posterior lobe (neurohypophysis)",
+          "fma": [
+            "FMA74636"
+          ],
+          "anchor": [0.0323, -1.2852, 0.0003],
+          "elements": [
+            "FJ1796"
+          ],
+          "region": true
+        },
+        {
+          "node": "pituitary-gland__infundibulum",
+          "name": "Infundibulum (pituitary stalk)",
+          "fma": [
+            "FMA74635"
+          ],
+          "anchor": [-0.019, -0.569, 0.1347],
+          "elements": [
+            "FJ1796"
+          ],
+          "region": true
+        },
+        {
+          "node": "pituitary-gland__hypothalamus",
+          "name": "Hypothalamus",
+          "fma": [
+            "FMA62008"
+          ],
+          "anchor": [-0.0006, 0.7847, 0.0154],
+          "elements": [
+            "FJ1760",
+            "FJ1808"
+          ]
+        },
+        {
+          "node": "pituitary-gland__optic-chiasm",
+          "name": "Optic chiasm",
+          "fma": [
+            "FMA62045"
+          ],
+          "anchor": [0.001, 0.3105, 0.4531],
+          "elements": [
+            "FJ1771",
+            "FJ1818"
+          ]
+        },
+        {
+          "node": "pituitary-gland__mammillary-bodies",
+          "name": "Mammillary bodies",
+          "fma": [
+            "FMA74877"
+          ],
+          "anchor": [-0.0183, 0.4384, -0.8527],
+          "elements": [
+            "FJ1768",
+            "FJ1815"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "salivary-glands",
+      "name": "Salivary Glands",
+      "file": "models/bp3d/organs/salivary-glands.glb",
+      "system": "digestive",
+      "registerId": "BPD-03",
+      "bytes": 125576,
+      "triangles": 25976,
+      "sourceTriangles": 25976,
+      "sha256": "eca16af5fd35d4a7e2800a0be1d2f1db002a0c5c2bdd378030d218c877fb4b5e",
+      "placement": {
+        "position": [0, 3.9918, 0.1266],
+        "size": 0.7048,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "salivary-glands__right-parotid-gland",
+          "name": "Right parotid gland",
+          "fma": [
+            "FMA59797"
+          ],
+          "anchor": [-1.4993, 0.0772, -0.7371],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "salivary-glands__left-parotid-gland",
+          "name": "Left parotid gland",
+          "fma": [
+            "FMA59798"
+          ],
+          "anchor": [1.4993, 0.0772, -0.7371],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "salivary-glands__right-submandibular-gland",
+          "name": "Right submandibular gland",
+          "fma": [
+            "FMA59802"
+          ],
+          "anchor": [-0.77, -0.5484, 0.2965],
+          "elements": [
+            "FJ2768"
+          ]
+        },
+        {
+          "node": "salivary-glands__left-submandibular-gland",
+          "name": "Left submandibular gland",
+          "fma": [
+            "FMA59803"
+          ],
+          "anchor": [0.7992, -0.5288, 0.2747],
+          "elements": [
+            "FJ2766"
+          ]
+        },
+        {
+          "node": "salivary-glands__right-sublingual-gland",
+          "name": "Right sublingual gland",
+          "fma": [
+            "FMA59804"
+          ],
+          "anchor": [-0.428, -0.6571, 0.9509],
+          "elements": [
+            "FJ2767"
+          ]
+        },
+        {
+          "node": "salivary-glands__left-sublingual-gland",
+          "name": "Left sublingual gland",
+          "fma": [
+            "FMA59805"
+          ],
+          "anchor": [0.431, -0.6676, 0.9552],
+          "elements": [
+            "FJ2765"
+          ]
+        },
+        {
+          "node": "salivary-glands__parotid-ducts",
+          "name": "Parotid ducts",
+          "fma": [
+            "FMA10420"
+          ],
+          "anchor": [-1.017, 0.2588, 0.7287],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "salivary-glands__submandibular-ducts",
+          "name": "Submandibular ducts",
+          "fma": [
+            "FMA86266"
+          ],
+          "anchor": [0.1941, -0.5234, 0.9487],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-03"
+    },
+    {
+      "slug": "spleen",
+      "name": "Spleen",
+      "file": "models/bp3d/organs/spleen.glb",
+      "system": "lymphatic",
+      "registerId": "BPD-03",
+      "bytes": 170816,
+      "triangles": 36780,
+      "sourceTriangles": 36780,
+      "sha256": "b8729449c87756641b78ba1995c0d788def3629ab4776ffe7789f8dfe76624d5",
+      "placement": {
+        "position": [0.2999, 1.7733, -0.0412],
+        "size": 0.7326,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "spleen__superior-pole",
+          "name": "Superior (posterior) pole",
+          "fma": [],
+          "anchor": [0.7899, 1.0078, -0.7678],
+          "elements": [
+            "FJ2561"
+          ],
+          "region": true
+        },
+        {
+          "node": "spleen__inferior-pole",
+          "name": "Inferior (anterior) pole",
+          "fma": [],
+          "anchor": [1.4527, -0.8575, 0.8034],
+          "elements": [
+            "FJ2561"
+          ],
+          "region": true
+        },
+        {
+          "node": "spleen__diaphragmatic-surface",
+          "name": "Diaphragmatic surface",
+          "fma": [
+            "FMA15828"
+          ],
+          "anchor": [1.7901, -0.0469, -0.3119],
+          "elements": [
+            "FJ2561"
+          ],
+          "region": true
+        },
+        {
+          "node": "spleen__gastric-impression",
+          "name": "Gastric impression",
+          "fma": [
+            "FMA15837"
+          ],
+          "anchor": [0.911, -0.2819, 0.6315],
+          "elements": [
+            "FJ2561"
+          ],
+          "region": true
+        },
+        {
+          "node": "spleen__renal-impression",
+          "name": "Renal impression",
+          "fma": [
+            "FMA15839"
+          ],
+          "anchor": [0.5984, -0.063, -0.9457],
+          "elements": [
+            "FJ2561"
+          ],
+          "region": true
+        },
+        {
+          "node": "spleen__hilum",
+          "name": "Hilum",
+          "fma": [
+            "FMA15841"
+          ],
+          "anchor": [0.7426, -0.4348, -0.0299],
+          "elements": [
+            "FJ2561"
+          ],
+          "region": true
+        },
+        {
+          "node": "spleen__splenic-artery",
+          "name": "Splenic artery",
+          "fma": [
+            "FMA14773"
+          ],
+          "anchor": [-0.0823, -0.271, 0.5775],
+          "elements": [
+            "FJ2562",
+            "FJ3420",
+            "FJ3544",
+            "FJ3640"
+          ]
+        },
+        {
+          "node": "spleen__splenic-vein",
+          "name": "Splenic vein",
+          "fma": [
+            "FMA14331"
+          ],
+          "anchor": [-0.3126, -0.4308, 0.37],
+          "elements": [
+            "FJ3641"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "stomach",
+      "name": "Stomach",
+      "file": "models/bp3d/organs/stomach.glb",
+      "system": "digestive",
+      "registerId": "BPD-03",
+      "bytes": 79584,
+      "triangles": 14612,
+      "sourceTriangles": 14612,
+      "sha256": "01b47fcec36e5b79b7cfd68fac3be1270f94028717527c186e991a7bb3cefeda",
+      "placement": {
+        "position": [0.2265, 1.842, 0.2164],
+        "size": 0.7824,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "stomach__cardia",
+          "name": "Cardia",
+          "fma": [
+            "FMA14561"
+          ],
+          "anchor": [-0.5429, 0.8361, -0.8024],
+          "elements": [
+            "FJ2564"
+          ],
+          "region": true
+        },
+        {
+          "node": "stomach__fundus",
+          "name": "Fundus",
+          "fma": [
+            "FMA14559"
+          ],
+          "anchor": [0.9625, 1.5869, -0.652],
+          "elements": [
+            "FJ2564"
+          ],
+          "region": true
+        },
+        {
+          "node": "stomach__body",
+          "name": "Body",
+          "fma": [
+            "FMA14560"
+          ],
+          "anchor": [1.5419, -0.0676, 0.7596],
+          "elements": [
+            "FJ2564"
+          ],
+          "region": true
+        },
+        {
+          "node": "stomach__pyloric-antrum",
+          "name": "Pyloric antrum",
+          "fma": [
+            "FMA14579"
+          ],
+          "anchor": [-0.2607, -1.4074, 0.4698],
+          "elements": [
+            "FJ2564"
+          ],
+          "region": true
+        },
+        {
+          "node": "stomach__pyloric-canal",
+          "name": "Pyloric canal",
+          "fma": [
+            "FMA14580"
+          ],
+          "anchor": [-1.3304, -0.6504, 0.551],
+          "elements": [
+            "FJ2564"
+          ],
+          "region": true
+        },
+        {
+          "node": "stomach__pylorus",
+          "name": "Pylorus",
+          "fma": [
+            "FMA14581"
+          ],
+          "anchor": [-1.6049, -1.1444, 0.8008],
+          "elements": [
+            "FJ2564"
+          ],
+          "region": true
+        },
+        {
+          "node": "stomach__left-gastric-artery",
+          "name": "Left gastric artery",
+          "fma": [
+            "FMA14768"
+          ],
+          "anchor": [-0.5525, 0.1134, -0.0918],
+          "elements": [
+            "FJ3499"
+          ]
+        },
+        {
+          "node": "stomach__right-gastric-artery",
+          "name": "Right gastric artery",
+          "fma": [
+            "FMA14776"
+          ],
+          "anchor": [-1.013, -0.5532, 0.5834],
+          "elements": [
+            "FJ3594"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "thymus",
+      "name": "Thymus",
+      "file": "models/bp3d/organs/thymus.glb",
+      "system": "lymphatic",
+      "registerId": "BPD-03",
+      "bytes": 68012,
+      "triangles": 11956,
+      "sourceTriangles": 11956,
+      "sha256": "7ced9c67178d7f4d23e6047cbdc2a1db5bc7bf55b46b6f57762b7bb18415fed2",
+      "placement": {
+        "position": [0.0132, 3.0307, 0.1983],
+        "size": 0.526,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "thymus__right-lobe-upper-pole",
+          "name": "Right lobe, upper pole",
+          "fma": [
+            "FMA71194"
+          ],
+          "anchor": [-0.538, 0.7647, -0.242],
+          "elements": [
+            "FJ3151"
+          ],
+          "region": true
+        },
+        {
+          "node": "thymus__right-lobe-body",
+          "name": "Right lobe, body",
+          "fma": [
+            "FMA71194"
+          ],
+          "anchor": [-0.6224, -0.301, -0.0845],
+          "elements": [
+            "FJ3151"
+          ],
+          "region": true
+        },
+        {
+          "node": "thymus__right-lobe-lower-pole",
+          "name": "Right lobe, lower pole",
+          "fma": [
+            "FMA71194"
+          ],
+          "anchor": [-0.5409, -1.1307, 0.1224],
+          "elements": [
+            "FJ3151"
+          ],
+          "region": true
+        },
+        {
+          "node": "thymus__left-lobe-upper-pole",
+          "name": "Left lobe, upper pole",
+          "fma": [
+            "FMA71195"
+          ],
+          "anchor": [0.1443, 0.1627, -0.4428],
+          "elements": [
+            "FJ3150"
+          ],
+          "region": true
+        },
+        {
+          "node": "thymus__left-lobe-body",
+          "name": "Left lobe, body",
+          "fma": [
+            "FMA71195"
+          ],
+          "anchor": [0.3623, -0.6082, -0.0304],
+          "elements": [
+            "FJ3150"
+          ],
+          "region": true
+        },
+        {
+          "node": "thymus__left-lobe-lower-pole",
+          "name": "Left lobe, lower pole",
+          "fma": [
+            "FMA71195"
+          ],
+          "anchor": [0.4698, -1.5635, 0.5171],
+          "elements": [
+            "FJ3150"
+          ],
+          "region": true
+        },
+        {
+          "node": "thymus__left-brachiocephalic-vein",
+          "name": "Left brachiocephalic vein",
+          "fma": [
+            "FMA4761"
+          ],
+          "anchor": [0.002, 0.7126, -0.7084],
+          "elements": [
+            "FJ3482"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "thyroid-gland",
+      "name": "Thyroid Gland",
+      "file": "models/bp3d/organs/thyroid-gland.glb",
+      "system": "endocrine",
+      "registerId": "BPD-03",
+      "bytes": 107592,
+      "triangles": 21285,
+      "sourceTriangles": 21285,
+      "sha256": "43efa0ad2d0e48b6be9cc5d1884bc1ccd1284a24d445d8892bd7e2d5e25b6e87",
+      "placement": {
+        "position": [0.0037, 3.549, 0.0297],
+        "size": 0.5048,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "thyroid-gland__right-lobe",
+          "name": "Right lobe",
+          "fma": [
+            "FMA13368"
+          ],
+          "anchor": [-0.7047, -0.3218, -0.0039],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "thyroid-gland__left-lobe",
+          "name": "Left lobe",
+          "fma": [
+            "FMA13369"
+          ],
+          "anchor": [0.6485, -0.3218, -0.0039],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "thyroid-gland__isthmus",
+          "name": "Isthmus",
+          "fma": [
+            "FMA49178"
+          ],
+          "anchor": [-0.0096, -0.7314, 0.1844],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "thyroid-gland__pyramidal-lobe",
+          "name": "Pyramidal lobe",
+          "fma": [
+            "FMA49180"
+          ],
+          "anchor": [0.045, -0.2365, 0.4134],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "thyroid-gland__superior-thyroid-arteries",
+          "name": "Superior thyroid arteries",
+          "fma": [
+            "FMA49486",
+            "FMA49487"
+          ],
+          "anchor": [-0.6762, 0.7074, -0.2112],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "thyroid-gland__inferior-thyroid-arteries",
+          "name": "Inferior thyroid arteries",
+          "fma": [
+            "FMA10697",
+            "FMA10680"
+          ],
+          "anchor": [-1.2577, -0.3899, -0.1158],
+          "elements": [
+            "FJ2209",
+            "FJ2210"
+          ]
+        },
+        {
+          "node": "thyroid-gland__thyroid-cartilage",
+          "name": "Thyroid cartilage",
+          "fma": [
+            "FMA55099"
+          ],
+          "anchor": [-0.2851, 0.7157, 0.2628],
+          "elements": [
+            "FJ2808"
+          ]
+        },
+        {
+          "node": "thyroid-gland__cricoid-cartilage",
+          "name": "Cricoid cartilage",
+          "fma": [
+            "FMA9615"
+          ],
+          "anchor": [0.0148, -0.0013, -0.4555],
+          "elements": [
+            "FJ2440"
+          ]
+        },
+        {
+          "node": "thyroid-gland__trachea",
+          "name": "Trachea (upper part)",
+          "fma": [
+            "FMA7394"
+          ],
+          "anchor": [-0.1099, -0.7096, -0.5193],
+          "elements": [
+            "FJ2541"
+          ]
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-03"
+    },
+    {
+      "slug": "tonsils",
+      "name": "Tonsils",
+      "file": "models/bp3d/organs/tonsils.glb",
+      "system": "lymphatic",
+      "registerId": "BPD-03",
+      "bytes": 142880,
+      "triangles": 32944,
+      "sourceTriangles": 32944,
+      "sha256": "1ff628edc35c362f12c28e8bc17681766e03b33a9801274b17c419e8d3bf250d",
+      "placement": {
+        "position": [0.0002, 3.9703, 0.1899],
+        "size": 0.4251,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "tonsils__pharyngeal-tonsil",
+          "name": "Pharyngeal tonsil (adenoid)",
+          "fma": [
+            "FMA54970"
+          ],
+          "anchor": [-0.0659, 1.4638, -1.5701],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "tonsils__right-tubal-tonsil",
+          "name": "Right tubal tonsil",
+          "fma": [
+            "FMA54976"
+          ],
+          "anchor": [-0.557, 1.0114, -1.5311],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "tonsils__left-tubal-tonsil",
+          "name": "Left tubal tonsil",
+          "fma": [
+            "FMA54977"
+          ],
+          "anchor": [0.3727, 1.0276, -1.5157],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "tonsils__right-palatine-tonsil",
+          "name": "Right palatine tonsil",
+          "fma": [
+            "FMA54973"
+          ],
+          "anchor": [-0.2152, -0.2284, -1.5124],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "tonsils__left-palatine-tonsil",
+          "name": "Left palatine tonsil",
+          "fma": [
+            "FMA54974"
+          ],
+          "anchor": [0.242, -0.262, -1.6497],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "tonsils__lingual-tonsil",
+          "name": "Lingual tonsil",
+          "fma": [
+            "FMA54836"
+          ],
+          "anchor": [0.0173, -0.9797, -1.1738],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "tonsils__tongue",
+          "name": "Tongue",
+          "fma": [
+            "FMA54640"
+          ],
+          "anchor": [0.0169, -1.2973, 0.0164],
+          "elements": [
+            "FJ2761"
+          ]
+        },
+        {
+          "node": "tonsils__uvula",
+          "name": "Uvula",
+          "fma": [
+            "FMA55022"
+          ],
+          "anchor": [-0.0016, 0.4634, -1.6196],
+          "elements": [
+            "FJ2762"
+          ]
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-03"
+    },
+    {
+      "slug": "urinary-bladder",
+      "name": "Urinary Bladder",
+      "file": "models/bp3d/organs/urinary-bladder.glb",
+      "system": "urinary",
+      "registerId": "BPD-03",
+      "bytes": 80008,
+      "triangles": 16068,
+      "sourceTriangles": 16068,
+      "sha256": "9ccbaa612333b18002e3b86e625667b16d1cd13a37992eaa7c55895d1d4f25f4",
+      "placement": {
+        "position": [0.0006, 0.168, -0.0494],
+        "size": 0.4107,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "urinary-bladder__apex",
+          "name": "Apex",
+          "fma": [
+            "FMA15914"
+          ],
+          "anchor": [-0.0001, -0.0594, 1.4672],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        },
+        {
+          "node": "urinary-bladder__body",
+          "name": "Body (superior surface)",
+          "fma": [
+            "FMA15909",
+            "FMA15917"
+          ],
+          "anchor": [-0.0155, 0.8519, -0.1934],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        },
+        {
+          "node": "urinary-bladder__fundus",
+          "name": "Fundus (base)",
+          "fma": [
+            "FMA15908"
+          ],
+          "anchor": [0.0033, 0.7446, -1.7978],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        },
+        {
+          "node": "urinary-bladder__trigone",
+          "name": "Trigone",
+          "fma": [
+            "FMA15910"
+          ],
+          "anchor": [-0.0201, -0.447, -1.5856],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        },
+        {
+          "node": "urinary-bladder__neck",
+          "name": "Neck",
+          "fma": [
+            "FMA15912"
+          ],
+          "anchor": [0.0205, -1.0047, -0.3195],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        },
+        {
+          "node": "urinary-bladder__right-inferolateral-surface",
+          "name": "Right inferolateral surface",
+          "fma": [
+            "FMA15925"
+          ],
+          "anchor": [-1.48, -0.1057, -0.0591],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        },
+        {
+          "node": "urinary-bladder__left-inferolateral-surface",
+          "name": "Left inferolateral surface",
+          "fma": [
+            "FMA15926"
+          ],
+          "anchor": [1.4482, -0.0889, -0.0744],
+          "elements": [
+            "FJ3149"
+          ],
+          "region": true
+        }
+      ]
+    }
+  ],
+  "layers": [],
+  "paths": {}
+}

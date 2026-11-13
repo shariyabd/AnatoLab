@@ -1,0 +1,2535 @@
+{
+  "group": "core-systems",
+  "organs": [
+    {
+      "slug": "brain",
+      "name": "Brain",
+      "file": "models/bp3d/organs/brain.glb",
+      "system": "nervous",
+      "registerId": "BPD-03",
+      "bytes": 702856,
+      "triangles": 149990,
+      "sourceTriangles": 376714,
+      "sha256": "b8627117d109a6ca2a05c3a038730b2c23ed902ad204695e8a6c66881bfe50af",
+      "placement": {
+        "position": [-0.0005, 4.454, -0.1227],
+        "size": 1.0469,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "brain__frontal-lobe",
+          "name": "Frontal lobe",
+          "fma": [
+            "FMA61824"
+          ],
+          "anchor": [0.1014, 0.9601, 0.6204],
+          "elements": [
+            "FJ1744",
+            "FJ1745",
+            "FJ1787",
+            "FJ1788",
+            "FJ1793",
+            "FJ1794",
+            "FJ1800",
+            "FJ1801",
+            "FJ1833",
+            "FJ1834"
+          ]
+        },
+        {
+          "node": "brain__parietal-lobe",
+          "name": "Parietal lobe",
+          "fma": [
+            "FMA61826"
+          ],
+          "anchor": [-0.0184, 0.7422, -0.894],
+          "elements": [
+            "FJ1732",
+            "FJ1733",
+            "FJ1797",
+            "FJ1798",
+            "FJ1835",
+            "FJ1836",
+            "FJ1841",
+            "FJ1842"
+          ]
+        },
+        {
+          "node": "brain__temporal-lobe",
+          "name": "Temporal lobe",
+          "fma": [
+            "FMA61825"
+          ],
+          "anchor": [-0.2893, -0.27, -0.2003],
+          "elements": [
+            "FJ1746",
+            "FJ1747",
+            "FJ1783",
+            "FJ1784",
+            "FJ1785",
+            "FJ1786",
+            "FJ1789",
+            "FJ1790",
+            "FJ1837",
+            "FJ1838",
+            "FJ1839",
+            "FJ1840"
+          ]
+        },
+        {
+          "node": "brain__occipital-lobe",
+          "name": "Occipital lobe",
+          "fma": [
+            "FMA67325"
+          ],
+          "anchor": [0.0621, -0.0967, -1.3669],
+          "elements": [
+            "FJ1791",
+            "FJ1792"
+          ]
+        },
+        {
+          "node": "brain__cerebellum",
+          "name": "Cerebellum",
+          "fma": [
+            "FMA67944"
+          ],
+          "anchor": [0.0009, -0.7606, -0.818],
+          "elements": [
+            "FJ1781",
+            "FJ1830"
+          ]
+        },
+        {
+          "node": "brain__midbrain",
+          "name": "Midbrain",
+          "fma": [
+            "FMA61993"
+          ],
+          "anchor": [0.0015, -0.2259, 0.1831],
+          "elements": [
+            "FJ1738",
+            "FJ1762",
+            "FJ1770",
+            "FJ1774",
+            "FJ1779",
+            "FJ1810",
+            "FJ1817",
+            "FJ1821",
+            "FJ1826"
+          ]
+        },
+        {
+          "node": "brain__pons",
+          "name": "Pons",
+          "fma": [
+            "FMA67943"
+          ],
+          "anchor": [0.0015, -0.6291, -0.1317],
+          "elements": [
+            "FJ1775",
+            "FJ1822"
+          ]
+        },
+        {
+          "node": "brain__medulla-oblongata",
+          "name": "Medulla oblongata",
+          "fma": [
+            "FMA62004"
+          ],
+          "anchor": [0.0005, -1.2149, -0.3472],
+          "elements": [
+            "FJ1769",
+            "FJ1831"
+          ]
+        },
+        {
+          "node": "brain__corpus-callosum",
+          "name": "Corpus callosum",
+          "fma": [
+            "FMA86464"
+          ],
+          "anchor": [0.0223, 0.5195, 0.0437],
+          "elements": [
+            "FJ1742"
+          ]
+        },
+        {
+          "node": "brain__deep-structures",
+          "name": "Deep structures (thalamus, basal nuclei, limbic system, ventricles)",
+          "fma": [],
+          "anchor": [-0.0215, 0.4338, -0.083],
+          "elements": [
+            "FJ1730",
+            "FJ1731",
+            "FJ1739",
+            "FJ1740",
+            "FJ1743",
+            "FJ1748",
+            "FJ1749",
+            "FJ1750",
+            "FJ1751",
+            "FJ1758",
+            "FJ1759",
+            "FJ1760",
+            "FJ1767",
+            "FJ1780",
+            "FJ1795",
+            "FJ1806",
+            "FJ1807",
+            "FJ1808",
+            "FJ1814",
+            "FJ1828"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "diaphragm",
+      "name": "Diaphragm",
+      "file": "models/bp3d/organs/diaphragm.glb",
+      "system": "respiratory",
+      "registerId": "BPD-03",
+      "bytes": 271056,
+      "triangles": 59994,
+      "sourceTriangles": 72834,
+      "sha256": "ad40d9798820cbc053e4dc5e0a3bde6cb4280f104d753a520e09a756e87e8200",
+      "placement": {
+        "position": [-0.0005, 1.7889, 0.0864],
+        "size": 1.4143,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "diaphragm__central-tendon",
+          "name": "Central tendon",
+          "fma": [
+            "FMA58279"
+          ],
+          "anchor": [0.014, 1.3545, 0.8623],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        },
+        {
+          "node": "diaphragm__right-dome",
+          "name": "Right dome",
+          "fma": [
+            "FMA13333"
+          ],
+          "anchor": [-1.8145, 0.3921, -0.2416],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        },
+        {
+          "node": "diaphragm__left-dome",
+          "name": "Left dome",
+          "fma": [
+            "FMA13334"
+          ],
+          "anchor": [1.8266, 0.2073, -0.1781],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        },
+        {
+          "node": "diaphragm__right-crus",
+          "name": "Right crus (lumbar part)",
+          "fma": [
+            "FMA58286"
+          ],
+          "anchor": [-0.4185, -0.5626, -0.587],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        },
+        {
+          "node": "diaphragm__left-crus",
+          "name": "Left crus (lumbar part)",
+          "fma": [
+            "FMA58287"
+          ],
+          "anchor": [0.5257, -0.1899, -0.7582],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        },
+        {
+          "node": "diaphragm__oesophageal-hiatus",
+          "name": "Oesophageal hiatus",
+          "fma": [
+            "FMA58289"
+          ],
+          "anchor": [-0.0726, 0.8785, -0.3238],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        },
+        {
+          "node": "diaphragm__caval-opening",
+          "name": "Caval opening (for the inferior vena cava)",
+          "fma": [
+            "FMA58290"
+          ],
+          "anchor": [-0.8345, 1.5451, -0.2223],
+          "elements": [
+            "FJ3131"
+          ],
+          "region": true
+        }
+      ]
+    },
+    {
+      "slug": "ear",
+      "name": "Ear",
+      "file": "models/bp3d/organs/ear.glb",
+      "system": "sensory",
+      "registerId": "BPD-03",
+      "bytes": 218328,
+      "triangles": 46616,
+      "sourceTriangles": 46616,
+      "sha256": "c093cbae2c5d787b79a62352353ca0d4dd825e8d2a67896d577c9cd764bae327",
+      "placement": {
+        "position": [0.2762, 4.2256, -0.0553],
+        "size": 0.4216,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "ear__auricle",
+          "name": "Auricle (pinna)",
+          "fma": [
+            "FMA53644"
+          ],
+          "anchor": [1.0147, 0.1841, -0.4934],
+          "elements": [
+            "FJ2811"
+          ]
+        },
+        {
+          "node": "ear__ear-canal",
+          "name": "External acoustic meatus (ear canal)",
+          "fma": [
+            "FMA61734"
+          ],
+          "anchor": [0.45, -0.0645, -0.328],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__eardrum",
+          "name": "Tympanic membrane (eardrum)",
+          "fma": [
+            "FMA9595"
+          ],
+          "anchor": [-0.1328, -0.1183, -0.2029],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__malleus",
+          "name": "Malleus (hammer)",
+          "fma": [
+            "FMA52753"
+          ],
+          "anchor": [-0.2317, 0.1345, -0.1922],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__incus",
+          "name": "Incus (anvil)",
+          "fma": [
+            "FMA52752"
+          ],
+          "anchor": [-0.3056, 0.1582, -0.3237],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__stapes",
+          "name": "Stapes (stirrup)",
+          "fma": [
+            "FMA52751"
+          ],
+          "anchor": [-0.4046, -0.0367, -0.2725],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__semicircular-canals",
+          "name": "Vestibule and semicircular canals",
+          "fma": [
+            "FMA60183",
+            "FMA60186"
+          ],
+          "anchor": [-0.5816, 0.0379, -0.3651],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__cochlea",
+          "name": "Cochlea",
+          "fma": [
+            "FMA60201"
+          ],
+          "anchor": [-0.5992, -0.0256, -0.0265],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__vestibulocochlear-nerve",
+          "name": "Vestibulocochlear nerve (cranial nerve VIII)",
+          "fma": [
+            "FMA50869"
+          ],
+          "anchor": [-1.3046, 0.0527, -0.2525],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "ear__auditory-tube",
+          "name": "Auditory (Eustachian) tube",
+          "fma": [
+            "FMA9705"
+          ],
+          "anchor": [-1.1008, -0.5971, 0.7476],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-04"
+    },
+    {
+      "slug": "eyeball",
+      "name": "Eyeball",
+      "file": "models/bp3d/organs/eyeball.glb",
+      "system": "sensory",
+      "registerId": "BPD-03",
+      "bytes": 398328,
+      "triangles": 89986,
+      "sourceTriangles": 123624,
+      "sha256": "ca67bc1c66480f1d7d4e481a2dbf96d38d27b1b21fddde06a6429f562afd4112",
+      "placement": {
+        "position": [0.1269, 4.3151, 0.1939],
+        "size": 0.3716,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "eyeball__cornea",
+          "name": "Cornea",
+          "fma": [
+            "FMA58238"
+          ],
+          "anchor": [0.5101, -0.3625, 1.8486],
+          "elements": [
+            "FJ1289"
+          ]
+        },
+        {
+          "node": "eyeball__iris",
+          "name": "Iris",
+          "fma": [
+            "FMA58235"
+          ],
+          "anchor": [0.5674, -0.422, 1.6309],
+          "elements": [
+            "FJ1297"
+          ]
+        },
+        {
+          "node": "eyeball__lens",
+          "name": "Lens",
+          "fma": [
+            "FMA58241"
+          ],
+          "anchor": [0.5035, -0.3304, 1.6346],
+          "elements": [
+            "FJ1305"
+          ]
+        },
+        {
+          "node": "eyeball__sclera",
+          "name": "Sclera",
+          "fma": [
+            "FMA58269"
+          ],
+          "anchor": [0.4378, -0.3119, 0.3516],
+          "elements": [
+            "FJ1317"
+          ]
+        },
+        {
+          "node": "eyeball__choroid",
+          "name": "Choroid and ciliary body",
+          "fma": [
+            "FMA58298",
+            "FMA58295"
+          ],
+          "anchor": [0.2697, -0.0497, 1.5719],
+          "elements": [
+            "FJ1285",
+            "FJ1286"
+          ]
+        },
+        {
+          "node": "eyeball__retina",
+          "name": "Retina",
+          "fma": [
+            "FMA58301"
+          ],
+          "anchor": [-0.0786, -0.3536, 1.3122],
+          "elements": [
+            "FJ1316"
+          ],
+          "region": true
+        },
+        {
+          "node": "eyeball__macula",
+          "name": "Macula",
+          "fma": [
+            "FMA58637"
+          ],
+          "anchor": [0.5234, -0.3173, 0.4593],
+          "elements": [
+            "FJ1316"
+          ],
+          "region": true
+        },
+        {
+          "node": "eyeball__optic",
+          "name": "Optic nerve",
+          "fma": [
+            "FMA50878"
+          ],
+          "anchor": [-0.4764, 0.4172, -0.7765],
+          "elements": [
+            "FJ1313"
+          ]
+        },
+        {
+          "node": "eyeball__vitreous-body",
+          "name": "Vitreous body",
+          "fma": [
+            "FMA58827"
+          ],
+          "anchor": [0.473, -0.3375, 1.3542],
+          "elements": [
+            "FJ1331"
+          ]
+        },
+        {
+          "node": "eyeball__ciliary-zonule",
+          "name": "Ciliary zonule (suspensory ligament of the lens)",
+          "fma": [
+            "FMA58838"
+          ],
+          "anchor": [0.6848, -0.4493, 1.532],
+          "elements": [
+            "FJ1320"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "heart",
+      "name": "Heart",
+      "file": "models/bp3d/organs/heart.glb",
+      "system": "cardiovascular",
+      "registerId": "BPD-03",
+      "bytes": 458084,
+      "triangles": 99936,
+      "sourceTriangles": 99936,
+      "sha256": "9d9b63450e9de139efab22e6b6a53334491bcc87fa95b5bd8dfd33a797ce12ff",
+      "placement": {
+        "position": [0.1291, 2.6986, 0.0724],
+        "size": 0.8311,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "heart__right-atrium",
+          "name": "Right atrium",
+          "fma": [
+            "FMA7096"
+          ],
+          "anchor": [-0.7292, -0.2319, 0.3304],
+          "elements": [
+            "FJ2439"
+          ]
+        },
+        {
+          "node": "heart__right-ventricle",
+          "name": "Right ventricle",
+          "fma": [
+            "FMA7098"
+          ],
+          "anchor": [0.1918, -0.8153, 0.7962],
+          "elements": [
+            "FJ2428"
+          ],
+          "region": true
+        },
+        {
+          "node": "heart__left-atrium",
+          "name": "Left atrium",
+          "fma": [
+            "FMA7097"
+          ],
+          "anchor": [0.0169, -0.1138, -0.3422],
+          "elements": [
+            "FJ2438"
+          ]
+        },
+        {
+          "node": "heart__left-ventricle",
+          "name": "Left ventricle",
+          "fma": [
+            "FMA7101"
+          ],
+          "anchor": [0.2873, -0.9634, 0.4709],
+          "elements": [
+            "FJ2428"
+          ],
+          "region": true
+        },
+        {
+          "node": "heart__aorta",
+          "name": "Aorta (ascending aorta and arch)",
+          "fma": [
+            "FMA3736",
+            "FMA3768"
+          ],
+          "anchor": [-0.222, 1.1913, -0.0833],
+          "elements": [
+            "FJ3411",
+            "FJ3413"
+          ]
+        },
+        {
+          "node": "heart__pulmonary-trunk",
+          "name": "Pulmonary trunk",
+          "fma": [
+            "FMA8612"
+          ],
+          "anchor": [0.0508, 0.5241, 0.3647],
+          "elements": [
+            "FJ2966"
+          ]
+        },
+        {
+          "node": "heart__superior-vena-cava",
+          "name": "Superior vena cava",
+          "fma": [
+            "FMA4720"
+          ],
+          "anchor": [-0.7219, 1.2121, 0.1766],
+          "elements": [
+            "FJ3645"
+          ]
+        },
+        {
+          "node": "heart__mitral-valve",
+          "name": "Mitral valve",
+          "fma": [
+            "FMA7235"
+          ],
+          "anchor": [0.3203, -0.843, -0.2864],
+          "elements": [
+            "FJ2420",
+            "FJ2432"
+          ]
+        },
+        {
+          "node": "heart__apex",
+          "name": "Apex of the heart",
+          "fma": [
+            "FMA7164"
+          ],
+          "anchor": [1.1051, -1.7173, 1.1409],
+          "elements": [
+            "FJ2428"
+          ],
+          "region": true
+        },
+        {
+          "node": "heart__coronary-arteries",
+          "name": "Coronary arteries",
+          "fma": [
+            "FMA49893"
+          ],
+          "anchor": [0.809, -0.9834, 0.9987],
+          "elements": [
+            "FJ2632",
+            "FJ2633",
+            "FJ2634",
+            "FJ2635",
+            "FJ2636",
+            "FJ2637",
+            "FJ2638",
+            "FJ2639",
+            "FJ2640",
+            "FJ2641",
+            "FJ2642",
+            "FJ2643",
+            "FJ2644",
+            "FJ2645",
+            "FJ2646",
+            "FJ2647",
+            "FJ2648",
+            "FJ2649",
+            "FJ2650",
+            "FJ2651",
+            "FJ2652",
+            "FJ2653",
+            "FJ2654",
+            "FJ2667",
+            "FJ2668",
+            "FJ2670",
+            "FJ2671",
+            "FJ2672",
+            "FJ2673",
+            "FJ2674",
+            "FJ2675",
+            "FJ2676",
+            "FJ2677",
+            "FJ2692",
+            "FJ2693",
+            "FJ2694",
+            "FJ2695",
+            "FJ2696",
+            "FJ2697",
+            "FJ2698",
+            "FJ2699",
+            "FJ2700",
+            "FJ2714",
+            "FJ2715",
+            "FJ2716",
+            "FJ2717",
+            "FJ2718",
+            "FJ2719",
+            "FJ2720",
+            "FJ2721",
+            "FJ2722",
+            "FJ2732",
+            "FJ2733",
+            "FJ2734",
+            "FJ2735",
+            "FJ2736"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "larynx",
+      "name": "Larynx",
+      "file": "models/bp3d/organs/larynx.glb",
+      "system": "respiratory",
+      "registerId": "BPD-03",
+      "bytes": 462532,
+      "triangles": 99928,
+      "sourceTriangles": 135508,
+      "sha256": "2dc3c128b14e77215698f365c0f412cf1a39d7fc8af3efcd4843db99b78b7825",
+      "placement": {
+        "position": [0, 3.6779, 0.0552],
+        "size": 0.3121,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "larynx__epiglottis",
+          "name": "Epiglottis",
+          "fma": [
+            "FMA55130"
+          ],
+          "anchor": [0.047, 0.8668, 0.0969],
+          "elements": [
+            "FJ2770"
+          ]
+        },
+        {
+          "node": "larynx__thyroid-cartilage",
+          "name": "Thyroid cartilage",
+          "fma": [
+            "FMA55099"
+          ],
+          "anchor": [-0.4155, -0.4114, 0.1145],
+          "elements": [
+            "FJ2808"
+          ]
+        },
+        {
+          "node": "larynx__cricoid-cartilage",
+          "name": "Cricoid cartilage",
+          "fma": [
+            "FMA9615"
+          ],
+          "anchor": [0.0696, -1.5714, -1.0474],
+          "elements": [
+            "FJ2440"
+          ]
+        },
+        {
+          "node": "larynx__arytenoid-cartilages",
+          "name": "Arytenoid cartilages",
+          "fma": [
+            "FMA55109"
+          ],
+          "anchor": [-0.1529, -0.4362, -0.9065],
+          "elements": [
+            "FJ2773",
+            "FJ2775",
+            "FJ2776",
+            "FJ2792",
+            "FJ2793",
+            "FJ2795"
+          ]
+        },
+        {
+          "node": "larynx__vocal-folds",
+          "name": "Vocal folds (vocal ligaments and vocalis)",
+          "fma": [
+            "FMA55457",
+            "FMA55244",
+            "FMA46591"
+          ],
+          "anchor": [-0.1143, -0.6869, -0.1594],
+          "elements": [
+            "FJ2787",
+            "FJ2788",
+            "FJ2805",
+            "FJ2806"
+          ]
+        },
+        {
+          "node": "larynx__cricothyroid-muscles",
+          "name": "Cricothyroid muscles",
+          "fma": [
+            "FMA46417"
+          ],
+          "anchor": [-0.2458, -1.5077, 0.0456],
+          "elements": [
+            "FJ2781",
+            "FJ2783",
+            "FJ2799",
+            "FJ2801"
+          ]
+        },
+        {
+          "node": "larynx__posterior-cricoarytenoid-muscles",
+          "name": "Posterior crico-arytenoid muscles",
+          "fma": [
+            "FMA46576"
+          ],
+          "anchor": [-0.1193, -1.1614, -1.173],
+          "elements": [
+            "FJ2782",
+            "FJ2800"
+          ]
+        },
+        {
+          "node": "larynx__intrinsic-muscles",
+          "name": "Other intrinsic muscles of the larynx",
+          "fma": [
+            "FMA55226"
+          ],
+          "anchor": [0.2893, -0.182, -0.4201],
+          "elements": [
+            "FJ2774",
+            "FJ2778",
+            "FJ2780",
+            "FJ2784",
+            "FJ2785",
+            "FJ2791",
+            "FJ2796",
+            "FJ2798",
+            "FJ2802",
+            "FJ2803",
+            "FJ2809"
+          ]
+        },
+        {
+          "node": "larynx__membranes-and-ligaments",
+          "name": "Membranes and ligaments of the larynx",
+          "fma": [
+            "FMA55132",
+            "FMA55233"
+          ],
+          "anchor": [-0.0164, 0.5899, 0.1938],
+          "elements": [
+            "FJ2771",
+            "FJ2779",
+            "FJ2786",
+            "FJ2789",
+            "FJ2790",
+            "FJ2797",
+            "FJ2804",
+            "FJ2807"
+          ]
+        },
+        {
+          "node": "larynx__hyoid-bone",
+          "name": "Hyoid bone",
+          "fma": [
+            "FMA52749"
+          ],
+          "anchor": [0.0002, 1.2471, 0.9383],
+          "elements": [
+            "FJ2772"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "lungs",
+      "name": "Lungs",
+      "file": "models/bp3d/organs/lungs.glb",
+      "system": "respiratory",
+      "registerId": "BPD-03",
+      "bytes": 565932,
+      "triangles": 129988,
+      "sourceTriangles": 227208,
+      "sha256": "6254f85e13fbb53ef3d48335f8e97436f4fab58a5ee120f400818fdcd2680c86",
+      "placement": {
+        "position": [0.0047, 2.7101, 0.0293],
+        "size": 1.7185,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "lungs__trachea",
+          "name": "Trachea",
+          "fma": [
+            "FMA7394"
+          ],
+          "anchor": [-0.0069, 1.261, -0.2095],
+          "elements": [
+            "FJ2541"
+          ]
+        },
+        {
+          "node": "lungs__carina",
+          "name": "Carina of the trachea",
+          "fma": [
+            "FMA7465"
+          ],
+          "anchor": [0.0391, 0.5225, -0.2701],
+          "elements": [
+            "FJ2541"
+          ]
+        },
+        {
+          "node": "lungs__right-main-bronchus",
+          "name": "Right main bronchus",
+          "fma": [
+            "FMA7395"
+          ],
+          "anchor": [-0.3997, 0.1669, -0.312],
+          "elements": [
+            "FJ2539"
+          ]
+        },
+        {
+          "node": "lungs__left-main-bronchus",
+          "name": "Left main bronchus",
+          "fma": [
+            "FMA7396"
+          ],
+          "anchor": [0.5324, 0.1881, -0.3907],
+          "elements": [
+            "FJ2450"
+          ]
+        },
+        {
+          "node": "lungs__right-superior-lobe",
+          "name": "Right superior (upper) lobe",
+          "fma": [
+            "FMA7333"
+          ],
+          "anchor": [-0.5531, 0.3567, -0.1915],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lungs__right-middle-lobe",
+          "name": "Right middle lobe",
+          "fma": [
+            "FMA7383"
+          ],
+          "anchor": [-0.4529, -0.7171, 0.3279],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lungs__right-inferior-lobe",
+          "name": "Right inferior (lower) lobe",
+          "fma": [
+            "FMA7337"
+          ],
+          "anchor": [-0.8963, -0.6657, -0.1385],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lungs__left-superior-lobe",
+          "name": "Left superior (upper) lobe",
+          "fma": [
+            "FMA7370"
+          ],
+          "anchor": [0.81, -0.017, 0.0193],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lungs__left-inferior-lobe",
+          "name": "Left inferior (lower) lobe",
+          "fma": [
+            "FMA7371"
+          ],
+          "anchor": [0.6862, -0.3713, -0.3287],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "lungs__bronchial-tree",
+          "name": "Bronchial tree (lobar and segmental bronchi)",
+          "fma": [
+            "FMA26661",
+            "FMA26662"
+          ],
+          "anchor": [-0.2305, -0.3051, -0.2028],
+          "elements": [
+            "FJ2441",
+            "FJ2442",
+            "FJ2443",
+            "FJ2445",
+            "FJ2446",
+            "FJ2447",
+            "FJ2448",
+            "FJ2449",
+            "FJ2451",
+            "FJ2452",
+            "FJ2453",
+            "FJ2454",
+            "FJ2455",
+            "FJ2456",
+            "FJ2457",
+            "FJ2458",
+            "FJ2459",
+            "FJ2465",
+            "FJ2466",
+            "FJ2467",
+            "FJ2468",
+            "FJ2469",
+            "FJ2470",
+            "FJ2471",
+            "FJ2472",
+            "FJ2473",
+            "FJ2474",
+            "FJ2475",
+            "FJ2476",
+            "FJ2477",
+            "FJ2478",
+            "FJ2479",
+            "FJ2480",
+            "FJ2481",
+            "FJ2482",
+            "FJ2483",
+            "FJ2484",
+            "FJ2485",
+            "FJ2486",
+            "FJ2487",
+            "FJ2488",
+            "FJ2489",
+            "FJ2490",
+            "FJ2491",
+            "FJ2492",
+            "FJ2493",
+            "FJ2494",
+            "FJ2495",
+            "FJ2496",
+            "FJ2497",
+            "FJ2498",
+            "FJ2499",
+            "FJ2500",
+            "FJ2501",
+            "FJ2502",
+            "FJ2503",
+            "FJ2504",
+            "FJ2505",
+            "FJ2506",
+            "FJ2507",
+            "FJ2508",
+            "FJ2509",
+            "FJ2510",
+            "FJ2511",
+            "FJ2512",
+            "FJ2513",
+            "FJ2514",
+            "FJ2515",
+            "FJ2516",
+            "FJ2517",
+            "FJ2518",
+            "FJ2519",
+            "FJ2520",
+            "FJ2521",
+            "FJ2522",
+            "FJ2523",
+            "FJ2524",
+            "FJ2525",
+            "FJ2526",
+            "FJ2527",
+            "FJ2528",
+            "FJ2529",
+            "FJ2530",
+            "FJ2531",
+            "FJ2532",
+            "FJ2533",
+            "FJ2534",
+            "FJ2535",
+            "FJ2536",
+            "FJ2537",
+            "FJ2538",
+            "FJ2540"
+          ]
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-04"
+    },
+    {
+      "slug": "nose",
+      "name": "Nose",
+      "file": "models/bp3d/organs/nose.glb",
+      "system": "sensory",
+      "registerId": "BPD-03",
+      "bytes": 61832,
+      "triangles": 11618,
+      "sourceTriangles": 11618,
+      "sha256": "3e9f20df8a5da6763db02ca269fbdc072c24e362314938a9e4d8d493934d49ca",
+      "placement": {
+        "position": [0.002, 4.2014, 0.3422],
+        "size": 0.5683,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "nose__nasal-bones",
+          "name": "Nasal bones",
+          "fma": [
+            "FMA52745"
+          ],
+          "anchor": [-0.0386, 0.5145, 0.8263],
+          "elements": [
+            "FJ3272",
+            "FJ3378"
+          ]
+        },
+        {
+          "node": "nose__lateral-nasal-cartilages",
+          "name": "Lateral nasal cartilages",
+          "fma": [
+            "FMA59511"
+          ],
+          "anchor": [-0.2528, -0.4694, 1.3171],
+          "elements": [
+            "FJ2556",
+            "FJ2558"
+          ]
+        },
+        {
+          "node": "nose__major-alar-cartilages",
+          "name": "Major alar cartilages (nostril rims)",
+          "fma": [
+            "FMA59504"
+          ],
+          "anchor": [0.0622, -0.8918, 1.4091],
+          "elements": [
+            "FJ2554",
+            "FJ2555"
+          ]
+        },
+        {
+          "node": "nose__septal-cartilage",
+          "name": "Septal cartilage",
+          "fma": [
+            "FMA59503"
+          ],
+          "anchor": [-0.0475, -0.5169, 0.9715],
+          "elements": [
+            "FJ2557"
+          ]
+        },
+        {
+          "node": "nose__vomer",
+          "name": "Vomer (bony nasal septum)",
+          "fma": [
+            "FMA9710"
+          ],
+          "anchor": [-0.0395, -0.3313, -0.8893],
+          "elements": [
+            "FJ3395"
+          ]
+        },
+        {
+          "node": "nose__inferior-nasal-conchae",
+          "name": "Inferior nasal conchae",
+          "fma": [
+            "FMA54736"
+          ],
+          "anchor": [-0.2755, -0.7113, -0.3284],
+          "elements": [
+            "FJ3263",
+            "FJ3369"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "peripheral-nerves",
+      "name": "Peripheral nerves",
+      "file": "models/bp3d/organs/peripheral-nerves.glb",
+      "system": "nervous",
+      "registerId": "PRC-04",
+      "bytes": 464820,
+      "triangles": 109988,
+      "sourceTriangles": 120296,
+      "sha256": "e62741f809148fb29ee20000c2466528eb640bf49df96854459078551ff23dbb",
+      "placement": {
+        "position": [0, -0.4215, -0.004],
+        "size": 8.9335,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "peripheral-nerves__brachial-plexus",
+          "name": "Brachial plexus",
+          "fma": [
+            "FMA5906"
+          ],
+          "anchor": [0.0455, 1.5671, -0.0798],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__median-nerve",
+          "name": "Median nerve",
+          "fma": [
+            "FMA14385"
+          ],
+          "anchor": [-0.4867, 0.9584, -0.0518],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__ulnar-nerve",
+          "name": "Ulnar nerve",
+          "fma": [
+            "FMA37319"
+          ],
+          "anchor": [-0.4641, 0.9275, -0.0995],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__radial-nerve",
+          "name": "Radial nerve",
+          "fma": [
+            "FMA37069"
+          ],
+          "anchor": [-0.5303, 0.9755, -0.0873],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__phrenic-nerve",
+          "name": "Phrenic nerve",
+          "fma": [
+            "FMA6191"
+          ],
+          "anchor": [0.0873, 1.4952, 0.0025],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__vagus-nerve",
+          "name": "Vagus nerve (cranial nerve X)",
+          "fma": [
+            "FMA5731"
+          ],
+          "anchor": [0.0242, 1.4061, -0.0342],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__femoral-nerve",
+          "name": "Femoral nerve",
+          "fma": [
+            "FMA16486"
+          ],
+          "anchor": [-0.1777, 0.3419, 0.0344],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__sciatic-nerve",
+          "name": "Sciatic nerve",
+          "fma": [
+            "FMA19034"
+          ],
+          "anchor": [0.2433, -0.1555, -0.0697],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__tibial-nerve",
+          "name": "Tibial nerve",
+          "fma": [
+            "FMA19035"
+          ],
+          "anchor": [0.1761, -1.3867, -0.0808],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "peripheral-nerves__common-fibular-nerve",
+          "name": "Common fibular (peroneal) nerve",
+          "fma": [
+            "FMA19039"
+          ],
+          "anchor": [0.2523, -1.3449, -0.0605],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-04"
+    },
+    {
+      "slug": "spinal-cord",
+      "name": "Spinal cord",
+      "file": "models/bp3d/organs/spinal-cord.glb",
+      "system": "nervous",
+      "registerId": "PRC-04",
+      "bytes": 370656,
+      "triangles": 89994,
+      "sourceTriangles": 90456,
+      "sha256": "f77ca9cf6415a38daffd4d909a53d8f8b546153f1e34aca7e1d40b7679fd7966",
+      "placement": {
+        "position": [0, 2.0655, -0.3111],
+        "size": 4.1039,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "spinal-cord__cervical-part",
+          "name": "Cervical part (with the cervical enlargement)",
+          "fma": [
+            "FMA71166",
+            "FMA74893"
+          ],
+          "anchor": [0, 1.5654, 0.1214],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "spinal-cord__thoracic-part",
+          "name": "Thoracic part",
+          "fma": [
+            "FMA71167"
+          ],
+          "anchor": [-0.0001, 0.6521, -0.071],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "spinal-cord__lumbar-part",
+          "name": "Lumbar part (with the lumbar enlargement)",
+          "fma": [
+            "FMA71168",
+            "FMA74895"
+          ],
+          "anchor": [0.0002, -0.1528, 0.018],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "spinal-cord__conus-medullaris",
+          "name": "Conus medullaris",
+          "fma": [
+            "FMA74897"
+          ],
+          "anchor": [-0.0001, -0.4536, 0.0886],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "spinal-cord__cauda-equina",
+          "name": "Cauda equina",
+          "fma": [
+            "FMA52590"
+          ],
+          "anchor": [0.0081, -0.8449, -0.0133],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "spinal-cord__filum-terminale",
+          "name": "Filum terminale",
+          "fma": [
+            "FMA83977"
+          ],
+          "anchor": [-0.0002, -1.233, -0.0368],
+          "elements": [],
+          "illustrative": true
+        },
+        {
+          "node": "spinal-cord__spinal-nerves",
+          "name": "Spinal nerves (31 pairs)",
+          "fma": [
+            "FMA5858"
+          ],
+          "anchor": [0.0219, 0.0193, -0.0368],
+          "elements": [],
+          "illustrative": true
+        }
+      ],
+      "illustrative": true,
+      "illustrativeRegisterId": "PRC-04"
+    },
+    {
+      "slug": "tongue",
+      "name": "Tongue",
+      "file": "models/bp3d/organs/tongue.glb",
+      "system": "sensory",
+      "registerId": "BPD-03",
+      "bytes": 255404,
+      "triangles": 57658,
+      "sourceTriangles": 57658,
+      "sha256": "5cc16bca4a2b3895bc28d0e69002e7e67237ed8e9c72c4ec133105b2dc4a73d2",
+      "placement": {
+        "position": [0.0002, 3.8572, 0.1828],
+        "size": 0.4394,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "tongue__apex",
+          "name": "Tip (apex) of the tongue",
+          "fma": [
+            "FMA54649"
+          ],
+          "anchor": [0.0207, 0.2933, 1.6825],
+          "elements": [
+            "FJ2761"
+          ]
+        },
+        {
+          "node": "tongue__body",
+          "name": "Body of the tongue (oral part)",
+          "fma": [
+            "FMA54644"
+          ],
+          "anchor": [0.0354, 1.0622, 0.7888],
+          "elements": [
+            "FJ2761"
+          ]
+        },
+        {
+          "node": "tongue__root",
+          "name": "Root of the tongue (pharyngeal part)",
+          "fma": [
+            "FMA54645"
+          ],
+          "anchor": [-0.116, -0.316, -0.3152],
+          "elements": [
+            "FJ2761"
+          ]
+        },
+        {
+          "node": "tongue__genioglossus",
+          "name": "Genioglossus muscles",
+          "fma": [
+            "FMA46690"
+          ],
+          "anchor": [-0.0064, -0.0234, 0.3288],
+          "elements": [
+            "FJ2738",
+            "FJ2750"
+          ]
+        },
+        {
+          "node": "tongue__hyoglossus",
+          "name": "Hyoglossus muscles",
+          "fma": [
+            "FMA46691"
+          ],
+          "anchor": [0.3607, -0.5063, 0.2907],
+          "elements": [
+            "FJ2739",
+            "FJ2751"
+          ]
+        },
+        {
+          "node": "tongue__hyoid-bone",
+          "name": "Hyoid bone",
+          "fma": [
+            "FMA52749"
+          ],
+          "anchor": [0.0286, -0.6848, -0.4391],
+          "elements": [
+            "FJ2772"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "vascular-system",
+      "name": "Vascular system",
+      "file": "models/bp3d/organs/vascular-system.glb",
+      "system": "cardiovascular",
+      "registerId": "BPD-03",
+      "bytes": 656644,
+      "triangles": 149634,
+      "sourceTriangles": 1551026,
+      "sha256": "5530176a49ed54f20e6bcaca19cdf3418300640aa593e09f24da7489cf6f4ad4",
+      "placement": {
+        "position": [0.0039, -0.0145, 0.0352],
+        "size": 9.9067,
+        "rotation": [0, 0, 0]
+      },
+      "structures": [
+        {
+          "node": "vascular-system__aorta",
+          "name": "Aorta",
+          "fma": [
+            "FMA3734"
+          ],
+          "anchor": [0.0284, 0.8693, -0.0286],
+          "elements": [
+            "FJ1931",
+            "FJ1932",
+            "FJ3411",
+            "FJ3413",
+            "FJ3427"
+          ]
+        },
+        {
+          "node": "vascular-system__venae-cavae",
+          "name": "Superior and inferior venae cavae",
+          "fma": [
+            "FMA4720",
+            "FMA10951"
+          ],
+          "anchor": [-0.0124, 0.745, 0.0128],
+          "elements": [
+            "FJ3441",
+            "FJ3645",
+            "FJ3659"
+          ]
+        },
+        {
+          "node": "vascular-system__pulmonary-vessels",
+          "name": "Pulmonary arteries and veins",
+          "fma": [
+            "FMA45842",
+            "FMA49907"
+          ],
+          "anchor": [-0.0173, 1.0809, -0.0412],
+          "elements": [
+            "FJ1685",
+            "FJ1685M",
+            "FJ1686",
+            "FJ1686M",
+            "FJ1690",
+            "FJ1690M",
+            "FJ2041",
+            "FJ2044",
+            "FJ2881",
+            "FJ2882",
+            "FJ2883",
+            "FJ2884",
+            "FJ2885",
+            "FJ2886",
+            "FJ2887",
+            "FJ2888",
+            "FJ2889",
+            "FJ2890",
+            "FJ2891",
+            "FJ2892",
+            "FJ2893",
+            "FJ2894",
+            "FJ2895",
+            "FJ2896",
+            "FJ2897",
+            "FJ2898",
+            "FJ2899",
+            "FJ2900",
+            "FJ2901",
+            "FJ2902",
+            "FJ2903",
+            "FJ2904",
+            "FJ2905",
+            "FJ2906",
+            "FJ2907",
+            "FJ2908",
+            "FJ2909",
+            "FJ2910",
+            "FJ2911",
+            "FJ2912",
+            "FJ2913",
+            "FJ2914",
+            "FJ2915",
+            "FJ2916",
+            "FJ2917",
+            "FJ2918",
+            "FJ2919",
+            "FJ2920",
+            "FJ2921",
+            "FJ2922",
+            "FJ2923",
+            "FJ2924",
+            "FJ2926",
+            "FJ2927",
+            "FJ2928",
+            "FJ2929",
+            "FJ2930",
+            "FJ2931",
+            "FJ2932",
+            "FJ2934",
+            "FJ2935",
+            "FJ2936",
+            "FJ2937",
+            "FJ2938",
+            "FJ2939",
+            "FJ2940",
+            "FJ2941",
+            "FJ2942",
+            "FJ2943",
+            "FJ2945",
+            "FJ2946",
+            "FJ2947",
+            "FJ2948",
+            "FJ2949",
+            "FJ2951",
+            "FJ2952",
+            "FJ2953",
+            "FJ2954",
+            "FJ2956",
+            "FJ2957",
+            "FJ2958",
+            "FJ2959",
+            "FJ2960",
+            "FJ2961",
+            "FJ2962",
+            "FJ2963",
+            "FJ2964",
+            "FJ2965",
+            "FJ2967",
+            "FJ2968",
+            "FJ2969",
+            "FJ2970",
+            "FJ2971",
+            "FJ2972",
+            "FJ2973",
+            "FJ2974",
+            "FJ2975",
+            "FJ2976",
+            "FJ2977",
+            "FJ2978",
+            "FJ2979",
+            "FJ2980",
+            "FJ2981",
+            "FJ2982",
+            "FJ2983",
+            "FJ2984",
+            "FJ2985",
+            "FJ2986",
+            "FJ2987",
+            "FJ2988",
+            "FJ2989",
+            "FJ2990",
+            "FJ2991",
+            "FJ2992",
+            "FJ2993",
+            "FJ2994",
+            "FJ2995",
+            "FJ2996",
+            "FJ2997",
+            "FJ2998",
+            "FJ2999",
+            "FJ3000",
+            "FJ3001",
+            "FJ3002",
+            "FJ3003",
+            "FJ3004",
+            "FJ3005",
+            "FJ3006",
+            "FJ3007",
+            "FJ3008",
+            "FJ3009",
+            "FJ3010",
+            "FJ3011",
+            "FJ3012",
+            "FJ3013",
+            "FJ3014",
+            "FJ3015",
+            "FJ3016",
+            "FJ3017",
+            "FJ3018",
+            "FJ3019",
+            "FJ3021",
+            "FJ3022",
+            "FJ3023",
+            "FJ3024",
+            "FJ3025",
+            "FJ3026",
+            "FJ3027",
+            "FJ3028",
+            "FJ3029",
+            "FJ3030",
+            "FJ3032",
+            "FJ3033",
+            "FJ3034",
+            "FJ3035",
+            "FJ3036",
+            "FJ3037",
+            "FJ3038",
+            "FJ3039",
+            "FJ3041",
+            "FJ3042",
+            "FJ3043",
+            "FJ3044",
+            "FJ3045",
+            "FJ3046",
+            "FJ3047",
+            "FJ3048",
+            "FJ3049",
+            "FJ3050",
+            "FJ3051",
+            "FJ3052",
+            "FJ3053",
+            "FJ3054",
+            "FJ3055",
+            "FJ3056",
+            "FJ3057",
+            "FJ3058",
+            "FJ3059",
+            "FJ3060",
+            "FJ3061",
+            "FJ3062",
+            "FJ3063",
+            "FJ3064",
+            "FJ3065",
+            "FJ3066",
+            "FJ3067",
+            "FJ3068",
+            "FJ3069",
+            "FJ3070"
+          ]
+        },
+        {
+          "node": "vascular-system__coronary-vessels",
+          "name": "Coronary arteries and cardiac veins",
+          "fma": [
+            "FMA49893",
+            "FMA12846"
+          ],
+          "anchor": [0.095, 1.0345, 0.0775],
+          "elements": [
+            "FJ1676",
+            "FJ1676M",
+            "FJ1681",
+            "FJ1681M",
+            "FJ1696",
+            "FJ1696M",
+            "FJ1697",
+            "FJ1697M",
+            "FJ1698",
+            "FJ1698M",
+            "FJ1722",
+            "FJ1722M",
+            "FJ2025",
+            "FJ2632",
+            "FJ2633",
+            "FJ2634",
+            "FJ2635",
+            "FJ2636",
+            "FJ2637",
+            "FJ2638",
+            "FJ2639",
+            "FJ2640",
+            "FJ2641",
+            "FJ2642",
+            "FJ2643",
+            "FJ2644",
+            "FJ2645",
+            "FJ2646",
+            "FJ2647",
+            "FJ2648",
+            "FJ2649",
+            "FJ2650",
+            "FJ2651",
+            "FJ2652",
+            "FJ2653",
+            "FJ2654",
+            "FJ2656",
+            "FJ2667",
+            "FJ2668",
+            "FJ2670",
+            "FJ2671",
+            "FJ2672",
+            "FJ2673",
+            "FJ2674",
+            "FJ2675",
+            "FJ2676",
+            "FJ2677",
+            "FJ2678",
+            "FJ2679",
+            "FJ2680",
+            "FJ2681",
+            "FJ2682",
+            "FJ2683",
+            "FJ2684",
+            "FJ2685",
+            "FJ2686",
+            "FJ2687",
+            "FJ2688",
+            "FJ2689",
+            "FJ2690",
+            "FJ2691",
+            "FJ2692",
+            "FJ2693",
+            "FJ2694",
+            "FJ2695",
+            "FJ2696",
+            "FJ2697",
+            "FJ2698",
+            "FJ2699",
+            "FJ2700",
+            "FJ2701",
+            "FJ2702",
+            "FJ2703",
+            "FJ2704",
+            "FJ2705",
+            "FJ2706",
+            "FJ2707",
+            "FJ2708",
+            "FJ2709",
+            "FJ2710",
+            "FJ2711",
+            "FJ2712",
+            "FJ2713",
+            "FJ2714",
+            "FJ2715",
+            "FJ2716",
+            "FJ2717",
+            "FJ2718",
+            "FJ2719",
+            "FJ2720",
+            "FJ2721",
+            "FJ2722",
+            "FJ2724",
+            "FJ2725",
+            "FJ2727",
+            "FJ2728",
+            "FJ2729",
+            "FJ2730",
+            "FJ2731",
+            "FJ2732",
+            "FJ2733",
+            "FJ2734",
+            "FJ2735",
+            "FJ2736",
+            "FJ3534"
+          ]
+        },
+        {
+          "node": "vascular-system__carotid-arteries",
+          "name": "Carotid and other head and neck arteries",
+          "fma": [
+            "FMA3939"
+          ],
+          "anchor": [-0.0294, 1.67, -0.0866],
+          "elements": [
+            "FJ1654",
+            "FJ1654M",
+            "FJ1655",
+            "FJ1656",
+            "FJ1656M",
+            "FJ1657",
+            "FJ1657M",
+            "FJ1658",
+            "FJ1658M",
+            "FJ1659",
+            "FJ1659M",
+            "FJ1661",
+            "FJ1661M",
+            "FJ1662",
+            "FJ1662M",
+            "FJ1663",
+            "FJ1663M",
+            "FJ1664",
+            "FJ1664M",
+            "FJ1665",
+            "FJ1665M",
+            "FJ1666",
+            "FJ1666M",
+            "FJ1667",
+            "FJ1667M",
+            "FJ1668",
+            "FJ1668M",
+            "FJ1669",
+            "FJ1669M",
+            "FJ1670",
+            "FJ1670M",
+            "FJ1671",
+            "FJ1671M",
+            "FJ1672",
+            "FJ1673",
+            "FJ1673M",
+            "FJ1674",
+            "FJ1674M",
+            "FJ1675",
+            "FJ1675M",
+            "FJ1677",
+            "FJ1677M",
+            "FJ1678",
+            "FJ1678M",
+            "FJ1679",
+            "FJ1679M",
+            "FJ1680",
+            "FJ1680M",
+            "FJ1682",
+            "FJ1682M",
+            "FJ1683",
+            "FJ1683M",
+            "FJ1684",
+            "FJ1684M",
+            "FJ1687",
+            "FJ1687M",
+            "FJ1688",
+            "FJ1688M",
+            "FJ1689",
+            "FJ1689M",
+            "FJ1691",
+            "FJ1691M",
+            "FJ1693",
+            "FJ1693M",
+            "FJ1695",
+            "FJ1695M",
+            "FJ1699",
+            "FJ1699M",
+            "FJ1700",
+            "FJ1700M",
+            "FJ1701",
+            "FJ1701M",
+            "FJ1702",
+            "FJ1702M",
+            "FJ1703",
+            "FJ1703M",
+            "FJ1704",
+            "FJ1704M",
+            "FJ1705",
+            "FJ1705M",
+            "FJ1706",
+            "FJ1706M",
+            "FJ1707",
+            "FJ1707M",
+            "FJ1708",
+            "FJ1708M",
+            "FJ1709",
+            "FJ1709M",
+            "FJ1710",
+            "FJ1710M",
+            "FJ1711",
+            "FJ1711M",
+            "FJ1712",
+            "FJ1712M",
+            "FJ1713",
+            "FJ1713M",
+            "FJ1715",
+            "FJ1715M",
+            "FJ1716",
+            "FJ1716M",
+            "FJ1717",
+            "FJ1717M",
+            "FJ1720",
+            "FJ1720M",
+            "FJ1721",
+            "FJ1721M",
+            "FJ1724",
+            "FJ1724M",
+            "FJ1725",
+            "FJ1725M",
+            "FJ1726",
+            "FJ1726M",
+            "FJ1727",
+            "FJ1727M",
+            "FJ1728",
+            "FJ1728M",
+            "FJ1729",
+            "FJ1729M",
+            "FJ1844",
+            "FJ2209",
+            "FJ2210",
+            "FJ2226",
+            "FJ2256",
+            "FJ2278",
+            "FJ2308"
+          ]
+        },
+        {
+          "node": "vascular-system__jugular-veins",
+          "name": "Internal jugular and brachiocephalic veins",
+          "fma": [
+            "FMA4724",
+            "FMA4723"
+          ],
+          "anchor": [0.0009, 1.2221, 0.0287],
+          "elements": [
+            "FJ3482",
+            "FJ3485",
+            "FJ3583",
+            "FJ3585"
+          ]
+        },
+        {
+          "node": "vascular-system__hepatic-portal-vein",
+          "name": "Hepatic portal vein",
+          "fma": [
+            "FMA50735"
+          ],
+          "anchor": [-0.0578, 0.7606, 0.0987],
+          "elements": [
+            "FJ1853",
+            "FJ1893",
+            "FJ1913",
+            "FJ1914",
+            "FJ2404",
+            "FJ2405",
+            "FJ3073",
+            "FJ3074",
+            "FJ3102",
+            "FJ3111",
+            "FJ3112",
+            "FJ3113",
+            "FJ3122",
+            "FJ3124",
+            "FJ3125",
+            "FJ3126",
+            "FJ3127",
+            "FJ3128"
+          ]
+        },
+        {
+          "node": "vascular-system__femoral-arteries",
+          "name": "Iliac and femoral arteries (pelvis and legs)",
+          "fma": [
+            "FMA70248"
+          ],
+          "anchor": [-0.0863, -0.4724, 0.0158],
+          "elements": [
+            "FJ2057",
+            "FJ2063",
+            "FJ2065",
+            "FJ2066",
+            "FJ2067",
+            "FJ2069",
+            "FJ2072",
+            "FJ2074",
+            "FJ2076",
+            "FJ2077",
+            "FJ2078",
+            "FJ2079",
+            "FJ2080",
+            "FJ2081",
+            "FJ2082",
+            "FJ2083",
+            "FJ2084",
+            "FJ2086",
+            "FJ2087",
+            "FJ2096",
+            "FJ2130",
+            "FJ2131",
+            "FJ2133",
+            "FJ2137",
+            "FJ2141",
+            "FJ2143",
+            "FJ2150",
+            "FJ2152",
+            "FJ2158",
+            "FJ2159",
+            "FJ2162",
+            "FJ2163",
+            "FJ2164",
+            "FJ2166",
+            "FJ2167",
+            "FJ2170",
+            "FJ2172",
+            "FJ2206",
+            "FJ2214",
+            "FJ2231",
+            "FJ2236",
+            "FJ2237",
+            "FJ2242",
+            "FJ2258",
+            "FJ2266",
+            "FJ2283",
+            "FJ2288",
+            "FJ2289",
+            "FJ2294",
+            "FJ2310",
+            "FJ2314",
+            "FJ2315",
+            "FJ2316",
+            "FJ2317",
+            "FJ2332",
+            "FJ2333",
+            "FJ2334",
+            "FJ2335",
+            "FJ2336",
+            "FJ2337",
+            "FJ2338",
+            "FJ2339",
+            "FJ2342",
+            "FJ2343",
+            "FJ2344",
+            "FJ2345",
+            "FJ2363",
+            "FJ2364",
+            "FJ2365",
+            "FJ2366",
+            "FJ2367",
+            "FJ2368",
+            "FJ2369",
+            "FJ2370",
+            "FJ2371",
+            "FJ2372",
+            "FJ3406",
+            "FJ3410",
+            "FJ3442",
+            "FJ3464",
+            "FJ3466",
+            "FJ3468",
+            "FJ3496",
+            "FJ3497",
+            "FJ3511",
+            "FJ3529",
+            "FJ3532",
+            "FJ3553",
+            "FJ3565",
+            "FJ3567",
+            "FJ3569",
+            "FJ3592",
+            "FJ3593",
+            "FJ3604",
+            "FJ3614",
+            "FJ3617",
+            "FJ3638",
+            "FJ3656"
+          ]
+        },
+        {
+          "node": "vascular-system__other-arteries",
+          "name": "Arteries of the arms and trunk",
+          "fma": [
+            "FMA49894"
+          ],
+          "anchor": [-0.0042, 0.7846, 0.0234],
+          "elements": [
+            "FJ1846",
+            "FJ1874",
+            "FJ1916",
+            "FJ1924",
+            "FJ1928",
+            "FJ1933",
+            "FJ1934",
+            "FJ1935",
+            "FJ1936",
+            "FJ1937",
+            "FJ1938",
+            "FJ1939",
+            "FJ1950",
+            "FJ1967",
+            "FJ1969",
+            "FJ1970",
+            "FJ1971",
+            "FJ1972",
+            "FJ1973",
+            "FJ1974",
+            "FJ1976",
+            "FJ1977",
+            "FJ1979",
+            "FJ2011",
+            "FJ2013",
+            "FJ2034",
+            "FJ2038",
+            "FJ2042",
+            "FJ2043",
+            "FJ2045",
+            "FJ2046",
+            "FJ2049",
+            "FJ2052",
+            "FJ2053",
+            "FJ2054",
+            "FJ2211",
+            "FJ2212",
+            "FJ2215",
+            "FJ2221",
+            "FJ2223",
+            "FJ2225",
+            "FJ2230",
+            "FJ2232",
+            "FJ2239",
+            "FJ2240",
+            "FJ2241",
+            "FJ2243",
+            "FJ2245",
+            "FJ2246",
+            "FJ2251",
+            "FJ2253",
+            "FJ2257",
+            "FJ2259",
+            "FJ2261",
+            "FJ2262",
+            "FJ2263",
+            "FJ2264",
+            "FJ2267",
+            "FJ2273",
+            "FJ2275",
+            "FJ2277",
+            "FJ2282",
+            "FJ2284",
+            "FJ2291",
+            "FJ2292",
+            "FJ2293",
+            "FJ2295",
+            "FJ2297",
+            "FJ2298",
+            "FJ2303",
+            "FJ2305",
+            "FJ2309",
+            "FJ2311",
+            "FJ2330",
+            "FJ2331",
+            "FJ2361",
+            "FJ2362",
+            "FJ2373",
+            "FJ2374",
+            "FJ2386",
+            "FJ2394",
+            "FJ2562",
+            "FJ3075",
+            "FJ3076",
+            "FJ3077",
+            "FJ3078",
+            "FJ3081",
+            "FJ3091",
+            "FJ3092",
+            "FJ3093",
+            "FJ3106",
+            "FJ3107",
+            "FJ3114",
+            "FJ3115",
+            "FJ3116",
+            "FJ3401",
+            "FJ3409",
+            "FJ3414",
+            "FJ3417",
+            "FJ3419",
+            "FJ3420",
+            "FJ3430",
+            "FJ3433",
+            "FJ3437",
+            "FJ3439",
+            "FJ3444",
+            "FJ3446",
+            "FJ3458",
+            "FJ3459",
+            "FJ3460",
+            "FJ3461",
+            "FJ3462",
+            "FJ3463",
+            "FJ3467",
+            "FJ3472",
+            "FJ3473",
+            "FJ3474",
+            "FJ3475",
+            "FJ3479",
+            "FJ3481",
+            "FJ3483",
+            "FJ3494",
+            "FJ3499",
+            "FJ3501",
+            "FJ3514",
+            "FJ3515",
+            "FJ3516",
+            "FJ3517",
+            "FJ3518",
+            "FJ3519",
+            "FJ3520",
+            "FJ3542",
+            "FJ3544",
+            "FJ3546",
+            "FJ3557",
+            "FJ3558",
+            "FJ3559",
+            "FJ3560",
+            "FJ3561",
+            "FJ3562",
+            "FJ3563",
+            "FJ3564",
+            "FJ3573",
+            "FJ3574",
+            "FJ3575",
+            "FJ3579",
+            "FJ3581",
+            "FJ3582",
+            "FJ3584",
+            "FJ3586",
+            "FJ3590",
+            "FJ3594",
+            "FJ3596",
+            "FJ3619",
+            "FJ3620",
+            "FJ3621",
+            "FJ3622",
+            "FJ3623",
+            "FJ3624",
+            "FJ3625",
+            "FJ3626",
+            "FJ3632",
+            "FJ3636",
+            "FJ3640"
+          ]
+        },
+        {
+          "node": "vascular-system__other-veins",
+          "name": "Veins of the arms, trunk and legs",
+          "fma": [
+            "FMA49895"
+          ],
+          "anchor": [-0.0092, 0, -0.0018],
+          "elements": [
+            "FJ1867",
+            "FJ1981",
+            "FJ1986",
+            "FJ1987",
+            "FJ1988",
+            "FJ1991",
+            "FJ1993",
+            "FJ1995",
+            "FJ1996",
+            "FJ2056",
+            "FJ2059",
+            "FJ2060",
+            "FJ2061",
+            "FJ2062",
+            "FJ2097",
+            "FJ2099",
+            "FJ2102",
+            "FJ2103",
+            "FJ2107",
+            "FJ2108",
+            "FJ2113",
+            "FJ2115",
+            "FJ2117",
+            "FJ2118",
+            "FJ2121",
+            "FJ2122",
+            "FJ2124",
+            "FJ2125",
+            "FJ2128",
+            "FJ2129",
+            "FJ2132",
+            "FJ2135",
+            "FJ2144",
+            "FJ2145",
+            "FJ2151",
+            "FJ2153",
+            "FJ2160",
+            "FJ2165",
+            "FJ2171",
+            "FJ2173",
+            "FJ2176",
+            "FJ2178",
+            "FJ2181",
+            "FJ2182",
+            "FJ2183",
+            "FJ2184",
+            "FJ2187",
+            "FJ2188",
+            "FJ2189",
+            "FJ2190",
+            "FJ2191",
+            "FJ2193",
+            "FJ2194",
+            "FJ2200",
+            "FJ2201",
+            "FJ2202",
+            "FJ2207",
+            "FJ2208",
+            "FJ2213",
+            "FJ2217",
+            "FJ2218",
+            "FJ2220",
+            "FJ2222",
+            "FJ2233",
+            "FJ2234",
+            "FJ2235",
+            "FJ2238",
+            "FJ2244",
+            "FJ2247",
+            "FJ2250",
+            "FJ2254",
+            "FJ2260",
+            "FJ2265",
+            "FJ2269",
+            "FJ2270",
+            "FJ2272",
+            "FJ2274",
+            "FJ2285",
+            "FJ2286",
+            "FJ2287",
+            "FJ2290",
+            "FJ2296",
+            "FJ2299",
+            "FJ2302",
+            "FJ2306",
+            "FJ2312",
+            "FJ2313",
+            "FJ2320",
+            "FJ2323",
+            "FJ2341",
+            "FJ2350",
+            "FJ2353",
+            "FJ2414",
+            "FJ2415",
+            "FJ2416",
+            "FJ2657",
+            "FJ2658",
+            "FJ2659",
+            "FJ2660",
+            "FJ2661",
+            "FJ2662",
+            "FJ2663",
+            "FJ2664",
+            "FJ2665",
+            "FJ3082",
+            "FJ3083",
+            "FJ3084",
+            "FJ3085",
+            "FJ3086",
+            "FJ3097",
+            "FJ3098",
+            "FJ3099",
+            "FJ3100",
+            "FJ3101",
+            "FJ3118",
+            "FJ3119",
+            "FJ3120",
+            "FJ3121",
+            "FJ3400",
+            "FJ3415",
+            "FJ3416",
+            "FJ3426",
+            "FJ3429",
+            "FJ3434",
+            "FJ3438",
+            "FJ3440",
+            "FJ3443",
+            "FJ3447",
+            "FJ3448",
+            "FJ3449",
+            "FJ3450",
+            "FJ3451",
+            "FJ3452",
+            "FJ3465",
+            "FJ3469",
+            "FJ3470",
+            "FJ3471",
+            "FJ3477",
+            "FJ3478",
+            "FJ3480",
+            "FJ3484",
+            "FJ3486",
+            "FJ3493",
+            "FJ3495",
+            "FJ3500",
+            "FJ3502",
+            "FJ3510",
+            "FJ3512",
+            "FJ3513",
+            "FJ3522",
+            "FJ3523",
+            "FJ3524",
+            "FJ3525",
+            "FJ3526",
+            "FJ3527",
+            "FJ3530",
+            "FJ3531",
+            "FJ3533",
+            "FJ3541",
+            "FJ3543",
+            "FJ3545",
+            "FJ3566",
+            "FJ3568",
+            "FJ3570",
+            "FJ3571",
+            "FJ3572",
+            "FJ3577",
+            "FJ3578",
+            "FJ3580",
+            "FJ3587",
+            "FJ3589",
+            "FJ3591",
+            "FJ3595",
+            "FJ3597",
+            "FJ3603",
+            "FJ3605",
+            "FJ3606",
+            "FJ3607",
+            "FJ3608",
+            "FJ3609",
+            "FJ3610",
+            "FJ3611",
+            "FJ3612",
+            "FJ3615",
+            "FJ3616",
+            "FJ3618",
+            "FJ3631",
+            "FJ3635",
+            "FJ3637",
+            "FJ3639",
+            "FJ3641",
+            "FJ3646",
+            "FJ3647",
+            "FJ3648",
+            "FJ3649",
+            "FJ3650",
+            "FJ3651",
+            "FJ3652",
+            "FJ3653",
+            "FJ3654",
+            "FJ3655",
+            "FJ3657",
+            "FJ3658"
+          ]
+        }
+      ]
+    }
+  ],
+  "layers": [],
+  "paths": {}
+}

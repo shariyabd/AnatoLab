@@ -1,0 +1,641 @@
+{
+  "group": "organs-layer",
+  "organs": [],
+  "layers": [
+    {
+      "key": "organs",
+      "name": "Organs",
+      "file": "models/bp3d/body/organs.glb",
+      "registerId": "BPD-03",
+      "bytes": 2240000,
+      "triangles": 390217,
+      "sourceTriangles": 1750297,
+      "sha256": "829b9177ad68142d1f5e27539af5566ce3c13f9027d7fad4f179034da345bb68",
+      "bounds": {
+        "min": [-0.7333, -0.5339, -0.6458],
+        "max": [0.7128, 4.935, 0.6263]
+      },
+      "nodes": [
+        {
+          "node": "adrenal-glands",
+          "name": "Adrenal Glands",
+          "system": "endocrine",
+          "children": [
+            "adrenal-glands__right-adrenal-gland",
+            "adrenal-glands__left-adrenal-gland",
+            "adrenal-glands__right-middle-suprarenal-artery",
+            "adrenal-glands__left-middle-suprarenal-artery",
+            "adrenal-glands__right-inferior-suprarenal-artery",
+            "adrenal-glands__left-inferior-suprarenal-artery",
+            "adrenal-glands__right-suprarenal-vein",
+            "adrenal-glands__left-suprarenal-vein"
+          ]
+        },
+        {
+          "node": "brain",
+          "name": "Brain",
+          "system": "nervous",
+          "children": [
+            "brain__frontal-lobe",
+            "brain__parietal-lobe",
+            "brain__temporal-lobe",
+            "brain__occipital-lobe",
+            "brain__cerebellum",
+            "brain__midbrain",
+            "brain__pons",
+            "brain__medulla-oblongata",
+            "brain__corpus-callosum",
+            "brain__deep-structures"
+          ]
+        },
+        {
+          "node": "diaphragm",
+          "name": "Diaphragm",
+          "system": "respiratory",
+          "children": [
+            "diaphragm__central-tendon",
+            "diaphragm__right-dome",
+            "diaphragm__left-dome",
+            "diaphragm__right-crus",
+            "diaphragm__left-crus",
+            "diaphragm__oesophageal-hiatus",
+            "diaphragm__caval-opening"
+          ]
+        },
+        {
+          "node": "ear",
+          "name": "Ear",
+          "system": "sensory",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-04",
+          "children": [
+            "ear__auricle",
+            "ear__mirror-auricle",
+            "ear__ear-canal",
+            "ear__mirror-ear-canal",
+            "ear__eardrum",
+            "ear__mirror-eardrum",
+            "ear__malleus",
+            "ear__mirror-malleus",
+            "ear__incus",
+            "ear__mirror-incus",
+            "ear__stapes",
+            "ear__mirror-stapes",
+            "ear__semicircular-canals",
+            "ear__mirror-semicircular-canals",
+            "ear__cochlea",
+            "ear__mirror-cochlea",
+            "ear__vestibulocochlear-nerve",
+            "ear__mirror-vestibulocochlear-nerve",
+            "ear__auditory-tube",
+            "ear__mirror-auditory-tube"
+          ]
+        },
+        {
+          "node": "esophagus",
+          "name": "Oesophagus",
+          "system": "digestive",
+          "children": [
+            "esophagus__upper-sphincter",
+            "esophagus__cervical-part",
+            "esophagus__thoracic-part",
+            "esophagus__abdominal-part",
+            "esophagus__lower-sphincter",
+            "esophagus__oesophageal-arteries"
+          ]
+        },
+        {
+          "node": "eyeball",
+          "name": "Eyeball",
+          "system": "sensory",
+          "children": [
+            "eyeball__cornea",
+            "eyeball__mirror-cornea",
+            "eyeball__iris",
+            "eyeball__mirror-iris",
+            "eyeball__lens",
+            "eyeball__mirror-lens",
+            "eyeball__sclera",
+            "eyeball__mirror-sclera",
+            "eyeball__choroid",
+            "eyeball__mirror-choroid",
+            "eyeball__retina",
+            "eyeball__mirror-retina",
+            "eyeball__macula",
+            "eyeball__mirror-macula",
+            "eyeball__optic",
+            "eyeball__mirror-optic",
+            "eyeball__vitreous-body",
+            "eyeball__mirror-vitreous-body",
+            "eyeball__ciliary-zonule",
+            "eyeball__mirror-ciliary-zonule"
+          ]
+        },
+        {
+          "node": "heart",
+          "name": "Heart",
+          "system": "cardiovascular",
+          "children": [
+            "heart__right-atrium",
+            "heart__right-ventricle",
+            "heart__left-atrium",
+            "heart__left-ventricle",
+            "heart__aorta",
+            "heart__pulmonary-trunk",
+            "heart__superior-vena-cava",
+            "heart__mitral-valve",
+            "heart__apex",
+            "heart__coronary-arteries"
+          ]
+        },
+        {
+          "node": "intestine",
+          "name": "Intestine",
+          "system": "digestive",
+          "children": [
+            "intestine__duodenum",
+            "intestine__jejunum",
+            "intestine__ileum",
+            "intestine__caecum",
+            "intestine__appendix",
+            "intestine__ascending-colon",
+            "intestine__transverse-colon",
+            "intestine__descending-colon",
+            "intestine__sigmoid-colon",
+            "intestine__rectum",
+            "intestine__anal-canal",
+            "intestine__taeniae-coli"
+          ]
+        },
+        {
+          "node": "kidneys",
+          "name": "Kidneys",
+          "system": "urinary",
+          "children": [
+            "kidneys__right-kidney",
+            "kidneys__left-kidney",
+            "kidneys__right-ureter",
+            "kidneys__left-ureter",
+            "kidneys__right-renal-artery",
+            "kidneys__left-renal-artery",
+            "kidneys__right-renal-vein",
+            "kidneys__left-renal-vein"
+          ]
+        },
+        {
+          "node": "larynx",
+          "name": "Larynx",
+          "system": "respiratory",
+          "children": [
+            "larynx__epiglottis",
+            "larynx__thyroid-cartilage",
+            "larynx__cricoid-cartilage",
+            "larynx__arytenoid-cartilages",
+            "larynx__vocal-folds",
+            "larynx__cricothyroid-muscles",
+            "larynx__posterior-cricoarytenoid-muscles",
+            "larynx__intrinsic-muscles",
+            "larynx__membranes-and-ligaments",
+            "larynx__hyoid-bone"
+          ]
+        },
+        {
+          "node": "liver",
+          "name": "Liver",
+          "system": "digestive",
+          "children": [
+            "liver__right-lobe",
+            "liver__left-lobe",
+            "liver__quadrate-lobe",
+            "liver__caudate-lobe",
+            "liver__gallbladder",
+            "liver__hepatic-portal-vein",
+            "liver__hepatic-veins",
+            "liver__hepatic-artery",
+            "liver__bile-ducts"
+          ]
+        },
+        {
+          "node": "lungs",
+          "name": "Lungs",
+          "system": "respiratory",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-04",
+          "children": [
+            "lungs__trachea",
+            "lungs__carina",
+            "lungs__right-main-bronchus",
+            "lungs__left-main-bronchus",
+            "lungs__right-superior-lobe",
+            "lungs__right-middle-lobe",
+            "lungs__right-inferior-lobe",
+            "lungs__left-superior-lobe",
+            "lungs__left-inferior-lobe",
+            "lungs__bronchial-tree"
+          ]
+        },
+        {
+          "node": "nose",
+          "name": "Nose",
+          "system": "sensory",
+          "children": [
+            "nose__nasal-bones",
+            "nose__lateral-nasal-cartilages",
+            "nose__major-alar-cartilages",
+            "nose__septal-cartilage",
+            "nose__vomer",
+            "nose__inferior-nasal-conchae"
+          ]
+        },
+        {
+          "node": "ovaries",
+          "name": "Ovaries",
+          "system": "reproductive",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-02",
+          "sex": "female",
+          "children": [
+            "ovaries__right-ovary",
+            "ovaries__right-ovarian-ligament",
+            "ovaries__right-suspensory-ligament",
+            "ovaries__left-ovary",
+            "ovaries__left-ovarian-ligament",
+            "ovaries__left-suspensory-ligament",
+            "ovaries__ovarian-follicles",
+            "ovaries__corpus-luteum"
+          ]
+        },
+        {
+          "node": "pancreas",
+          "name": "Pancreas",
+          "system": "digestive",
+          "children": [
+            "pancreas__head",
+            "pancreas__uncinate-process",
+            "pancreas__neck",
+            "pancreas__body",
+            "pancreas__tail",
+            "pancreas__pancreatic-duct",
+            "pancreas__splenic-artery",
+            "pancreas__splenic-vein"
+          ]
+        },
+        {
+          "node": "parathyroid-glands",
+          "name": "Parathyroid Glands",
+          "system": "endocrine",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-03",
+          "children": [
+            "parathyroid-glands__right-superior-parathyroid",
+            "parathyroid-glands__right-inferior-parathyroid",
+            "parathyroid-glands__left-superior-parathyroid",
+            "parathyroid-glands__left-inferior-parathyroid"
+          ]
+        },
+        {
+          "node": "penis",
+          "name": "Penis",
+          "system": "reproductive",
+          "sex": "male",
+          "children": [
+            "penis__glans-penis",
+            "penis__right-corpus-cavernosum",
+            "penis__left-corpus-cavernosum",
+            "penis__corpus-spongiosum",
+            "penis__bulb-of-penis",
+            "penis__deep-dorsal-vein",
+            "penis__superficial-dorsal-veins",
+            "penis__dorsal-arteries"
+          ]
+        },
+        {
+          "node": "pineal-gland",
+          "name": "Pineal Gland",
+          "system": "endocrine",
+          "children": [
+            "pineal-gland__pineal-body",
+            "pineal-gland__habenula",
+            "pineal-gland__right-stria-medullaris",
+            "pineal-gland__left-stria-medullaris",
+            "pineal-gland__superior-colliculi",
+            "pineal-gland__inferior-colliculi",
+            "pineal-gland__third-ventricle",
+            "pineal-gland__right-thalamus",
+            "pineal-gland__left-thalamus"
+          ]
+        },
+        {
+          "node": "pituitary-gland",
+          "name": "Pituitary Gland",
+          "system": "endocrine",
+          "children": [
+            "pituitary-gland__anterior-lobe",
+            "pituitary-gland__pars-intermedia",
+            "pituitary-gland__posterior-lobe",
+            "pituitary-gland__infundibulum",
+            "pituitary-gland__hypothalamus",
+            "pituitary-gland__optic-chiasm",
+            "pituitary-gland__mammillary-bodies"
+          ]
+        },
+        {
+          "node": "prostate-gland",
+          "name": "Prostate Gland",
+          "system": "reproductive",
+          "sex": "male",
+          "children": [
+            "prostate-gland__right-lateral-lobe",
+            "prostate-gland__left-lateral-lobe",
+            "prostate-gland__median-lobe",
+            "prostate-gland__anterior-lobe",
+            "prostate-gland__posterior-lobe",
+            "prostate-gland__right-seminal-vesicle",
+            "prostate-gland__left-seminal-vesicle"
+          ]
+        },
+        {
+          "node": "salivary-glands",
+          "name": "Salivary Glands",
+          "system": "digestive",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-03",
+          "children": [
+            "salivary-glands__right-parotid-gland",
+            "salivary-glands__left-parotid-gland",
+            "salivary-glands__right-submandibular-gland",
+            "salivary-glands__left-submandibular-gland",
+            "salivary-glands__right-sublingual-gland",
+            "salivary-glands__left-sublingual-gland",
+            "salivary-glands__parotid-ducts",
+            "salivary-glands__submandibular-ducts"
+          ]
+        },
+        {
+          "node": "spleen",
+          "name": "Spleen",
+          "system": "lymphatic",
+          "children": [
+            "spleen__superior-pole",
+            "spleen__inferior-pole",
+            "spleen__diaphragmatic-surface",
+            "spleen__gastric-impression",
+            "spleen__renal-impression",
+            "spleen__hilum"
+          ]
+        },
+        {
+          "node": "stomach",
+          "name": "Stomach",
+          "system": "digestive",
+          "children": [
+            "stomach__cardia",
+            "stomach__fundus",
+            "stomach__body",
+            "stomach__pyloric-antrum",
+            "stomach__pyloric-canal",
+            "stomach__pylorus",
+            "stomach__left-gastric-artery",
+            "stomach__right-gastric-artery"
+          ]
+        },
+        {
+          "node": "testes",
+          "name": "Testes",
+          "system": "reproductive",
+          "sex": "male",
+          "children": [
+            "testes__right-testis",
+            "testes__left-testis",
+            "testes__right-epididymis-head",
+            "testes__right-epididymis-body",
+            "testes__right-epididymis-tail",
+            "testes__left-epididymis-head",
+            "testes__left-epididymis-body",
+            "testes__left-epididymis-tail"
+          ]
+        },
+        {
+          "node": "thymus",
+          "name": "Thymus",
+          "system": "lymphatic",
+          "children": [
+            "thymus__right-lobe-upper-pole",
+            "thymus__right-lobe-body",
+            "thymus__right-lobe-lower-pole",
+            "thymus__left-lobe-upper-pole",
+            "thymus__left-lobe-body",
+            "thymus__left-lobe-lower-pole",
+            "thymus__left-brachiocephalic-vein"
+          ]
+        },
+        {
+          "node": "thyroid-gland",
+          "name": "Thyroid Gland",
+          "system": "endocrine",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-03",
+          "children": [
+            "thyroid-gland__right-lobe",
+            "thyroid-gland__left-lobe",
+            "thyroid-gland__isthmus",
+            "thyroid-gland__pyramidal-lobe",
+            "thyroid-gland__superior-thyroid-arteries",
+            "thyroid-gland__inferior-thyroid-arteries"
+          ]
+        },
+        {
+          "node": "tongue",
+          "name": "Tongue",
+          "system": "sensory",
+          "children": [
+            "tongue__apex",
+            "tongue__body",
+            "tongue__root",
+            "tongue__genioglossus",
+            "tongue__hyoglossus"
+          ]
+        },
+        {
+          "node": "tonsils",
+          "name": "Tonsils",
+          "system": "lymphatic",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-03",
+          "children": [
+            "tonsils__pharyngeal-tonsil",
+            "tonsils__right-tubal-tonsil",
+            "tonsils__left-tubal-tonsil",
+            "tonsils__right-palatine-tonsil",
+            "tonsils__left-palatine-tonsil",
+            "tonsils__lingual-tonsil",
+            "tonsils__uvula"
+          ]
+        },
+        {
+          "node": "urinary-bladder",
+          "name": "Urinary Bladder",
+          "system": "urinary",
+          "children": [
+            "urinary-bladder__apex",
+            "urinary-bladder__body",
+            "urinary-bladder__fundus",
+            "urinary-bladder__trigone",
+            "urinary-bladder__neck",
+            "urinary-bladder__right-inferolateral-surface",
+            "urinary-bladder__left-inferolateral-surface"
+          ]
+        },
+        {
+          "node": "uterine-tubes",
+          "name": "Uterine Tubes",
+          "system": "reproductive",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-02",
+          "sex": "female",
+          "children": [
+            "uterine-tubes__right-intramural-part",
+            "uterine-tubes__right-isthmus",
+            "uterine-tubes__right-ampulla",
+            "uterine-tubes__right-infundibulum",
+            "uterine-tubes__right-fimbriae",
+            "uterine-tubes__left-intramural-part",
+            "uterine-tubes__left-isthmus",
+            "uterine-tubes__left-ampulla",
+            "uterine-tubes__left-infundibulum",
+            "uterine-tubes__left-fimbriae"
+          ]
+        },
+        {
+          "node": "uterus",
+          "name": "Uterus",
+          "system": "reproductive",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-02",
+          "sex": "female",
+          "children": [
+            "uterus__fundus",
+            "uterus__body",
+            "uterus__isthmus",
+            "uterus__cervix",
+            "uterus__external-os",
+            "uterus__round-ligaments",
+            "uterus__broad-ligament",
+            "uterus__uterine-arteries"
+          ]
+        },
+        {
+          "node": "vagina",
+          "name": "Vagina",
+          "system": "reproductive",
+          "illustrative": true,
+          "illustrativeRegisterId": "PRC-02",
+          "sex": "female",
+          "children": [
+            "vagina__vaginal-orifice",
+            "vagina__anterior-wall",
+            "vagina__posterior-wall",
+            "vagina__right-lateral-wall",
+            "vagina__left-lateral-wall",
+            "vagina__anterior-fornix",
+            "vagina__posterior-fornix",
+            "vagina__lateral-fornices"
+          ]
+        }
+      ],
+      "illustrative": [
+        "ear__ear-canal",
+        "ear__mirror-ear-canal",
+        "ear__eardrum",
+        "ear__mirror-eardrum",
+        "ear__malleus",
+        "ear__mirror-malleus",
+        "ear__incus",
+        "ear__mirror-incus",
+        "ear__stapes",
+        "ear__mirror-stapes",
+        "ear__semicircular-canals",
+        "ear__mirror-semicircular-canals",
+        "ear__cochlea",
+        "ear__mirror-cochlea",
+        "ear__vestibulocochlear-nerve",
+        "ear__mirror-vestibulocochlear-nerve",
+        "ear__auditory-tube",
+        "ear__mirror-auditory-tube",
+        "lungs__right-superior-lobe",
+        "lungs__right-middle-lobe",
+        "lungs__right-inferior-lobe",
+        "lungs__left-superior-lobe",
+        "lungs__left-inferior-lobe",
+        "ovaries__right-ovary",
+        "ovaries__right-ovarian-ligament",
+        "ovaries__right-suspensory-ligament",
+        "ovaries__left-ovary",
+        "ovaries__left-ovarian-ligament",
+        "ovaries__left-suspensory-ligament",
+        "ovaries__ovarian-follicles",
+        "ovaries__corpus-luteum",
+        "parathyroid-glands__right-superior-parathyroid",
+        "parathyroid-glands__right-inferior-parathyroid",
+        "parathyroid-glands__left-superior-parathyroid",
+        "parathyroid-glands__left-inferior-parathyroid",
+        "salivary-glands__right-parotid-gland",
+        "salivary-glands__left-parotid-gland",
+        "salivary-glands__parotid-ducts",
+        "salivary-glands__submandibular-ducts",
+        "thyroid-gland__right-lobe",
+        "thyroid-gland__left-lobe",
+        "thyroid-gland__isthmus",
+        "thyroid-gland__pyramidal-lobe",
+        "thyroid-gland__superior-thyroid-arteries",
+        "tonsils__pharyngeal-tonsil",
+        "tonsils__right-tubal-tonsil",
+        "tonsils__left-tubal-tonsil",
+        "tonsils__right-palatine-tonsil",
+        "tonsils__left-palatine-tonsil",
+        "tonsils__lingual-tonsil",
+        "uterine-tubes__right-intramural-part",
+        "uterine-tubes__right-isthmus",
+        "uterine-tubes__right-ampulla",
+        "uterine-tubes__right-infundibulum",
+        "uterine-tubes__right-fimbriae",
+        "uterine-tubes__left-intramural-part",
+        "uterine-tubes__left-isthmus",
+        "uterine-tubes__left-ampulla",
+        "uterine-tubes__left-infundibulum",
+        "uterine-tubes__left-fimbriae",
+        "uterus__fundus",
+        "uterus__body",
+        "uterus__isthmus",
+        "uterus__cervix",
+        "uterus__external-os",
+        "uterus__round-ligaments",
+        "uterus__broad-ligament",
+        "uterus__uterine-arteries",
+        "vagina__vaginal-orifice",
+        "vagina__anterior-wall",
+        "vagina__posterior-wall",
+        "vagina__right-lateral-wall",
+        "vagina__left-lateral-wall",
+        "vagina__anterior-fornix",
+        "vagina__posterior-fornix",
+        "vagina__lateral-fornices"
+      ],
+      "coveredBy": {
+        "skin": "skin",
+        "skull": "skeleton",
+        "rib-cage": "skeleton",
+        "vertebral-column": "skeleton",
+        "pelvis": "skeleton",
+        "hand": "skeleton",
+        "knee-joint": "skeleton",
+        "biceps-brachii": "muscles",
+        "vascular-system": "arteries",
+        "lymphatic-system": "lymphatic",
+        "spinal-cord": "nerves",
+        "peripheral-nerves": "nerves"
+      }
+    }
+  ],
+  "paths": {}
+}

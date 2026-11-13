@@ -1,0 +1,500 @@
+{
+  "group": "core-systems",
+  "organs": [
+    {
+      "slug": "heart",
+      "name": "Heart",
+      "system": "cardiovascular",
+      "rootConcepts": [
+        "FJ2439",
+        "FJ2438",
+        "FJ2428",
+        "FJ3413",
+        "FJ3411",
+        "FJ2966",
+        "FJ3645",
+        "FMA7235",
+        "FMA49893"
+      ],
+      "exclude": ["FJ2426", "FJ2431"],
+      "triangleBudget": 110000,
+      "structures": [
+        {
+          "slug": "right-atrium",
+          "name": "Right atrium",
+          "fma": ["FMA7096"],
+          "concepts": ["FJ2439"]
+        },
+        {
+          "slug": "right-ventricle",
+          "name": "Right ventricle",
+          "fma": ["FMA7098"],
+          "region": {
+            "of": "FJ2428",
+            "seed": [0.3, 0.55, 0.9]
+          }
+        },
+        {
+          "slug": "left-atrium",
+          "name": "Left atrium",
+          "fma": ["FMA7097"],
+          "concepts": ["FJ2438"]
+        },
+        {
+          "slug": "left-ventricle",
+          "name": "Left ventricle",
+          "fma": ["FMA7101"],
+          "region": {
+            "of": "FJ2428",
+            "seed": [0.75, 0.6, 0.3]
+          }
+        },
+        {
+          "slug": "aorta",
+          "name": "Aorta (ascending aorta and arch)",
+          "fma": ["FMA3736", "FMA3768"],
+          "concepts": ["FJ3413", "FJ3411"]
+        },
+        {
+          "slug": "pulmonary-trunk",
+          "name": "Pulmonary trunk",
+          "fma": ["FMA8612"],
+          "concepts": ["FJ2966"]
+        },
+        {
+          "slug": "superior-vena-cava",
+          "name": "Superior vena cava",
+          "fma": ["FMA4720"],
+          "concepts": ["FJ3645"]
+        },
+        {
+          "slug": "mitral-valve",
+          "name": "Mitral valve",
+          "fma": ["FMA7235"],
+          "concepts": ["FMA7235"]
+        },
+        {
+          "slug": "apex",
+          "name": "Apex of the heart",
+          "fma": ["FMA7164"],
+          "region": {
+            "of": "FJ2428",
+            "seed": [0.9, 0.08, 0.72],
+            "weight": -0.13
+          }
+        },
+        {
+          "slug": "coronary-arteries",
+          "name": "Coronary arteries",
+          "fma": ["FMA49893"],
+          "concepts": ["FMA49893"]
+        }
+      ]
+    },
+    {
+      "slug": "brain",
+      "name": "Brain",
+      "system": "nervous",
+      "rootConcepts": ["FMA50801", "FJ1793", "FJ1794", "FMA70676", "FJ1742", "FMA62394"],
+      "triangleBudget": 150000,
+      "structures": [
+        {
+          "slug": "frontal-lobe",
+          "name": "Frontal lobe",
+          "fma": ["FMA61824"],
+          "concepts": ["FMA72969", "FMA72970", "FJ1793", "FJ1794"]
+        },
+        {
+          "slug": "parietal-lobe",
+          "name": "Parietal lobe",
+          "fma": ["FMA61826"],
+          "concepts": ["FMA72973", "FMA72974"]
+        },
+        {
+          "slug": "temporal-lobe",
+          "name": "Temporal lobe",
+          "fma": ["FMA61825"],
+          "concepts": ["FMA72971", "FMA72972", "FMA70676"]
+        },
+        {
+          "slug": "occipital-lobe",
+          "name": "Occipital lobe",
+          "fma": ["FMA67325"],
+          "concepts": ["FJ1791", "FJ1792"]
+        },
+        {
+          "slug": "cerebellum",
+          "name": "Cerebellum",
+          "fma": ["FMA67944"],
+          "concepts": ["FMA67944"]
+        },
+        {
+          "slug": "midbrain",
+          "name": "Midbrain",
+          "fma": ["FMA61993"],
+          "concepts": ["FMA61993", "FMA62394", "FJ1762", "FJ1779", "FJ1810", "FJ1826"]
+        },
+        {
+          "slug": "pons",
+          "name": "Pons",
+          "fma": ["FMA67943"],
+          "concepts": ["FMA67943"]
+        },
+        {
+          "slug": "medulla-oblongata",
+          "name": "Medulla oblongata",
+          "fma": ["FMA62004"],
+          "concepts": ["FMA62004"]
+        },
+        {
+          "slug": "corpus-callosum",
+          "name": "Corpus callosum",
+          "fma": ["FMA86464"],
+          "concepts": ["FJ1742"]
+        }
+      ],
+      "remainder": {
+        "slug": "deep-structures",
+        "name": "Deep structures (thalamus, basal nuclei, limbic system, ventricles)"
+      }
+    },
+    {
+      "slug": "eyeball",
+      "name": "Eyeball",
+      "system": "sensory",
+      "rootConcepts": [
+        "FJ1289",
+        "FJ1297",
+        "FJ1305",
+        "FJ1317",
+        "FJ1285",
+        "FJ1286",
+        "FJ1316",
+        "FJ1313",
+        "FJ1331",
+        "FJ1320"
+      ],
+      "triangleBudget": 90000,
+      "structures": [
+        {
+          "slug": "cornea",
+          "name": "Cornea",
+          "fma": ["FMA58238"],
+          "concepts": ["FJ1289"]
+        },
+        {
+          "slug": "iris",
+          "name": "Iris",
+          "fma": ["FMA58235"],
+          "concepts": ["FJ1297"]
+        },
+        {
+          "slug": "lens",
+          "name": "Lens",
+          "fma": ["FMA58241"],
+          "concepts": ["FJ1305"]
+        },
+        {
+          "slug": "sclera",
+          "name": "Sclera",
+          "fma": ["FMA58269"],
+          "concepts": ["FJ1317"]
+        },
+        {
+          "slug": "choroid",
+          "name": "Choroid and ciliary body",
+          "fma": ["FMA58298", "FMA58295"],
+          "concepts": ["FJ1285", "FJ1286"]
+        },
+        {
+          "slug": "retina",
+          "name": "Retina",
+          "fma": ["FMA58301"],
+          "region": {
+            "of": "FJ1316",
+            "seed": [0.5, 0.5, 0.75]
+          }
+        },
+        {
+          "slug": "macula",
+          "name": "Macula",
+          "fma": ["FMA58637"],
+          "region": {
+            "of": "FJ1316",
+            "seed": [0.55, 0.5, 0],
+            "weight": -0.02
+          }
+        },
+        {
+          "slug": "optic",
+          "name": "Optic nerve",
+          "fma": ["FMA50878"],
+          "concepts": ["FJ1313"]
+        },
+        {
+          "slug": "vitreous-body",
+          "name": "Vitreous body",
+          "fma": ["FMA58827"],
+          "concepts": ["FJ1331"]
+        },
+        {
+          "slug": "ciliary-zonule",
+          "name": "Ciliary zonule (suspensory ligament of the lens)",
+          "fma": ["FMA58838"],
+          "concepts": ["FJ1320"]
+        }
+      ]
+    },
+    {
+      "slug": "larynx",
+      "name": "Larynx",
+      "system": "respiratory",
+      "rootConcepts": [
+        "FJ2770",
+        "FJ2808",
+        "FJ2440",
+        "FJ2775",
+        "FJ2792",
+        "FJ2776",
+        "FJ2793",
+        "FJ2773",
+        "FJ2795",
+        "FJ2787",
+        "FJ2805",
+        "FJ2788",
+        "FJ2806",
+        "FJ2781",
+        "FJ2783",
+        "FJ2799",
+        "FJ2801",
+        "FJ2782",
+        "FJ2800",
+        "FJ2774",
+        "FJ2791",
+        "FJ2778",
+        "FJ2796",
+        "FJ2780",
+        "FJ2798",
+        "FJ2784",
+        "FJ2785",
+        "FJ2802",
+        "FJ2803",
+        "FJ2809",
+        "FJ2786",
+        "FJ2804",
+        "FJ2790",
+        "FJ2779",
+        "FJ2797",
+        "FJ2789",
+        "FJ2771",
+        "FJ2807",
+        "FJ2772"
+      ],
+      "triangleBudget": 100000,
+      "structures": [
+        {
+          "slug": "epiglottis",
+          "name": "Epiglottis",
+          "fma": ["FMA55130"],
+          "concepts": ["FJ2770"]
+        },
+        {
+          "slug": "thyroid-cartilage",
+          "name": "Thyroid cartilage",
+          "fma": ["FMA55099"],
+          "concepts": ["FJ2808"]
+        },
+        {
+          "slug": "cricoid-cartilage",
+          "name": "Cricoid cartilage",
+          "fma": ["FMA9615"],
+          "concepts": ["FJ2440"]
+        },
+        {
+          "slug": "arytenoid-cartilages",
+          "name": "Arytenoid cartilages",
+          "fma": ["FMA55109"],
+          "concepts": ["FJ2775", "FJ2792", "FJ2776", "FJ2793", "FJ2773", "FJ2795"]
+        },
+        {
+          "slug": "vocal-folds",
+          "name": "Vocal folds (vocal ligaments and vocalis)",
+          "fma": ["FMA55457", "FMA55244", "FMA46591"],
+          "concepts": ["FJ2787", "FJ2805", "FJ2788", "FJ2806"]
+        },
+        {
+          "slug": "cricothyroid-muscles",
+          "name": "Cricothyroid muscles",
+          "fma": ["FMA46417"],
+          "concepts": ["FJ2781", "FJ2783", "FJ2799", "FJ2801"]
+        },
+        {
+          "slug": "posterior-cricoarytenoid-muscles",
+          "name": "Posterior crico-arytenoid muscles",
+          "fma": ["FMA46576"],
+          "concepts": ["FJ2782", "FJ2800"]
+        },
+        {
+          "slug": "intrinsic-muscles",
+          "name": "Other intrinsic muscles of the larynx",
+          "fma": ["FMA55226"],
+          "concepts": [
+            "FJ2774",
+            "FJ2791",
+            "FJ2778",
+            "FJ2796",
+            "FJ2780",
+            "FJ2798",
+            "FJ2784",
+            "FJ2785",
+            "FJ2802",
+            "FJ2803",
+            "FJ2809"
+          ]
+        },
+        {
+          "slug": "membranes-and-ligaments",
+          "name": "Membranes and ligaments of the larynx",
+          "fma": ["FMA55132", "FMA55233"],
+          "concepts": [
+            "FJ2786",
+            "FJ2804",
+            "FJ2790",
+            "FJ2779",
+            "FJ2797",
+            "FJ2789",
+            "FJ2771",
+            "FJ2807"
+          ]
+        },
+        {
+          "slug": "hyoid-bone",
+          "name": "Hyoid bone",
+          "fma": ["FMA52749"],
+          "concepts": ["FJ2772"]
+        }
+      ]
+    },
+    {
+      "slug": "diaphragm",
+      "name": "Diaphragm",
+      "system": "respiratory",
+      "rootConcepts": ["FJ3131"],
+      "triangleBudget": 60000,
+      "structures": [
+        {
+          "slug": "central-tendon",
+          "name": "Central tendon",
+          "fma": ["FMA58279"],
+          "region": {
+            "of": "FJ3131",
+            "seed": [0.5, 0.85, 0.8]
+          }
+        },
+        {
+          "slug": "right-dome",
+          "name": "Right dome",
+          "fma": ["FMA13333"],
+          "region": {
+            "of": "FJ3131",
+            "seed": [0.08, 0.6, 0.5]
+          }
+        },
+        {
+          "slug": "left-dome",
+          "name": "Left dome",
+          "fma": ["FMA13334"],
+          "region": {
+            "of": "FJ3131",
+            "seed": [0.92, 0.55, 0.5]
+          }
+        },
+        {
+          "slug": "right-crus",
+          "name": "Right crus (lumbar part)",
+          "fma": ["FMA58286"],
+          "region": {
+            "of": "FJ3131",
+            "seed": [0.44, 0.1, 0.47],
+            "weight": 0.008
+          }
+        },
+        {
+          "slug": "left-crus",
+          "name": "Left crus (lumbar part)",
+          "fma": ["FMA58287"],
+          "region": {
+            "of": "FJ3131",
+            "seed": [0.57, 0.12, 0.44],
+            "weight": 0.008
+          }
+        },
+        {
+          "slug": "oesophageal-hiatus",
+          "name": "Oesophageal hiatus",
+          "fma": ["FMA58289"],
+          "region": {
+            "of": "FJ3131",
+            "near": "FMA7131",
+            "weight": -0.025
+          }
+        },
+        {
+          "slug": "caval-opening",
+          "name": "Caval opening (for the inferior vena cava)",
+          "fma": ["FMA58290"],
+          "region": {
+            "of": "FJ3131",
+            "near": "FJ3441",
+            "weight": -0.025
+          }
+        }
+      ]
+    },
+    {
+      "slug": "nose",
+      "name": "Nose",
+      "system": "sensory",
+      "rootConcepts": ["FMA46472"],
+      "triangleBudget": 60000,
+      "structures": [
+        {
+          "slug": "nasal-bones",
+          "name": "Nasal bones",
+          "fma": ["FMA52745"],
+          "concepts": ["FMA52745"]
+        },
+        {
+          "slug": "lateral-nasal-cartilages",
+          "name": "Lateral nasal cartilages",
+          "fma": ["FMA59511"],
+          "concepts": ["FMA59511"]
+        },
+        {
+          "slug": "major-alar-cartilages",
+          "name": "Major alar cartilages (nostril rims)",
+          "fma": ["FMA59504"],
+          "concepts": ["FMA59504"]
+        },
+        {
+          "slug": "septal-cartilage",
+          "name": "Septal cartilage",
+          "fma": ["FMA59503"],
+          "concepts": ["FJ2557"]
+        },
+        {
+          "slug": "vomer",
+          "name": "Vomer (bony nasal septum)",
+          "fma": ["FMA9710"],
+          "concepts": ["FJ3395"]
+        },
+        {
+          "slug": "inferior-nasal-conchae",
+          "name": "Inferior nasal conchae",
+          "fma": ["FMA54736"],
+          "concepts": ["FMA54736"]
+        }
+      ]
+    }
+  ]
+}
