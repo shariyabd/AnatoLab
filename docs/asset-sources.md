@@ -76,10 +76,18 @@ source before each harvest rather than trusting this table's age.
 
 ### 3.1 Adoption status
 
-**No source has been adopted and no rights have been exercised.** The grant-vs-replace
-decision in `docs/licence-log.md` §4 is *not yet taken*, and `docs/asset-register.md` §6
-is unsigned. This file records what we *may* draw from once that decision lands; it does
-not itself constitute adoption. Nothing here is in `public/models/` today.
+**BodyParts3D (§3.3) is adopted — 2026-09-26, by the project owner** (handover 19,
+decision D1; recorded in `docs/licence-log.md` §6 and `docs/asset-register.md` §7, rows
+BPD-01…03). It is adopted under the **CC BY-SA 2.1 JP reading, treated as share-alike**,
+for the model files only; both attribution strings in §3.3 ship on the attribution page.
+It is the source for the full-body layers and every organ under `public/models/bp3d/`.
+
+**Z-Anatomy (§3.2) and NIH 3D (§3.4) are not adopted** and no rights have been exercised
+under either — Z-Anatomy needs a Blender export step that is not available, and its
+kidney and inner ear are NC regardless. The grant-vs-replace decision for the nine
+upstream Tripo models in `docs/licence-log.md` §4 is still *not taken*, and
+`docs/asset-register.md` §6 (deployment sign-off) is still unsigned: adopting a source is
+not the same as signing off a release.
 
 ### 3.2 Z-Anatomy — primary
 

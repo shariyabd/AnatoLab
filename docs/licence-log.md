@@ -111,7 +111,8 @@ Append a row per contact. Never edit a row; add a new one.
 | 2 | 2026-09-05 | — | Request drafted (§2 above). **Not sent.** | **Requires a named human to send it** — it is outbound correspondence in a person's own name, and an agent must not send it on their behalf |
 | 3 | 2026-09-05 | — | Nine upstream GLBs fetched to a developer machine and run through `scripts/encode-model.mjs` so the viewer has geometry to load locally. Output lands in `public/models/`, which `.gitignore` excludes — **no upstream binary is committed to this repository or deployed**, and `manifest.json` still reads `"status": "pending-licence"`. | Unblocks local development only. The deployment gate in §4 is untouched and still open |
 | 4 | 2026-09-06 | — | **Source re-audit under handover 02 Amendment A.** Every register row re-checked for whether its licence was verified or assumed. One assumed claim found: CAN-03 (NIH 3D) recorded "CC BY on every entry in this set", generalised from a catalogue statistic — corrected to per-entry, unverified. `docs/asset-sources.md` written as the sourcing gate; the same inaccurate NIH claim corrected in `docs/project-context.md` §3 and `docs/adding-an-organ.md`. No file downloaded. | No asset quarantined — nothing with an unverified licence is in the shipped set. The nine upstream GLBs stay `BLOCKED` (licence verified as *absent*, not unverifiable). Deployment gate in §4 unchanged and still open |
-| 5 | | | | |
+| 5 | 2026-09-26 | — | **BodyParts3D adopted** by the project owner (handover 19 D1). Licence read as **CC BY-SA 2.1 JP, treated as share-alike**; both attribution strings recorded verbatim; source rows BPD-01…03 written into `docs/asset-register.md` §7 **before any model was encoded** (handover 19 C1). `partof_BP3D_4.0_obj_99.zip` (64,888,505 bytes, size matches §3.3) and the FMA index files fetched to a scratch directory outside the repository. See §6 below. | Adopted for model files only. Deployment sign-off (`asset-register.md` §6) is a separate step and is **not** signed by this entry |
+| 6 | | | | |
 
 **Escalation trigger: 2026-09-19** (two weeks from the finding). If no grant has arrived
 by then, or a "no" arrives sooner, the replace path becomes the plan of record — see §4.
@@ -182,3 +183,21 @@ further than it should.
   since they are only meaningful in that model's pivot space.
 - **npm dependencies** are licensed to us directly by their authors, not by this repository.
   See `docs/asset-register.md` §4.
+
+---
+
+## 6. Adoption — BodyParts3D (DBCLS), 2026-09-26
+
+| Field | Value |
+|---|---|
+| **Decision** | **Adopt BodyParts3D 4.0** (`partof_BP3D_4.0_obj_99.zip`) as the source for the full-body layers and for every organ not already carried by a textured model (handover 19, D1) |
+| **Date** | 2026-09-26 |
+| **Decided by** | The project owner (handover 19 §2, decisions user-approved 2026-09-26) |
+| **Licence reading** | **CC BY-SA 2.1 JP, treated as share-alike.** The archive page's CC BY 4.0 relicence is not relied on (`docs/asset-sources.md` §3.3): taking the more permissive reading of a contested licence without written confirmation is what Amendment A forbids |
+| **Scope of share-alike** | The **model files only**: every GLB under `public/models/bp3d/` and anything derived from them (thumbnails, pathology variants). It does **not** reach application code |
+| **Attribution — both strings ship** | `BodyParts3D, © The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan`<br>`BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International` |
+| **Where attribution appears** | The attribution page renders `docs/asset-register.md` (`App\Services\Content\AssetRegisterDocument`), which carries both strings in §7; `public/models/bp3d/manifest.json` carries them in its `attribution` array |
+| **Not chosen** | Z-Anatomy — no Blender toolchain is available to export its `.blend`, and its kidney and inner ear are NC-licensed anyway (`asset-sources.md` §3.2) |
+| **Female anatomy** | BodyParts3D is a male-only segmentation (handover 19 D7). Any organ it lacks is built as a procedural, labelled-illustrative model and registered as our own work, never passed off as BodyParts3D |
+| **Relation to §4** | §4 is the grant-vs-replace decision for the nine upstream Tripo models, and it stays open: those models keep their own `BLOCKED` rows and their own gate. This adoption does not clear them |
+

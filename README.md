@@ -13,30 +13,54 @@ Laravel 11 · Inertia 2 · Vue 3 · MySQL 8 · Three.js.
 
 ## Setup
 
+Zero-dependency local quick start (SQLite, file sessions/cache, sync queue, no AI
+provider). Needs PHP 8.3+ with `pdo_sqlite`, Composer and Node 20+.
+
 ```bash
 composer install
-npm install
+npm ci
 
-cp .env.example .env          # required — see "Known issues" if this file is missing
+cp .env.example .env
 php artisan key:generate
 
-php artisan migrate --seed
-npm run build                 # or `npm run dev` alongside `php artisan serve`
+touch database/database.sqlite
+# then set DB_DATABASE in .env to the ABSOLUTE path of that file, e.g.
+#   DB_DATABASE=/Users/you/code/anatony/database/database.sqlite
+
+mkdir -p storage/framework/{sessions,views,cache/data}
+
+php artisan migrate:fresh --seed
+npm run build                 # or `composer dev` (serve + queue + logs + vite)
+php artisan serve             # http://127.0.0.1:8000, if not using composer dev
 ```
 
-Seeded accounts: `admin@anatolab.test` / `student@anatolab.test`, password `password`.
+Seeded demo accounts, password `password`: `student@anatolab.test` (student) and
+`admin@anatolab.test` (admin).
+
+**Enabling a real AI provider.** With `AI_PROVIDER=null` the tutor, quizmaster and
+coach answer from the database and make no network calls. To use a model, set in
+`.env` then `php artisan config:clear`:
+
+- Anthropic — `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=…` (optional
+  `ANTHROPIC_CHAT_MODEL`, i.e. `ai.providers.anthropic.chat_model`).
+- OpenAI — `AI_PROVIDER=openai`, `OPENAI_API_KEY=…` (optional `OPENAI_CHAT_MODEL`).
+- Embeddings / RAG — Anthropic has no embeddings endpoint, so with Anthropic chat
+  also set `AI_EMBEDDING_PROVIDER=openai` and `OPENAI_API_KEY`, plus
+  `VECTOR_STORE=mysql` (or `pinecone`).
+
+Every other key is listed, with its default, in `.env.example`.
 
 ### Commands
 
 | | |
 |---|---|
-| `php artisan serve` + `npm run dev` | Development |
-| `vendor/bin/pest` | PHP tests |
-| `npm run test` | Viewer unit tests (Vitest) |
-| `npm run test:e2e` | Browser journey (Playwright; needs a running server) |
-| `vendor/bin/pint` | Format PHP · `npm run format` for JS/Vue/CSS |
-| `vendor/bin/phpstan analyse` | Static analysis, level 6 |
+| `composer dev` | Development: server + queue + logs + Vite |
+| `composer test` | PHP tests (Pest, after `config:clear`) |
+| `npm run test` | JS/viewer unit tests (Vitest) |
 | `npm run typecheck` | `vue-tsc` |
+| `composer analyse` | Static analysis (PHPStan) |
+| `composer lint` | Format PHP (Pint) · `npm run format` for JS/Vue/CSS |
+| `npm run test:e2e` | Browser journey (Playwright; needs a running server) |
 | `/verify` | The whole gate at once (`docs/engineering.md` §11) |
 
 ---
@@ -146,6 +170,7 @@ The durable fix is upgrading to Laravel 12, which is an architecture decision
 `composer audit` advisory-only so this stays visible without blocking every build.
 
 **Redis and Horizon are not exercised locally** if you have no `redis-server`.
-Set `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=database` for
-local work; that is a local-only compromise, never a deployed configuration. CI
+`.env.example` sets `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`
+for local work (use `database` if you want to watch jobs queue); that is a local-only
+compromise, never a deployed configuration. CI
 runs against real MySQL and Redis services.

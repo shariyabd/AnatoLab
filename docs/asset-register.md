@@ -1,6 +1,6 @@
 # Asset Register
 
-**Owner:** Handover 02 (Content lane) · **Last updated:** 2026-09-06
+**Owner:** Handover 02 (Content lane) · **Last updated:** 2026-09-26
 **Release gate:** nothing deploys publicly until §6 is signed.
 
 Every model, texture and illustration that ships must have a row here. The rule is
@@ -41,6 +41,7 @@ for the per-file check.
 | Decoder payloads | DEC-01, DEC-02 | `EXCLUDED` | No |
 | Runtime code dependencies | DEP-01 … DEP-03 | `CLEARED` (one caveat) | No |
 | Replacement model candidates | CAN-01 … CAN-03 | `CANDIDATE` | — |
+| BodyParts3D (adopted 2026-09-26) | BPD-01 … BPD-03, PRC-01, PRC-02, PRC-03, PRC-04 | `CLEARED` under CC BY-SA 2.1 JP, share-alike | No — deployment still needs §6 signed |
 
 **Nothing is currently `CLEARED` to ship as a model.** `public/models/manifest.json` is
 therefore `"status": "pending-licence"` and `scripts/verify-models.mjs --release` fails
@@ -192,7 +193,7 @@ section are superseded by the tiering in `docs/asset-sources.md`, which is bindi
 | **Format** | Wavefront OBJ, positions and normals only. **No UVs, no `.mtl`, no textures, no colour.** 3.14 M triangles total; all parts share one whole-body coordinate frame in millimetres, which suits `FIT_SIZE` normalisation |
 | **Coverage** | 9/9 — heart `FMA7088`, brain `FMA50801`, lungs `FMA7309`/`FMA7310`, liver `FMA7197`, kidneys `FMA7204`/`FMA7205`, eyeball `FMA12514`/`FMA12515`, intestine `FMA7200`/`FMA7201`, pancreas `FMA7198`, skin `FMA7163` |
 | **Caveats** | Licence ambiguity is the blocker. Kidney and skin are one mesh each. Single-subject MRI segmentation, frozen at v4.0 (2011–2013). No glTF — 1,258 OBJs to convert |
-| **Status** | `CANDIDATE` — **secondary tier** (`docs/asset-sources.md` §3.3), conditional on DBCLS confirming the CC BY 4.0 relicence in writing. Until it does, treat the licence as CC BY-SA 2.1 JP and assume share-alike attaches |
+| **Status** | **Adopted 2026-09-26** (handover 19 D1) under the CC BY-SA 2.1 JP reading, share-alike accepted — see §7 for the rows that now govern it. Originally `CANDIDATE`, secondary tier (`docs/asset-sources.md` §3.3) |
 
 ### CAN-02 — Z-Anatomy
 
@@ -273,3 +274,104 @@ deployed publicly."*
 Until this is signed, `public/models/manifest.json` stays at `"status": "pending-licence"`
 and `node scripts/verify-models.mjs --release` exits non-zero. That is the release gate,
 and it is enforced by a script rather than by remembering.
+
+---
+
+## 7. BodyParts3D (DBCLS) — adopted source
+
+**Adopted 2026-09-26** by the project owner (handover 19, decision D1; `docs/licence-log.md`
+§6). These rows were written **before any model was encoded** (handover 19 C1); the raw archive sits in a scratch directory outside the repository. The licence is read as
+**CC BY-SA 2.1 JP and treated as share-alike**: the archive page's CC BY 4.0 relicence is
+not relied on until DBCLS confirms it in writing (`docs/asset-sources.md` §3.3).
+Share-alike attaches to the **model files and their derivatives only** — never to the
+application code.
+
+### Attribution
+
+Both lines ship, verbatim:
+
+- BodyParts3D, © The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan
+- BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
+The first is the reading we ship under; the second is the archive page's current wording,
+carried so that whichever reading DBCLS confirms, the credit is already correct.
+
+| ID | Asset | Source | Creator | Licence | Mod. | Redist. | Commercial | Status |
+|---|---|---|---|---|---|---|---|---|
+| BPD-01 | `partof_BP3D_4.0_obj_99.zip` — 1,258 element OBJs, one whole-body frame in millimetres, 64,888,505 bytes, SHA-256 `9fbc713f…3eb61c97`; and `isa_BP3D_4.0_obj_99.zip` — 2,234 element OBJs in the same frame (the 1,258 shared ids are geometrically identical; it adds muscles, nerves, spleen, testis and more), 142,903,898 bytes, SHA-256 `40665852…c7cd409e`. **Raw input only: kept outside the repository and never deployed** | `https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/` | Database Center for Life Science (DBCLS) | CC BY-SA 2.1 JP (read from the header of every `.obj`), treated as share-alike | ✓ | ✓ (SA) | ✓ | `CLEARED` |
+| BPD-02 | FMA index files — `partof_element_parts.txt`, `partof_parts_list_e.txt`, `partof_inclusion_relation_list.txt`, and the matching `isa_*` files. Used at build time to map FMA concepts to elements; not deployed | same archive | DBCLS (FMA concept names © University of Washington, FMA) | CC BY-SA 2.1 JP, treated as share-alike | ✓ | ✓ (SA) | ✓ | `CLEARED` |
+| BPD-03 | Every derived model under `public/models/bp3d/` — organ GLBs (`organs/<slug>.glb`), full-body layers (`body/<layer>.glb`), `manifest.json` — and the thumbnails rendered from them (`public/images/organs/<slug>.webp` for BodyParts3D organs). Welded, simplified, re-normalised and meshopt-compressed by `scripts/bp3d/` | derived from BPD-01 | DBCLS; derivative work by this project | **CC BY-SA 2.1 JP** — share-alike inherited; the same licence and both attribution lines accompany the files | ✓ | ✓ (SA) | ✓ | `CLEARED` |
+| PRC-01 | Procedural illustrative geometry inside the BodyParts3D layers — the spinal cord, the major peripheral nerves and the vagus nerves in `body/nerves.glb`, and the lymph-node clusters, cisterna chyli and thoracic duct in `body/lymphatic.glb`. BodyParts3D 4.0 segments none of these. Generated as tubes and spheres by `scripts/bp3d/lib/procedural.mjs`, **placed** from BodyParts3D landmarks (bone boxes, vertebral canals). Every such node carries `illustrative: true` in the GLB and the manifest | `scripts/bp3d/map/layers.json` | This project (AnatoLab) | Own work. Shipped inside files that also carry BPD-03 geometry, so those files as a whole are distributed under CC BY-SA 2.1 JP | ✓ | ✓ | ✓ | `CLEARED` — labelled *illustrative*, never presented as segmented anatomy |
+| PRC-02 | Procedural illustrative **organ** models, lane A1-MAP-FRAME-REPRO: (a) `organs/uterus.glb`, `organs/ovaries.glb`, `organs/uterine-tubes.glb` and `organs/vagina.glb`, and their thumbnails `public/images/organs/{uterus,ovaries,uterine-tubes,vagina}.webp` — **entirely procedural**. Neither BodyParts3D archive has any female reproductive element. They are built from adult reference dimensions by `scripts/bp3d/procedural/female-pelvis.mjs` and placed in the pelvis from the positions of BodyParts3D landmarks (urinary bladder, internal iliac arteries). No BodyParts3D geometry is copied. Their glTF `asset.copyright` names this project, not DBCLS; the manifest rows carry `registerId: "PRC-02"` and `illustrative: true`, and the manifest lists them under `illustrative`. (b) the menisci, cruciate, collateral and patellar ligaments inside `organs/knee-joint.glb`, drawn by `scripts/bp3d/procedural/knee-joint.mjs` around BodyParts3D bones. Each of those nodes is flagged `illustrative` in the GLB and in the manifest (`illustrativeStructures`) | `scripts/bp3d/procedural/` | This project (AnatoLab) | Own work. (a) ships on its own, not under the BodyParts3D licence. (b) ships inside a BPD-03 file, so that file as a whole is CC BY-SA 2.1 JP | ✓ | ✓ | ✓ | `CLEARED` — labelled *illustrative*, never presented as segmented anatomy or as BodyParts3D |
+| PRC-03 | Procedural illustrative **organ** geometry, lane A1-MAP-VISCERA, for glandular and lymphoid tissue BodyParts3D 4.0 does not segment. (a) **Entirely procedural:** `organs/parathyroid-glands.glb` (four parathyroid glands on the posterior surface of procedural thyroid lobes) and its thumbnail. No BodyParts3D geometry is copied; its glTF `asset.copyright` names this project, not DBCLS; its manifest row carries `registerId: "PRC-03"` and `illustrative: true`. (b) **Procedural nodes inside BPD-03 files**, each flagged `illustrative` in the GLB node extras and the manifest structure row, and listed in the file's `asset.extras.illustrativeNodes`: in `organs/thyroid-gland.glb` the lobes, isthmus, pyramidal lobe and superior thyroid arteries (the inferior thyroid arteries, thyroid and cricoid cartilages and upper trachea are BodyParts3D); in `organs/tonsils.glb` the pharyngeal, tubal, palatine and lingual tonsils (the tongue and uvula are BodyParts3D); in `organs/salivary-glands.glb` the parotid glands and the parotid and submandibular ducts (the submandibular and sublingual glands are BodyParts3D); in `organs/lymphatic-system.glb` the ducts, trunks, cisterna chyli, node groups and limb vessels (the spleen and thymus are BodyParts3D). Built from adult reference dimensions by `scripts/bp3d/procedural/{thyroid-gland,parathyroid-glands,tonsils,salivary-glands,lymphatic-system}.mjs` (runner `viscera-build.mjs`) and **placed** from BodyParts3D landmarks (cricoid cartilage, hyoid, mandible, uvula, pharyngeal raphe, tongue, bones, great veins). Those four organ rows carry `registerId: "BPD-03"`, `illustrative: true` and `illustrativeRegisterId: "PRC-03"` | `scripts/bp3d/procedural/` | This project (AnatoLab) | Own work. (a) ships on its own, not under the BodyParts3D licence. (b) ships inside BPD-03 files, so those files as a whole are CC BY-SA 2.1 JP | ✓ | ✓ | ✓ | `CLEARED` — labelled *illustrative*, never presented as segmented anatomy or as BodyParts3D |
+| PRC-04 | Procedural illustrative **organ** geometry, lane A1-MAP-CORE-SYSTEMS, for nervous and airway tissue BodyParts3D 4.0 does not segment. (a) **Entirely procedural:** `organs/spinal-cord.glb` (cervical, thoracic and lumbar parts, conus medullaris, cauda equina, filum terminale, 31 pairs of spinal nerves) and `organs/peripheral-nerves.glb` (brachial plexus; median, ulnar, radial, phrenic, vagus, femoral, sciatic, tibial and common fibular nerves, both sides), and their thumbnails. No BodyParts3D geometry is copied; their glTF `asset.copyright` names this project, not DBCLS; their manifest rows carry `registerId: "PRC-04"` and `illustrative: true`. (b) **Procedural nodes inside BPD-03 files**, each flagged `illustrative` in the GLB node extras and the manifest structure row, and listed in the file's `asset.extras.illustrativeNodes`: in `organs/lungs.glb` the five lobes (the trachea, carina, main bronchi and bronchial tree are BodyParts3D; the lobes are grown on a voxel grid from each lobe's own BodyParts3D segmental bronchi out to the BodyParts3D ribs, intercostal muscles, diaphragm, heart and mediastinal vessels); in `organs/ear.glb` the ear canal, eardrum, malleus, incus, stapes, vestibule and semicircular canals, cochlea, vestibulocochlear nerve and auditory tube (the auricle is BodyParts3D). Built from adult reference dimensions by `scripts/bp3d/procedural/{lungs,ear,spinal-cord,peripheral-nerves}.mjs` (runner `core-systems-build.mjs`) and **placed** from BodyParts3D landmarks (vertebral canals and foramina measured in the vertebrae, the external acoustic meatus measured in the temporal bone, ribs, clavicle, limb bones, heart, oesophagus, diaphragm, stomach). Those two organ rows carry `registerId: "BPD-03"`, `illustrative: true` and `illustrativeRegisterId: "PRC-04"` | `scripts/bp3d/procedural/` | This project (AnatoLab) | Own work. (a) ships on its own, not under the BodyParts3D licence. (b) ships inside BPD-03 files, so those files as a whole are CC BY-SA 2.1 JP | ✓ | ✓ | ✓ | `CLEARED` — labelled *illustrative*, never presented as segmented anatomy or as BodyParts3D |
+
+**Coverage caveat.** BodyParts3D is a single-subject **male** segmentation. Female
+reproductive organs it lacks are built procedurally, labelled *illustrative*, and recorded
+as this project's own work — never under BPD-03.
+
+### Shipped files
+
+Every file under `public/models/bp3d/`, with the rows that cover it. A file listed under
+BPD-03 as well as a PRC row mixes BodyParts3D geometry with procedural nodes of our own;
+those nodes are flagged `illustrative` in the GLB node extras and in the manifest, and the
+file as a whole is distributed under CC BY-SA 2.1 JP. A file under a PRC row alone
+contains no BodyParts3D geometry. `node scripts/bp3d/verify.mjs` fails if a shipped file
+is missing from this table.
+
+| File | Rows | Contents |
+|---|---|---|
+| `public/models/bp3d/organs/adrenal-glands.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/biceps-brachii.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/brain.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/diaphragm.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/ear.glb` | BPD-03, PRC-04 | BodyParts3D + 9 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/esophagus.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/eyeball.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/hand.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/heart.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/intestine.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/kidneys.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/knee-joint.glb` | BPD-03, PRC-02 | BodyParts3D + 7 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/larynx.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/liver.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/lungs.glb` | BPD-03, PRC-04 | BodyParts3D + 5 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/lymphatic-system.glb` | BPD-03, PRC-03 | BodyParts3D + 12 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/nose.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/ovaries.glb` | PRC-02 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/pancreas.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/parathyroid-glands.glb` | PRC-03 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/pelvis.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/penis.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/peripheral-nerves.glb` | PRC-04 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/pineal-gland.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/pituitary-gland.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/prostate-gland.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/rib-cage.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/salivary-glands.glb` | BPD-03, PRC-03 | BodyParts3D + 4 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/skin.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/skull.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/spinal-cord.glb` | PRC-04 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/spleen.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/stomach.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/testes.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/thymus.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/thyroid-gland.glb` | BPD-03, PRC-03 | BodyParts3D + 5 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/tongue.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/tonsils.glb` | BPD-03, PRC-03 | BodyParts3D + 6 procedural node(s), flagged illustrative |
+| `public/models/bp3d/organs/urinary-bladder.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/uterine-tubes.glb` | PRC-02 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/uterus.glb` | PRC-02 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/vagina.glb` | PRC-02 | Entirely procedural (own work) |
+| `public/models/bp3d/organs/vascular-system.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/organs/vertebral-column.glb` | BPD-03 | BodyParts3D |
+| `public/models/bp3d/body/skeleton.glb` | BPD-03 | Layer: BodyParts3D |
+| `public/models/bp3d/body/organs.glb` | BPD-03, PRC-02, PRC-03, PRC-04 | Layer: Assembled from the organ GLBs above, in atlas space (`scripts/bp3d/lib/organs-layer.mjs`); carries their procedural nodes (PRC-02, PRC-03, PRC-04), flagged illustrative, and mirrored right eye and ear |
+| `public/models/bp3d/body/arteries.glb` | BPD-03 | Layer: BodyParts3D |
+| `public/models/bp3d/body/veins.glb` | BPD-03 | Layer: BodyParts3D |
+| `public/models/bp3d/body/nerves.glb` | BPD-03, PRC-01 | Layer: BodyParts3D orbital and cranial nerves + procedural spinal cord and peripheral nerves |
+| `public/models/bp3d/body/lymphatic.glb` | BPD-03, PRC-01 | Layer: BodyParts3D spleen and thymus + procedural nodes, ducts and cisterna chyli |
+| `public/models/bp3d/body/muscles.glb` | BPD-03 | Layer: BodyParts3D |
+| `public/models/bp3d/body/skin.glb` | BPD-03 | Layer: BodyParts3D |
+| `public/models/bp3d/manifest.json` | BPD-03, PRC-01 | Rows, placements, anchors, and the Living Body flow paths (`paths`, `pathNetworks`). The paths are centrelines computed from BodyParts3D vessel, airway, gut and urinary meshes (`scripts/bp3d/lib/paths.mjs`); the nerve routes follow the PRC-01 procedural nerve waypoints |
+

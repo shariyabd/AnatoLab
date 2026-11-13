@@ -27,7 +27,7 @@ class AnatomyViewer {
   selectStructure(id: StructureId | null): void
   getSelectedStructure(): StructureDto | null
   highlightStructure(id: StructureId | null): void
-  focusStructure(id: StructureId): void              // camera fly-to + select
+  focusStructure(id: StructureId): Promise<void>     // camera fly-to + select — §8
   isolateStructure(id: StructureId | null): void     // reduced semantics — §3
   flashStructure(id: StructureId, correct: boolean): void
 
@@ -161,7 +161,41 @@ and never made reactive.
 6. **Handle `load:failed` and `webgl:unavailable`.** The structure list, description, and lesson
    content must stay usable without 3D (PRD §31, §40).
 
-## 8. Licence position
+## 8. Wave 10 additions (handover 18 C5)
+
+Additive only — every member above keeps its shape, except that `focusStructure` now returns a
+promise (a `void`-returning caller is unaffected). Types live in `types.ts` beside the rest.
+
+```ts
+focusStructure(id: StructureId): Promise<void>    // resolves on arrival, or when interrupted
+setLabelsVisible(visible: boolean): void
+setStructureVisible(id: StructureId, visible: boolean): void
+getHiddenStructures(): readonly StructureId[]
+setCrossSection(enabled: boolean, options?: { axis?: 'x'|'y'|'z'; offset?: number }): void
+setCrossSection(enabled: boolean, axis: 'x'|'y'|'z', offset?: number): void   // original form
+```
+
+| Addition | Behaviour |
+|---|---|
+| Labels | A chip per structure in `.anatomy-viewer__labels` (chips `.anatomy-viewer__label`, selected `.is-selected`, leaders in `svg.anatomy-viewer__label-leaders`). Positioned imperatively inside drawn frames only; fades with the dots' occlusion test; one-column stacking keeps chips apart. Default look is shipped under `:where()` (zero specificity) — any host rule wins. `aria-hidden`: the structure index is the accessible equivalent. |
+| Hide / show | Hides the dot and label (and the mesh node on a per-structure organ); a hidden dot is unpickable and reports `visible: false`. Cleared on every organ load. |
+| Cross-section | Options form: `offset` is **normalised to the organ's bounds**, -1..1, and omitted fields keep their value. Original form: `offset` is a plane constant in FIT_SIZE space (simulation directives use it). The cut survives an organ switch, re-derived from the new bounds. Dots on the cut side hide. `capability:degraded` fires on the way in, not per slider step. |
+| Selection pulse | One ring grows out of the newly selected dot over ~440 ms. None under reduced motion. |
+| `view:changed` | `{ layer, labels, section: { enabled, axis, offset }, autoRotate }`, only when a field actually changed. `autoRotate` is what the viewer applied — `false` under reduced motion. |
+| Zoom | Eases over ~220 ms (instant under reduced motion); quick presses compound. |
+
+Organ switch now resets selection, isolation (including the plinth), hidden structures and any
+simulation tint on the outgoing model, and restores every cached material to the state it was
+first seen in, so a revisited organ is never still faded or cut. Layer, section and labels carry
+over, and any caveat that still applies is re-announced before `organ:loaded`.
+
+`useAnatomyViewer` adds `setLabelsVisible`, `setStructureVisible`, `getHiddenStructures`, the
+widened `setCrossSection`, and reactive `viewState` and `hiddenStructures`. It now watches
+`organ` itself; a host that also calls `loadOrgan` with the same object joins that load rather
+than starting a second. `degraded` clears on a new organ, when the layer or section it describes
+is turned off, and when isolation is released.
+
+## 9. Licence position
 
 Reimplemented from the technique descriptions in `docs/project-context.md` §2.4, not adapted:
 `docs/licence-log.md` §4 still records the grant-vs-replace decision as *not yet taken*, and
