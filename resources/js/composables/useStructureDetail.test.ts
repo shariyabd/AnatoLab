@@ -91,6 +91,27 @@ describe('useStructureDetail', () => {
     stop()
   })
 
+  it('reloads the open structure in the new language after a locale switch', async () => {
+    // A locale switch keeps page state, so the memo must not answer for the
+    // other language (handover 19, C3).
+    const id = ref<StructureId | null>('7')
+    const locale = ref('en')
+    const { result, stop } = withScope(() => useStructureDetail(id, locale))
+
+    await vi.waitUntil(() => result.detail.value !== null)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    locale.value = 'bn'
+    await vi.waitUntil(() => fetchMock.mock.calls.length === 2)
+
+    // Back to English is served from memory again.
+    locale.value = 'en'
+    await nextTick()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+
+    stop()
+  })
+
   it('ignores a response that arrives after the student moved on', async () => {
     const resolvers = new Map<string, (response: Response) => void>()
     fetchMock.mockImplementation(

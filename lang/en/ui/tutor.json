@@ -1,0 +1,132 @@
+{
+  "head_title": "Tutor",
+  "page": {
+    "eyebrow": "AI study room",
+    "title": "Your anatomy tutor",
+    "lead": "Pick what you are looking at, then ask. Four specialist agents explain, quiz, plan and debrief — grounded in the course notes."
+  },
+  "context": {
+    "heading": "Context",
+    "no_organs": "No organs have been published yet. The tutor still answers general anatomy questions.",
+    "organ": "Organ",
+    "structure": "Structure",
+    "whole_organ": "Whole organ",
+    "loading_structures": "Loading structures…",
+    "organ_load_failed": "That organ could not be loaded."
+  },
+  "agents": {
+    "heading": "Agents",
+    "ask": "Ask a question",
+    "quiz_me_on": "Quiz me on {name}",
+    "see_plan": "See my plan",
+    "go_exams": "Go to exams",
+    "tutor": {
+      "name": "Tutor",
+      "role": "Explains anatomy",
+      "description": "Answers your questions about whatever you are looking at, gives hints without spoiling the answer, and cites the course notes it used."
+    },
+    "quizmaster": {
+      "name": "Quizmaster",
+      "role": "Builds practice quizzes",
+      "description": "Writes a short practice quiz on the organ or structure you pick, so you can test yourself straight away."
+    },
+    "coach": {
+      "name": "Study Coach",
+      "role": "Plans what to study next",
+      "description": "Reads your mastery and weak spots and lays out the next few steps — lessons, quizzes and reviews."
+    },
+    "examiner": {
+      "name": "Examiner",
+      "role": "Debriefs your exams",
+      "description": "After an exam, walks you through what went well, what to focus on, and where to go next."
+    }
+  },
+  "history": {
+    "heading": "Recent conversations",
+    "reload": "Reload conversations",
+    "error_title": "Could not load",
+    "load_failed": "Your past conversations could not be loaded.",
+    "open_failed": "That conversation could not be opened.",
+    "try_again": "Try again",
+    "empty_title": "No conversations yet",
+    "empty_description": "Your questions and the tutor's answers are saved here.",
+    "untitled": "Untitled conversation",
+    "context": {
+      "organ": "Organ",
+      "structure": "Structure",
+      "lesson": "Lesson",
+      "general": "General"
+    },
+    "just_now": "just now",
+    "minutes_ago": "{count} min ago",
+    "hours_ago": "{count} h ago",
+    "days_ago": "{count} d ago"
+  },
+  "panel": {
+    "heading": "Anatomy tutor",
+    "aria": "Anatomy tutor",
+    "asking_about": "Asking about {label}",
+    "no_context": "Select a structure to give the tutor context",
+    "now_asking_about": "Now asking about {name}",
+    "whole_organ": "the whole organ",
+    "intro": "Ask why something is shaped the way it is, what it does, or how it connects to the rest of the organ. The tutor explains how the body works — it is not a doctor and cannot answer questions about your own health.",
+    "placeholder_any": "Ask about any organ or part…",
+    "placeholder_focus": "Ask about the {name}…",
+    "starter_heart": "How does blood flow through the heart?",
+    "starter_lungs": "What do the lungs do?",
+    "starter_what_does": "What is the job of the {name}?",
+    "starter_where": "Where in the body do you find the {name}?",
+    "starter_harms": "What harms the {name}?",
+    "conversation": "Conversation",
+    "thinking": "The tutor is thinking",
+    "read_aloud_on": "Read aloud is on",
+    "read_aloud_off": "Read aloud is off",
+    "read_aloud_title_on": "Read replies aloud: on",
+    "read_aloud_title_off": "Read replies aloud: off",
+    "no_voice": "This device has no Bangla voice, so replies are not read aloud. The text is always shown.",
+    "new_conversation": "New conversation",
+    "new_conversation_aria": "Start a new conversation",
+    "explain": "Explain",
+    "hint": "Hint",
+    "quiz_me": "Quiz me",
+    "input_label": "Ask the tutor a question",
+    "listening": "Listening…",
+    "listening_hint": "Listening — speak your question, it sends when you stop.",
+    "mic_start": "Ask by voice",
+    "mic_stop": "Stop listening",
+    "send": "Ask"
+  },
+  "message": {
+    "you_said": "You said:",
+    "tutor": "Tutor",
+    "offline_tutor": "Offline tutor",
+    "badge_hint": "Hint",
+    "badge_explanation": "Explanation",
+    "offline_note": "Offline tutor · grounded in course notes",
+    "sources": "{count} source|{count} sources"
+  },
+  "errors": {
+    "network": "We could not reach the tutor. Check your connection — the 3D model and the structure notes still work without it.",
+    "rate_limited": "That is a lot of questions in a short time — the tutor needs a minute. The structure notes and the 3D model are still available.",
+    "invalid": "That question could not be sent. Try rephrasing it.",
+    "session_expired": "Your session expired. Reload the page and log in again to keep asking.",
+    "unavailable": "The tutor is unavailable right now. Everything else still works — try the structure notes or the 3D model while we sort it out."
+  },
+  "practice": {
+    "not_enabled": "Practice quizzes from the tutor are not switched on yet. The Quizzes page has questions on every organ in the meantime.",
+    "too_many": "That is a lot of quizzes in a short time — try again in a minute.",
+    "cannot_build": "A quiz could not be built for this yet.",
+    "not_prepared": "The quiz could not be prepared right now. Try again shortly.",
+    "network": "We could not reach the quiz service. Check your connection and try again."
+  },
+  "voice": {
+    "not_allowed": "Microphone access is blocked. Allow it in your browser to ask by voice.",
+    "service_not_allowed": "Voice input is not available in this browser.",
+    "audio_capture": "No microphone was found.",
+    "no_speech": "We did not catch that — tap the microphone and try again.",
+    "network": "Voice input needs a connection. You can still type your question.",
+    "language_not_supported": "This browser cannot listen in this language. You can still type your question.",
+    "stopped": "Voice input stopped. You can type your question instead.",
+    "could_not_start": "Voice input could not start. You can type your question instead."
+  }
+}

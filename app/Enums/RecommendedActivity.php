@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * What a recommendation asks the student to actually do next.
  *
@@ -19,14 +21,9 @@ namespace App\Enums;
  */
 enum RecommendedActivity: string
 {
+    use TranslatesLabel;
+
     case Lesson = 'lesson';
     case Quiz = 'quiz';
 
-    public function label(): string
-    {
-        return match ($this) {
-            self::Lesson => 'Lesson',
-            self::Quiz => 'Quiz',
-        };
-    }
 }

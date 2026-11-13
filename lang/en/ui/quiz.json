@@ -1,0 +1,93 @@
+{
+  "head_title": "Quizzes",
+  "show_head_title": "Quiz · {organ}",
+  "option_letters": "A,B,C,D,E,F,G,H",
+  "index": {
+    "eyebrow": "Practice",
+    "title": "Quizzes",
+    "lead": "Answer by clicking the structure on the model, or by choosing from a list. Every answer is checked and recorded.",
+    "exams_link": "Exams & certificates",
+    "organ_count": "{count} organ|{count} organs",
+    "question_count": "{count} question|{count} questions",
+    "best_label": "Your best on {name}",
+    "best_caption": "your best",
+    "not_tried": "not tried",
+    "record": "{correct} of {answered} answers correct",
+    "best_exam": "best exam {percent}",
+    "practise": "Practise",
+    "take_exam": "Take as exam",
+    "empty_title": "No quizzes yet",
+    "empty_body": "No quizzes have been published yet. Explore the organs in the meantime.",
+    "explore": "Explore organs"
+  },
+  "show": {
+    "all_quizzes": "All quizzes",
+    "eyebrow": "Practice quiz",
+    "checking": "Checking your answer…",
+    "go_again": "Go again",
+    "take_exam": "Take as exam",
+    "explore_organ": "Explore the {organ}"
+  },
+  "question": {
+    "type": {
+      "spatial": "Find it on the model",
+      "mcq": "Multiple choice",
+      "short_answer": "Short answer"
+    },
+    "level": "Level {level}",
+    "click_model": "Click the structure on the model.",
+    "click_model_or_list": "Click the structure on the model, or choose it below.",
+    "list_mode": "Answer from a list",
+    "structures": "Structures",
+    "choices": "Choices",
+    "icon_correct": "Correct answer",
+    "icon_yours": "Your answer",
+    "your_answer": "Your answer",
+    "submit": "Submit answer",
+    "hint_used": "Hint used — this answer counts for a little less.",
+    "hint_cost": "Using a hint makes this answer count for less towards your mastery, and a correct answer earns half the XP. Show it anyway?",
+    "show_hint": "Show the hint",
+    "not_now": "Not now",
+    "need_hint": "Need a hint?"
+  },
+  "progress": {
+    "question": "Question {position}",
+    "of_total": "of {total}",
+    "correct": "{count} correct|{count} correct"
+  },
+  "verdict": {
+    "correct": "Correct",
+    "not_quite": "Not quite",
+    "it_is": "— it is the {name}",
+    "right_answer": "Right answer:",
+    "continue": "Continue",
+    "see_results": "See results",
+    "or_press": "or press",
+    "enter_key": "Enter"
+  },
+  "summary": {
+    "ring_label": "Round score",
+    "title": "Round complete",
+    "score_line": "{correct} of {total} correct",
+    "message_empty": "There are no questions in this quiz yet.",
+    "message_perfect": "Every one. Try a harder organ, or take it as an exam.",
+    "message_solid": "Solid. The ones you missed are worth a second pass.",
+    "message_close": "Getting there — go back through the explanations below.",
+    "message_low": "Worth exploring the organ again before the next round.",
+    "review_heading": "Review your answers",
+    "your_answer": "Your answer",
+    "hinted": "(hinted)",
+    "correct": "Correct",
+    "icon_correct": "Correct",
+    "icon_incorrect": "Incorrect",
+    "no_answer": "—",
+    "item_number": "{number}."
+  },
+  "errors": {
+    "network": "We could not send that answer. Check your connection and try again — nothing has been recorded.",
+    "rate": "That is a lot of answers very quickly — give it a moment and try again.",
+    "session": "Your session expired. Reload the page and log in again to keep going.",
+    "gone": "That question is no longer part of this quiz. Reload the page for a fresh round.",
+    "generic": "That answer could not be sent. Try again in a moment."
+  }
+}

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Admin;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Question;
 use App\Models\User;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Pagination\AbstractPaginator;
+use Illuminate\Support\Facades\App;
 
 /**
  * One question as an administrator sees it — answer key included.
@@ -33,24 +38,51 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class AdminQuestionResource extends JsonResource
 {
+    use TranslatesContent {
+        collection as private translatedCollection;
+    }
+
+    /**
+     * The admin listings hand over a paginator, which the preloader cannot see
+     * into; load the page's translations in one query before the rows are
+     * built, instead of one per row.
+     *
+     * @param  mixed  $resource
+     */
+    public static function collection($resource): AnonymousResourceCollection
+    {
+        if ($resource instanceof AbstractPaginator) {
+            TranslationPreloader::load(App::getLocale(), $resource->getCollection());
+        }
+
+        return self::translatedCollection($resource);
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         $payload = [
             'id' => (string) $this->id,
             'type' => $this->type->value,
             'typeLabel' => $this->type->label(),
             'question' => $this->question,
+            // The admin's-language stem for listings and the review queue;
+            // `question` is the English the form edits.
+            'localizedQuestion' => $this->translated('question'),
             'difficulty' => $this->difficulty,
             'status' => $this->status->value,
             'statusLabel' => $this->status->label(),
             'generatedByAi' => $this->generated_by_ai,
+            'generatedFor' => self::generatedFor($this->resource),
             'explanation' => $this->explanation,
             'organ' => $this->whenLoaded('organ', fn (): array => [
+                'id' => (string) $this->organ->id,
                 'slug' => $this->organ->slug,
-                'name' => $this->organ->name,
+                'name' => $this->organ->translated('name'),
             ]),
             'updatedAt' => $this->updated_at?->toIso8601String(),
         ];
@@ -77,6 +109,30 @@ final class AdminQuestionResource extends JsonResource
                 ])
                 ->all()),
         ];
+    }
+
+    /**
+     * Who an AI practice question was generated for, when it was.
+     *
+     * The Quizmaster agent stamps `metadata.generated_for_user_id` on the
+     * practice questions it writes for one student (handover 18, C2/C3). The
+     * reviewer is shown that student's name so a queue of generated questions
+     * reads as "made for whom", not as anonymous rows. Null for anything else,
+     * including an id that no longer resolves to a user.
+     *
+     * @return array{id: string, name: string}|null
+     */
+    private static function generatedFor(Question $question): ?array
+    {
+        $id = $question->metadata['generated_for_user_id'] ?? null;
+
+        if (! is_int($id) && ! (is_string($id) && ctype_digit($id))) {
+            return null;
+        }
+
+        $user = User::query()->find((int) $id);
+
+        return $user === null ? null : ['id' => (string) $user->id, 'name' => $user->name];
     }
 
     private static function maySeeAnswerKey(Request $request, Question $question): bool

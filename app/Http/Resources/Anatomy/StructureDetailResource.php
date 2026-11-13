@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Anatomy;
 
 use App\Enums\StructureRelationType;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\AnatomicalStructure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -21,14 +22,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class StructureDetailResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             ...(new StructureResource($this->resource))->toArray($request),
-            'location' => $this->location,
+            'location' => $this->translated('location'),
             // Cast so an empty bag encodes as `{}` rather than `[]`. PHP's
             // empty array is ambiguous in JSON and a client that indexes into
             // it gets an array on one row and an object on the next.
@@ -36,7 +41,7 @@ final class StructureDetailResource extends JsonResource
             'organ' => [
                 'id' => (string) $this->organ->id,
                 'slug' => $this->organ->slug,
-                'name' => $this->organ->name,
+                'name' => $this->organ->translated('name'),
                 'accentColor' => $this->organ->accent_color,
             ],
             'relatedStructures' => $this->whenLoaded(
@@ -45,7 +50,7 @@ final class StructureDetailResource extends JsonResource
                     ->map(static fn (AnatomicalStructure $related): array => [
                         'id' => (string) $related->id,
                         'slug' => $related->slug,
-                        'name' => $related->name,
+                        'name' => $related->translated('name'),
                         'taTerm' => $related->ta_term,
                         'relationType' => self::relationTypeOf($related),
                         'relationLabel' => self::relationLabelOf($related),

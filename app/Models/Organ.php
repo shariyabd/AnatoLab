@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ModelFormat;
 use App\Enums\OrganStatus;
+use App\Models\Concerns\HasTranslations;
 use App\Observers\OrganObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * An organ, its model, and everything labelled on it.
@@ -33,6 +35,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string|null $scientific_name
  * @property string|null $description
+ * @property string|null $tagline
+ * @property array<int, mixed>|null $key_facts `[{icon, label, value}]`, loosely typed: it is stored JSON
+ * @property string|null $did_you_know
+ * @property string|null $medical_importance
+ * @property array<string, mixed>|null $atlas_placement `{position: [x,y,z], size, rotation: [x,y,z], mirror?}` in atlas space
  * @property string $model_path
  * @property ModelFormat $model_format
  * @property string|null $thumbnail_path
@@ -43,12 +50,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read BodySystem $bodySystem
  * @property-read \Illuminate\Database\Eloquent\Collection<int, AnatomicalStructure> $structures
  * @property-read \Illuminate\Database\Eloquent\Collection<int, AnatomicalStructure> $publishedStructures
+ * @property-read OrganStory|null $story
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, OrganCondition> $conditions
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, OrganCondition> $publishedConditions
  */
 #[ObservedBy(OrganObserver::class)]
 class Organ extends Model
 {
     /** @use HasFactory<\Database\Factories\OrganFactory> */
     use HasFactory;
+
+    use HasTranslations;
 
     /**
      * @var list<string>
@@ -59,6 +71,11 @@ class Organ extends Model
         'name',
         'scientific_name',
         'description',
+        'tagline',
+        'key_facts',
+        'did_you_know',
+        'medical_importance',
+        'atlas_placement',
         'model_path',
         'model_format',
         'thumbnail_path',
@@ -76,6 +93,19 @@ class Organ extends Model
     }
 
     /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * Scientific (Latin) names are deliberately not translated.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['name', 'description', 'tagline', 'key_facts', 'did_you_know', 'medical_importance'];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -83,6 +113,8 @@ class Organ extends Model
         return [
             'model_format' => ModelFormat::class,
             'status' => OrganStatus::class,
+            'key_facts' => 'array',
+            'atlas_placement' => 'array',
         ];
     }
 
@@ -114,6 +146,36 @@ class Organ extends Model
     public function publishedStructures(): HasMany
     {
         return $this->structures()->where('is_published', true)->orderBy('difficulty')->orderBy('name');
+    }
+
+    /**
+     * The organ's own story (handover 19, contract C4). At most one.
+     *
+     * @return HasOne<OrganStory, $this>
+     */
+    public function story(): HasOne
+    {
+        return $this->hasOne(OrganStory::class);
+    }
+
+    /**
+     * Every condition authored for this organ, drafts included.
+     *
+     * @return HasMany<OrganCondition, $this>
+     */
+    public function conditions(): HasMany
+    {
+        return $this->hasMany(OrganCondition::class);
+    }
+
+    /**
+     * The conditions a student may be shown, in authored order.
+     *
+     * @return HasMany<OrganCondition, $this>
+     */
+    public function publishedConditions(): HasMany
+    {
+        return $this->conditions()->where('is_published', true)->orderBy('position')->orderBy('id');
     }
 
     /**

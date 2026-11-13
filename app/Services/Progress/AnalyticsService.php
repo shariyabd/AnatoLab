@@ -8,6 +8,7 @@ use App\Enums\LearningEventType;
 use App\Enums\QuestionStatus;
 use App\Enums\TopicType;
 use App\Jobs\RecordLearningEvents;
+use App\Models\Attempt;
 use App\Models\LearningEvent;
 use App\Models\LearningMastery;
 use App\Models\Organ;
@@ -58,6 +59,107 @@ final class AnalyticsService
 
     /*
     |---------------------------------------------------------------------------
+    | One student's own history, for their dashboard (handover 18)
+    |---------------------------------------------------------------------------
+    |
+    | Personal and bounded: one student's rows over a fixed window, bucketed in
+    | PHP. That is one indexed read per chart rather than one count per day,
+    | and the window caps the row count however long the student has studied.
+    */
+
+    /** Weeks shown in the activity heatmap. */
+    public const HEATMAP_WEEKS = 12;
+
+    /** Days shown in the accuracy trend. */
+    public const ACCURACY_DAYS = 14;
+
+    /**
+     * Learning events per day, Monday-aligned, ending today.
+     *
+     * Starts on the Monday eleven weeks before this week's, so the heatmap's
+     * columns are whole weeks and its first row is always a Monday. Zero-filled
+     * for the same reason `dailyActivity` is.
+     *
+     * @return list<array{date: string, count: int}>
+     */
+    public function activityHeatmap(User $student, CarbonImmutable $asOf, int $weeks = self::HEATMAP_WEEKS): array
+    {
+        $start = $asOf->startOfWeek(CarbonImmutable::MONDAY)->subWeeks(max(1, $weeks) - 1)->startOfDay();
+        $end = $asOf->endOfDay();
+
+        $counts = [];
+
+        $moments = LearningEvent::query()
+            ->forUser($student)
+            ->whereBetween('occurred_at', [$start, $end])
+            ->pluck('occurred_at');
+
+        foreach ($moments as $moment) {
+            $day = CarbonImmutable::parse((string) $moment)->toDateString();
+            $counts[$day] = ($counts[$day] ?? 0) + 1;
+        }
+
+        $days = [];
+
+        for ($day = $start; $day->lessThanOrEqualTo($end); $day = $day->addDay()) {
+            $key = $day->toDateString();
+            $days[] = ['date' => $key, 'count' => $counts[$key] ?? 0];
+        }
+
+        return $days;
+    }
+
+    /**
+     * Graded answers and how many were right, per day, ending today.
+     *
+     * Counts only — never which question or which answer — so nothing here is
+     * an answer key (invariant 4). A day with no attempts reports zero of zero
+     * and the chart draws a gap rather than a fake 0 %.
+     *
+     * @return list<array{date: string, attempts: int, correct: int}>
+     */
+    public function accuracyTrend(User $student, CarbonImmutable $asOf, int $days = self::ACCURACY_DAYS): array
+    {
+        $start = $asOf->subDays(max(1, $days) - 1)->startOfDay();
+
+        $buckets = [];
+
+        $attempts = Attempt::query()
+            ->forUser($student)
+            ->where('created_at', '>=', $start)
+            ->where('created_at', '<=', $asOf->endOfDay())
+            ->get(['is_correct', 'created_at']);
+
+        foreach ($attempts as $attempt) {
+            if ($attempt->created_at === null) {
+                continue;
+            }
+
+            $day = CarbonImmutable::instance($attempt->created_at)->toDateString();
+            $buckets[$day] ??= ['attempts' => 0, 'correct' => 0];
+            $buckets[$day]['attempts']++;
+
+            if ($attempt->is_correct) {
+                $buckets[$day]['correct']++;
+            }
+        }
+
+        $trend = [];
+
+        for ($offset = 0; $offset < max(1, $days); $offset++) {
+            $key = $start->addDays($offset)->toDateString();
+            $trend[] = [
+                'date' => $key,
+                'attempts' => $buckets[$key]['attempts'] ?? 0,
+                'correct' => $buckets[$key]['correct'] ?? 0,
+            ];
+        }
+
+        return $trend;
+    }
+
+    /*
+    |---------------------------------------------------------------------------
     | Aggregate reads for the admin analytics view (Handover 13)
     |---------------------------------------------------------------------------
     |
@@ -84,7 +186,7 @@ final class AnalyticsService
      * takes an `$asOf` (invariant 1, and it makes this testable without
      * travelling time).
      */
-    public function overview(CarbonImmutable $since, CarbonImmutable $until): AnalyticsOverview
+    public function overview(CarbonImmutable $since, CarbonImmutable $until, string $locale = 'en'): AnalyticsOverview
     {
         $inWindow = static fn (): Builder => LearningEvent::query()
             ->whereBetween('occurred_at', [$since, $until]);
@@ -110,7 +212,7 @@ final class AnalyticsService
             totalEvents: array_sum($eventCounts),
             eventCounts: $eventCounts,
             dailyActivity: $this->dailyActivity($since, $until),
-            masteryByOrgan: $this->masteryByOrgan(),
+            masteryByOrgan: $this->masteryByOrgan($locale),
             questionsAwaitingReview: Question::query()
                 ->where('status', QuestionStatus::Review)
                 ->where('generated_by_ai', true)
@@ -161,7 +263,7 @@ final class AnalyticsService
      *
      * @return list<array{organ: string, mastery: float, learners: int}>
      */
-    private function masteryByOrgan(): array
+    private function masteryByOrgan(string $locale): array
     {
         $rows = LearningMastery::query()
             ->where('topic_type', TopicType::Organ)
@@ -171,9 +273,15 @@ final class AnalyticsService
             return [];
         }
 
+        // Names in the reader's language (handover 19, C3): one eager load of
+        // the translations, then the translated name or the base column.
         $organs = Organ::query()
+            ->withTranslations($locale)
             ->whereIn('id', $rows->pluck('topic_id')->unique()->all())
-            ->pluck('name', 'id');
+            ->get()
+            ->mapWithKeys(static fn (Organ $organ): array => [
+                $organ->getKey() => $organ->translated('name', $locale),
+            ]);
 
         $byOrgan = [];
 

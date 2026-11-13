@@ -10,6 +10,10 @@ use App\Contracts\AIResponse;
 /**
  * The provider every test uses, and the default until Handover 08 lands a real one.
  *
+ * Its chat replies are flagged `offline`, which is how the tutor and the agents
+ * know to answer from the database rather than echo a placeholder — the
+ * showcase never depends on an API key (handover 18 §2.4).
+ *
  * Makes no network call — docs/engineering.md §9 deletes any test that talks to a
  * live LLM. Output is DETERMINISTIC: the same text always yields the same vector,
  * and similar text yields similar vectors, so retrieval tests can assert ordering
@@ -42,6 +46,10 @@ final class NullProvider implements AIProviderInterface
                 ? 'This is a placeholder tutor response.'
                 : "This is a placeholder tutor response to: {$lastUserMessage}",
             model: 'null',
+            // The capability report the services key off: nothing here is a
+            // model's answer, so AITutorService and the agents compose from
+            // curated data instead (docs/handovers/18-showcase-program.md §2.4).
+            offline: true,
         );
     }
 

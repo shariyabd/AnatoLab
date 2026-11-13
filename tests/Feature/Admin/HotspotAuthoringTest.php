@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Anatomy\AnatomyService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /*
 | The hotspot authoring tool: an `author:point` payload becomes an
@@ -216,4 +217,30 @@ it('publishes a structure so it reaches the viewer', function (): void {
     $organ = app(AnatomyService::class)->findPublishedOrganBySlug($this->organ->slug);
 
     expect($organ?->publishedStructures->modelKeys())->toContain($structure->getKey());
+});
+
+it('still renders the authoring page after a hotspot has been authored on it', function (): void {
+    Storage::disk((string) config('anatomy.model_disk'))->put('models/heart.glb', 'glb-bytes');
+
+    // Eloquent only flags a lazy load on a model fetched alongside others, so
+    // the organ needs a second structure for the old bug to show.
+    AnatomicalStructure::factory()->for($this->organ)->create(['slug' => 'aorta', 'name' => 'Aorta']);
+
+    $this->actingAs($this->admin)
+        ->post("/admin/organs/{$this->organ->slug}/structures", [
+            'slug' => 'left-ventricle',
+            'name' => 'Left ventricle',
+            'difficulty' => 2,
+            'anchor_position' => [0.7, -0.75, 0.65],
+        ])
+        ->assertRedirect();
+
+    // The new structure carries an authoring record, so the page checks it
+    // against the model — which used to lazy-load `organ` and 500.
+    $this->actingAs($this->admin)
+        ->get("/admin/organs/{$this->organ->slug}/author")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('structures.1.slug', 'left-ventricle')
+            ->where('structures.1.anchorMatchesCurrentModel', true));
 });

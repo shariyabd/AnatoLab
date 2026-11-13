@@ -10,6 +10,7 @@ use App\Http\Requests\AI\TutorExplainRequest;
 use App\Http\Requests\AI\TutorHintRequest;
 use App\Http\Resources\AI\TutorReplyResource;
 use App\Services\AI\AITutorService;
+use Illuminate\Support\Facades\App;
 
 /**
  * The three tutor endpoints (docs/architecture.md §8.2, PRD §38).
@@ -25,6 +26,9 @@ use App\Services\AI\AITutorService;
  * that eventually leaks a provider name (docs/architecture.md §14).
  *
  * Rate limits are declared on the routes, not here, so `route:list` shows them.
+ *
+ * The reply's language is the request's (SetLocale, handover 19), read here and
+ * passed to the service as an argument — the service never looks it up.
  */
 final class TutorController extends Controller
 {
@@ -33,21 +37,21 @@ final class TutorController extends Controller
     public function ask(TutorAskRequest $request): TutorReplyResource
     {
         return new TutorReplyResource(
-            $this->tutor->respond($request->student(), $request->toData())
+            $this->tutor->respond($request->student(), $request->toData(), App::getLocale())
         );
     }
 
     public function explain(TutorExplainRequest $request): TutorReplyResource
     {
         return new TutorReplyResource(
-            $this->tutor->respond($request->student(), $request->toData())
+            $this->tutor->respond($request->student(), $request->toData(), App::getLocale())
         );
     }
 
     public function hint(TutorHintRequest $request): TutorReplyResource
     {
         return new TutorReplyResource(
-            $this->tutor->respond($request->student(), $request->toData())
+            $this->tutor->respond($request->student(), $request->toData(), App::getLocale())
         );
     }
 }

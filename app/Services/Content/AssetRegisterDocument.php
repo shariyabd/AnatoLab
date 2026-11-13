@@ -45,8 +45,12 @@ final class AssetRegisterDocument
     {
         $markdown = $this->read();
 
+        // The register's working header (lane owner, release-gate note) is for
+        // the team; the page states the date and the gate from the data itself.
+        $public = (string) preg_replace('/^\*\*Owner:\*\*.*\R(\*\*Release gate:\*\*.*\R)?/m', '', $markdown, 1);
+
         return [
-            'html' => $this->demoteHeadings(Str::markdown($markdown, [
+            'html' => $this->demoteHeadings(Str::markdown($public, [
                 // Our own file today; not necessarily only our own prose forever.
                 'html_input' => 'strip',
                 'allow_unsafe_links' => false,

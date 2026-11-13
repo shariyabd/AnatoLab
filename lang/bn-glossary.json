@@ -1,0 +1,6170 @@
+{
+  "style": {
+    "purpose": "The single source of Bangla terminology for AnatoLab. Every lane that writes Bangla (UI catalogs in lang/bn/ui, organ content in database/seeders/data/body/*/bn.php, lessons, questions, rubrics, tutor, narration) uses the terms here. A term missing from this file is written with the standard Bangladesh (NCTB) secondary-school biology textbook term and reported so it can be added.",
+    "audience": "Students aged 13–18 in Bangladesh (class 8 to HSC). Write as a careful science teacher would: clear, correct, never childish.",
+    "register": "Standard Bangladeshi Bangla (প্রমিত চলিত ভাষা). No সাধু forms (করিয়া, তাহার, হইবে). No West Bengal–specific spellings or words where Bangladesh uses another (পানি, not জল; গোসল where natural; বাম/বাঁ, not বাঁয়া). Prefer natural sentence order over word-for-word English structure.",
+    "address": "UI instructions and buttons use the polite imperative with আপনি forms (খুঁজুন, শুরু করুন, আবার চেষ্টা করুন). First-person organ narration speaks to the learner as আপনি (\"আমি আপনার হৃৎপিণ্ড…\"). Never তুই; avoid তুমি except in a clearly informal game message, and never mix forms inside one screen.",
+    "spelling": "Follow the Bangla Academy standard spelling (প্রমিত বানান) as used in current NCTB books: ধমনি, শ্রেণি, সরকারি, তৈরি, দেরি, পাখি; ঈ-কার only where the word requires it (নারী, প্রাণী; but শ্রেণি, not শ্রেণী). Transliterated English words take ই-কার/উ-কার (ক্যালরি, ইনসুলিন, ভাইরাস). Keep যকৃৎ, হৃৎপিণ্ড, বিদ্যুৎ with খণ্ড-ত.",
+    "scientificTerms": "Use the Bangla term in this file. The first time a term appears on a page, lesson or story, and its entry has showEnglish = true, write the English or Latin once in parentheses after it: মহাধমনি (Aorta), অলিন্দ (Atrium). After that use the Bangla alone. Terms with showEnglish = false are everyday words (ত্বক, দাঁত, পিত্তথলি) and never take the English. Structure labels on the 3D model and in lists show the Bangla only; the English appears in the detail panel via the separate en field.",
+    "transliteration": "Where this file gives a transliterated term (কর্নিয়া, ডিওডেনাম, ইনসুলিন), use exactly that spelling. Do not invent a Sanskritised coinage the NCTB book does not use, and do not transliterate a word that has an established Bangla term (use শ্বাসনালি, not ট্রাকিয়া).",
+    "alt": "Some entries carry an optional alt field: a widely used alternative (often the colloquial word, e.g. কিডনি for বৃক্ক). Use bn in headings, labels and questions; alt may appear once in explanatory prose to connect the textbook word to the everyday one: বৃক্ক (কিডনি). Search should match both.",
+    "sidesAndDirections": "In structure names use ডান and বাম (ডান অলিন্দ, বাম বৃক্ক). In running prose বাঁ দিকে / ডান দিকে is natural. Directional prefixes: ঊর্ধ্ব (superior), নিম্ন (inferior), সম্মুখ (anterior), পশ্চাৎ (posterior), মধ্যপার্শ্বীয় (medial), পার্শ্বীয় (lateral), নিকটবর্তী (proximal), দূরবর্তী (distal).",
+    "digits": "All numbers inside Bangla text use Bangla digits (০১২৩৪৫৬৭৮৯): ৭২ বার, ১২০/৮০ mmHg, ৩৭°C. In Vue use n() from useI18n so digits follow the locale; never hard-code Latin digits in a bn string. Keep Latin digits only inside codes that are names, not quantities: vertebra labels C1, T12, L5; chemical formulas CO₂, O₂, H₂O; pH stays pH but its value is Bangla (pH ১.৫).",
+    "decimalsAndRanges": "Decimal point is a full stop (৩৬.৫). Thousands use a comma in the Bangladeshi lakh style only when a number is written out in prose (১,০০,০০০); prefer words for big round numbers (১ লাখ, ৬০ হাজার কিলোমিটার). Ranges use an en dash with no spaces (৬০–১০০). Percent: ৯৫% (Bangla digits, % sign).",
+    "units": "Write common units in Bangla words in prose: মিলিলিটার, লিটার, গ্রাম, কিলোগ্রাম (কেজি), সেন্টিমিটার, মিটার, মিনিট, ঘণ্টা, সেকেন্ড, ডিগ্রি সেলসিয়াস. Short forms are allowed in tables, key facts and vitals displays: মিলি (or mL), লি, গ্রা, কেজি, সেমি, মিমি, °C. Medical units with no Bangla form stay in Latin script after a Bangla number: ১২০/৮০ mmHg, ৯০ mg/dL, ৯৮% SpO₂. Rates: প্রতি মিনিটে ৭২ বার, or in displays ৭২/মিনিট. Always one space between number and unit, except °C and %.",
+    "case": "Bangla has no letter case. The English en fields use sentence case (Right atrium, not Right Atrium); Latin binomials and proper names keep their capitals (Helicobacter pylori, Islets of Langerhans).",
+    "punctuation": "End statements with the দাঁড়ি (।), questions with ?, exclamations with ! (sparingly). Use the English comma, semicolon, colon, dash and quotation marks (“ ”). No space before । ? !. A list label or button text takes no দাঁড়ি. Hyphen joins compound terms only where this file does (যকৃৎ-পোর্টাল is not used; হেপাটিক পোর্টাল শিরা is).",
+    "plurals": "Prefer the singular noun with a number or context (৪টি প্রকোষ্ঠ, দুটি বৃক্ক). Use -গুলো / -সমূহ only when the plural is not clear otherwise. Counters: ১টি, ২টি; people ১ জন.",
+    "sensitiveTopics": "Reproductive organs and conditions are named with the clinical term (শিশ্ন, যোনি, জরায়ু, শুক্রাশয়, ঋতুস্রাব) — no euphemism, no special casing, same tone as any other organ. Diseases are described factually and without blame; say \"ধূমপান ঝুঁকি বাড়ায়\", not moralising language. Health advice ends with seeing a doctor when appropriate (ডাক্তার দেখান / চিকিৎসকের পরামর্শ নিন).",
+    "answerKeys": "Invariant 4 applies in Bangla too: no Bangla string reaching resources/js or resources/views may reveal which option is correct (no \"সঠিক উত্তর: …\" baked into a client string).",
+    "illustrative": "Pathology visuals are labelled with terms.illustrative_visualisation (প্রতীকী চিত্রায়ণ) in both languages.",
+    "keys": "structures are keyed by the model node name <organ-slug>__<structure-slug> (contract C1), which is unique even where two organs share a structure slug such as body or head. terms keys are snake_case; prefixes group them: layer_*, preset_*, scenario_*, channel_*, category_*, vital_*, dir_*.",
+    "avoid": "Some entries carry an avoid list: spellings or synonyms that must not appear in shipped Bangla, in any inflected form (বক্ষাস্থির is caught by বক্ষাস্থি). scripts/i18n/lint-bn.mjs flags them, together with the spelling, register, address, digit and punctuation rules above. Answer-matching lists (rubric accepted / rejected) are exempt: they deliberately list the misspellings a student may type.",
+    "structureNames": "A structure name in database/seeders/data/body/<organ>/bn.php must equal structures.<organ>__<slug>.bn here; the lint compares them, and the organ and body-system names the same way."
+  },
+  "systems": {
+    "cardiovascular": {
+      "en": "Cardiovascular system",
+      "bn": "রক্তসংবহনতন্ত্র"
+    },
+    "respiratory": {
+      "en": "Respiratory system",
+      "bn": "শ্বসনতন্ত্র"
+    },
+    "nervous": {
+      "en": "Nervous system",
+      "bn": "স্নায়ুতন্ত্র"
+    },
+    "digestive": {
+      "en": "Digestive system",
+      "bn": "পরিপাকতন্ত্র"
+    },
+    "urinary": {
+      "en": "Urinary system",
+      "bn": "রেচনতন্ত্র",
+      "alt": "মূত্রতন্ত্র"
+    },
+    "sensory": {
+      "en": "Sensory system",
+      "bn": "সংবেদী তন্ত্র",
+      "alt": "জ্ঞানেন্দ্রিয়"
+    },
+    "integumentary": {
+      "en": "Integumentary system",
+      "bn": "আবরণীতন্ত্র",
+      "alt": "ত্বকতন্ত্র"
+    },
+    "musculoskeletal": {
+      "en": "Musculoskeletal system",
+      "bn": "কঙ্কাল ও পেশিতন্ত্র"
+    },
+    "endocrine": {
+      "en": "Endocrine system",
+      "bn": "অন্তঃক্ষরা গ্রন্থিতন্ত্র",
+      "alt": "হরমোনতন্ত্র"
+    },
+    "lymphatic": {
+      "en": "Lymphatic and immune system",
+      "bn": "লসিকা ও প্রতিরক্ষাতন্ত্র"
+    },
+    "reproductive": {
+      "en": "Reproductive system",
+      "bn": "প্রজননতন্ত্র"
+    }
+  },
+  "organs": {
+    "adrenal-glands": {
+      "en": "Adrenal glands",
+      "bn": "অ্যাড্রিনাল গ্রন্থি",
+      "alt": "অধিবৃক্ক গ্রন্থি"
+    },
+    "biceps-brachii": {
+      "en": "Biceps brachii",
+      "bn": "বাইসেপস পেশি",
+      "alt": "দ্বিশির পেশি"
+    },
+    "brain": {
+      "en": "Brain",
+      "bn": "মস্তিষ্ক"
+    },
+    "diaphragm": {
+      "en": "Diaphragm",
+      "bn": "মধ্যচ্ছদা",
+      "alt": "ডায়াফ্রাম"
+    },
+    "ear": {
+      "en": "Ear",
+      "bn": "কান",
+      "alt": "কর্ণ"
+    },
+    "esophagus": {
+      "en": "Oesophagus",
+      "bn": "অন্ননালি",
+      "alt": "খাদ্যনালি",
+      "avoid": [
+        "অন্ননালী"
+      ]
+    },
+    "eyeball": {
+      "en": "Eyeball",
+      "bn": "অক্ষিগোলক",
+      "alt": "চোখ"
+    },
+    "hand": {
+      "en": "Hand",
+      "bn": "হাত"
+    },
+    "heart": {
+      "en": "Heart",
+      "bn": "হৃৎপিণ্ড"
+    },
+    "intestine": {
+      "en": "Intestine",
+      "bn": "অন্ত্র"
+    },
+    "kidneys": {
+      "en": "Kidneys",
+      "bn": "বৃক্ক",
+      "alt": "কিডনি"
+    },
+    "knee-joint": {
+      "en": "Knee joint",
+      "bn": "হাঁটুর অস্থিসন্ধি",
+      "alt": "জানুসন্ধি"
+    },
+    "larynx": {
+      "en": "Larynx",
+      "bn": "স্বরযন্ত্র",
+      "alt": "ল্যারিংক্স"
+    },
+    "liver": {
+      "en": "Liver",
+      "bn": "যকৃৎ",
+      "alt": "কলিজা"
+    },
+    "lungs": {
+      "en": "Lungs",
+      "bn": "ফুসফুস"
+    },
+    "lymphatic-system": {
+      "en": "Lymphatic system",
+      "bn": "লসিকাতন্ত্র"
+    },
+    "nose": {
+      "en": "Nose",
+      "bn": "নাক",
+      "alt": "নাসিকা"
+    },
+    "ovaries": {
+      "en": "Ovaries",
+      "bn": "ডিম্বাশয়"
+    },
+    "pancreas": {
+      "en": "Pancreas",
+      "bn": "অগ্ন্যাশয়"
+    },
+    "parathyroid-glands": {
+      "en": "Parathyroid glands",
+      "bn": "প্যারাথাইরয়েড গ্রন্থি"
+    },
+    "pelvis": {
+      "en": "Pelvis",
+      "bn": "শ্রোণিচক্র",
+      "alt": "পেলভিস"
+    },
+    "penis": {
+      "en": "Penis",
+      "bn": "শিশ্ন"
+    },
+    "peripheral-nerves": {
+      "en": "Peripheral nerves",
+      "bn": "প্রান্তীয় স্নায়ু"
+    },
+    "pineal-gland": {
+      "en": "Pineal gland",
+      "bn": "পিনিয়াল গ্রন্থি"
+    },
+    "pituitary-gland": {
+      "en": "Pituitary gland",
+      "bn": "পিটুইটারি গ্রন্থি",
+      "alt": "পোষ্য গ্রন্থি"
+    },
+    "prostate-gland": {
+      "en": "Prostate gland",
+      "bn": "প্রোস্টেট গ্রন্থি"
+    },
+    "rib-cage": {
+      "en": "Rib cage",
+      "bn": "বক্ষপিঞ্জর",
+      "alt": "পাঁজর"
+    },
+    "salivary-glands": {
+      "en": "Salivary glands",
+      "bn": "লালাগ্রন্থি"
+    },
+    "skin": {
+      "en": "Skin",
+      "bn": "ত্বক",
+      "alt": "চামড়া"
+    },
+    "skull": {
+      "en": "Skull",
+      "bn": "করোটি",
+      "alt": "মাথার খুলি"
+    },
+    "spinal-cord": {
+      "en": "Spinal cord",
+      "bn": "সুষুম্নাকাণ্ড",
+      "alt": "মেরুরজ্জু"
+    },
+    "spleen": {
+      "en": "Spleen",
+      "bn": "প্লীহা"
+    },
+    "stomach": {
+      "en": "Stomach",
+      "bn": "পাকস্থলী"
+    },
+    "testes": {
+      "en": "Testes",
+      "bn": "শুক্রাশয়",
+      "alt": "টেস্টিস"
+    },
+    "thymus": {
+      "en": "Thymus",
+      "bn": "থাইমাস গ্রন্থি"
+    },
+    "thyroid-gland": {
+      "en": "Thyroid gland",
+      "bn": "থাইরয়েড গ্রন্থি"
+    },
+    "tongue": {
+      "en": "Tongue",
+      "bn": "জিহ্বা",
+      "alt": "জিভ"
+    },
+    "tonsils": {
+      "en": "Tonsils",
+      "bn": "টনসিল"
+    },
+    "urinary-bladder": {
+      "en": "Urinary bladder",
+      "bn": "মূত্রথলি"
+    },
+    "uterine-tubes": {
+      "en": "Uterine tubes",
+      "bn": "ডিম্বনালি",
+      "alt": "ফ্যালোপিয়ান নালি"
+    },
+    "uterus": {
+      "en": "Uterus",
+      "bn": "জরায়ু"
+    },
+    "vagina": {
+      "en": "Vagina",
+      "bn": "যোনি"
+    },
+    "vascular-system": {
+      "en": "Vascular system",
+      "bn": "রক্তবাহিকাতন্ত্র",
+      "alt": "রক্তনালি"
+    },
+    "vertebral-column": {
+      "en": "Vertebral column",
+      "bn": "মেরুদণ্ড"
+    }
+  },
+  "structures": {
+    "adrenal-glands__right-adrenal-gland": {
+      "en": "Right adrenal gland",
+      "bn": "ডান অ্যাড্রিনাল গ্রন্থি",
+      "showEnglish": true
+    },
+    "adrenal-glands__left-adrenal-gland": {
+      "en": "Left adrenal gland",
+      "bn": "বাম অ্যাড্রিনাল গ্রন্থি",
+      "showEnglish": true
+    },
+    "adrenal-glands__right-middle-suprarenal-artery": {
+      "en": "Right middle suprarenal artery",
+      "bn": "ডান মধ্য সুপ্রারেনাল ধমনি",
+      "showEnglish": true
+    },
+    "adrenal-glands__left-middle-suprarenal-artery": {
+      "en": "Left middle suprarenal artery",
+      "bn": "বাম মধ্য সুপ্রারেনাল ধমনি",
+      "showEnglish": true
+    },
+    "adrenal-glands__right-inferior-suprarenal-artery": {
+      "en": "Right inferior suprarenal artery",
+      "bn": "ডান নিম্ন সুপ্রারেনাল ধমনি",
+      "showEnglish": true
+    },
+    "adrenal-glands__left-inferior-suprarenal-artery": {
+      "en": "Left inferior suprarenal artery",
+      "bn": "বাম নিম্ন সুপ্রারেনাল ধমনি",
+      "showEnglish": true
+    },
+    "adrenal-glands__right-suprarenal-vein": {
+      "en": "Right suprarenal vein",
+      "bn": "ডান সুপ্রারেনাল শিরা",
+      "showEnglish": true
+    },
+    "adrenal-glands__left-suprarenal-vein": {
+      "en": "Left suprarenal vein",
+      "bn": "বাম সুপ্রারেনাল শিরা",
+      "showEnglish": true
+    },
+    "biceps-brachii__long-head": {
+      "en": "Long head of biceps",
+      "bn": "বাইসেপসের দীর্ঘ মস্তক",
+      "showEnglish": true
+    },
+    "biceps-brachii__short-head": {
+      "en": "Short head of biceps",
+      "bn": "বাইসেপসের হ্রস্ব মস্তক",
+      "showEnglish": true
+    },
+    "biceps-brachii__brachialis": {
+      "en": "Brachialis",
+      "bn": "ব্রাকিয়ালিস পেশি",
+      "showEnglish": true
+    },
+    "biceps-brachii__coracobrachialis": {
+      "en": "Coracobrachialis",
+      "bn": "কোরাকোব্রাকিয়ালিস পেশি",
+      "showEnglish": true
+    },
+    "biceps-brachii__triceps-brachii": {
+      "en": "Triceps brachii (the antagonist)",
+      "bn": "ট্রাইসেপস পেশি (বিপরীতক্রিয়া পেশি)",
+      "showEnglish": true
+    },
+    "biceps-brachii__humerus": {
+      "en": "Humerus",
+      "bn": "হিউমেরাস",
+      "showEnglish": true
+    },
+    "biceps-brachii__scapula": {
+      "en": "Scapula",
+      "bn": "স্ক্যাপুলা",
+      "showEnglish": true
+    },
+    "biceps-brachii__radius": {
+      "en": "Radius",
+      "bn": "রেডিয়াস",
+      "showEnglish": true
+    },
+    "biceps-brachii__ulna": {
+      "en": "Ulna",
+      "bn": "আলনা",
+      "showEnglish": true
+    },
+    "brain__frontal-lobe": {
+      "en": "Frontal lobe",
+      "bn": "ফ্রন্টাল খণ্ড",
+      "showEnglish": true
+    },
+    "brain__parietal-lobe": {
+      "en": "Parietal lobe",
+      "bn": "প্যারাইটাল খণ্ড",
+      "showEnglish": true
+    },
+    "brain__temporal-lobe": {
+      "en": "Temporal lobe",
+      "bn": "টেম্পোরাল খণ্ড",
+      "showEnglish": true
+    },
+    "brain__occipital-lobe": {
+      "en": "Occipital lobe",
+      "bn": "অক্সিপিটাল খণ্ড",
+      "showEnglish": true
+    },
+    "brain__cerebellum": {
+      "en": "Cerebellum",
+      "bn": "লঘুমস্তিষ্ক",
+      "showEnglish": true
+    },
+    "brain__midbrain": {
+      "en": "Midbrain",
+      "bn": "মধ্যমস্তিষ্ক",
+      "showEnglish": true
+    },
+    "brain__pons": {
+      "en": "Pons",
+      "bn": "পনস",
+      "showEnglish": true
+    },
+    "brain__medulla-oblongata": {
+      "en": "Medulla oblongata",
+      "bn": "সুষুম্নাশীর্ষক",
+      "showEnglish": true
+    },
+    "brain__corpus-callosum": {
+      "en": "Corpus callosum",
+      "bn": "কর্পাস ক্যালোসাম",
+      "showEnglish": true
+    },
+    "brain__deep-structures": {
+      "en": "Deep structures (thalamus, basal nuclei, limbic system, ventricles)",
+      "bn": "গভীরের গঠনসমূহ (থ্যালামাস, বেসাল নিউক্লিয়াস, লিম্বিক তন্ত্র, ভেন্ট্রিকল)",
+      "showEnglish": true
+    },
+    "brain__longitudinal-fissure": {
+      "en": "Longitudinal fissure",
+      "bn": "অনুদৈর্ঘ্য বিদার",
+      "showEnglish": true
+    },
+    "diaphragm__central-tendon": {
+      "en": "Central tendon",
+      "bn": "কেন্দ্রীয় টেন্ডন",
+      "showEnglish": true
+    },
+    "diaphragm__right-dome": {
+      "en": "Right dome",
+      "bn": "ডান গম্বুজ",
+      "showEnglish": false
+    },
+    "diaphragm__left-dome": {
+      "en": "Left dome",
+      "bn": "বাম গম্বুজ",
+      "showEnglish": false
+    },
+    "diaphragm__right-crus": {
+      "en": "Right crus (lumbar part)",
+      "bn": "ডান ক্রাস (কটিদেশীয় অংশ)",
+      "showEnglish": true
+    },
+    "diaphragm__left-crus": {
+      "en": "Left crus (lumbar part)",
+      "bn": "বাম ক্রাস (কটিদেশীয় অংশ)",
+      "showEnglish": true
+    },
+    "diaphragm__oesophageal-hiatus": {
+      "en": "Oesophageal hiatus",
+      "bn": "অন্ননালি-ছিদ্র",
+      "showEnglish": true
+    },
+    "diaphragm__caval-opening": {
+      "en": "Caval opening (for the inferior vena cava)",
+      "bn": "মহাশিরা-ছিদ্র (নিম্ন মহাশিরার পথ)",
+      "showEnglish": true
+    },
+    "ear__auricle": {
+      "en": "Auricle (pinna)",
+      "bn": "কর্ণছত্র (পিনা)",
+      "showEnglish": true
+    },
+    "ear__ear-canal": {
+      "en": "External acoustic meatus (ear canal)",
+      "bn": "বহিঃকর্ণনালি (কানের নালি)",
+      "showEnglish": true
+    },
+    "ear__eardrum": {
+      "en": "Tympanic membrane (eardrum)",
+      "bn": "কর্ণপটহ (কানের পর্দা)",
+      "showEnglish": true
+    },
+    "ear__malleus": {
+      "en": "Malleus (hammer)",
+      "bn": "ম্যালিয়াস (হাতুড়ি)",
+      "showEnglish": true
+    },
+    "ear__incus": {
+      "en": "Incus (anvil)",
+      "bn": "ইনকাস (নেহাই)",
+      "showEnglish": true
+    },
+    "ear__stapes": {
+      "en": "Stapes (stirrup)",
+      "bn": "স্টেপিস (রেকাব)",
+      "showEnglish": true
+    },
+    "ear__semicircular-canals": {
+      "en": "Vestibule and semicircular canals",
+      "bn": "ভেস্টিবিউল ও অর্ধবৃত্তাকার নালি",
+      "showEnglish": true
+    },
+    "ear__cochlea": {
+      "en": "Cochlea",
+      "bn": "ককলিয়া",
+      "showEnglish": true
+    },
+    "ear__vestibulocochlear-nerve": {
+      "en": "Vestibulocochlear nerve (cranial nerve VIII)",
+      "bn": "ভেস্টিবিউলোককলিয়ার স্নায়ু (অষ্টম করোটি স্নায়ু)",
+      "showEnglish": true
+    },
+    "ear__auditory-tube": {
+      "en": "Auditory (Eustachian) tube",
+      "bn": "শ্রবণনালি (ইউস্টেশিয়ান নালি)",
+      "showEnglish": true
+    },
+    "esophagus__upper-sphincter": {
+      "en": "Upper oesophageal sphincter",
+      "bn": "ঊর্ধ্ব অন্ননালি স্ফিংক্টার",
+      "showEnglish": true
+    },
+    "esophagus__cervical-part": {
+      "en": "Cervical part",
+      "bn": "গ্রীবা অংশ",
+      "showEnglish": true
+    },
+    "esophagus__thoracic-part": {
+      "en": "Thoracic part",
+      "bn": "বক্ষ অংশ",
+      "showEnglish": true
+    },
+    "esophagus__abdominal-part": {
+      "en": "Abdominal part",
+      "bn": "উদর অংশ",
+      "showEnglish": true
+    },
+    "esophagus__lower-sphincter": {
+      "en": "Lower oesophageal sphincter",
+      "bn": "নিম্ন অন্ননালি স্ফিংক্টার",
+      "showEnglish": true
+    },
+    "esophagus__oesophageal-arteries": {
+      "en": "Oesophageal arteries",
+      "bn": "অন্ননালির ধমনি",
+      "showEnglish": true
+    },
+    "eyeball__cornea": {
+      "en": "Cornea",
+      "bn": "কর্নিয়া",
+      "showEnglish": true
+    },
+    "eyeball__iris": {
+      "en": "Iris",
+      "bn": "আইরিস",
+      "showEnglish": true
+    },
+    "eyeball__lens": {
+      "en": "Lens",
+      "bn": "লেন্স",
+      "showEnglish": false
+    },
+    "eyeball__sclera": {
+      "en": "Sclera",
+      "bn": "স্ক্লেরা (শ্বেতমণ্ডল)",
+      "showEnglish": true
+    },
+    "eyeball__choroid": {
+      "en": "Choroid",
+      "bn": "কোরয়েড",
+      "showEnglish": true
+    },
+    "eyeball__retina": {
+      "en": "Retina",
+      "bn": "রেটিনা (অক্ষিপট)",
+      "showEnglish": true
+    },
+    "eyeball__macula": {
+      "en": "Macula",
+      "bn": "পীতবিন্দু (ম্যাকুলা)",
+      "showEnglish": true
+    },
+    "eyeball__optic": {
+      "en": "Optic nerve",
+      "bn": "অপটিক স্নায়ু (দর্শন স্নায়ু)",
+      "showEnglish": true
+    },
+    "eyeball__vitreous-body": {
+      "en": "Vitreous body",
+      "bn": "ভিট্রিয়াস বডি (কাচসদৃশ রস)",
+      "showEnglish": true
+    },
+    "eyeball__ciliary-zonule": {
+      "en": "Ciliary zonule (suspensory ligament of the lens)",
+      "bn": "সিলিয়ারি জোনিউল (লেন্সের সাসপেনসরি লিগামেন্ট)",
+      "showEnglish": true
+    },
+    "hand__carpal-bones": {
+      "en": "Carpal (wrist) bones",
+      "bn": "কারপাল অস্থি (কবজির হাড়)",
+      "showEnglish": true
+    },
+    "hand__metacarpals": {
+      "en": "Metacarpal bones",
+      "bn": "মেটাকারপাল অস্থি (করতলের হাড়)",
+      "showEnglish": true
+    },
+    "hand__proximal-phalanges": {
+      "en": "Proximal phalanges",
+      "bn": "নিকটবর্তী অঙ্গুলাস্থি",
+      "showEnglish": true
+    },
+    "hand__middle-phalanges": {
+      "en": "Middle phalanges",
+      "bn": "মধ্য অঙ্গুলাস্থি",
+      "showEnglish": true
+    },
+    "hand__distal-phalanges": {
+      "en": "Distal phalanges",
+      "bn": "দূরবর্তী অঙ্গুলাস্থি",
+      "showEnglish": true
+    },
+    "hand__thenar-muscles": {
+      "en": "Thenar muscles (ball of the thumb)",
+      "bn": "থেনার পেশি (বুড়ো আঙুলের গোড়ার মাংসল অংশ)",
+      "showEnglish": true
+    },
+    "hand__adductor-pollicis": {
+      "en": "Adductor pollicis",
+      "bn": "অ্যাডাক্টর পলিসিস পেশি",
+      "showEnglish": true
+    },
+    "hand__hypothenar-muscles": {
+      "en": "Hypothenar muscles (little-finger side)",
+      "bn": "হাইপোথেনার পেশি (কড়ে আঙুলের দিক)",
+      "showEnglish": true
+    },
+    "hand__lumbricals-and-interossei": {
+      "en": "Lumbricals and interossei",
+      "bn": "লাম্বরিকাল ও ইন্টারঅসিয়াস পেশি",
+      "showEnglish": true
+    },
+    "hand__flexor-retinaculum": {
+      "en": "Flexor retinaculum (roof of the carpal tunnel)",
+      "bn": "ফ্লেক্সর রেটিনাকুলাম (কারপাল টানেলের ছাদ)",
+      "showEnglish": true
+    },
+    "heart__right-atrium": {
+      "en": "Right atrium",
+      "bn": "ডান অলিন্দ",
+      "showEnglish": true
+    },
+    "heart__right-ventricle": {
+      "en": "Right ventricle",
+      "bn": "ডান নিলয়",
+      "showEnglish": true
+    },
+    "heart__left-atrium": {
+      "en": "Left atrium",
+      "bn": "বাম অলিন্দ",
+      "showEnglish": true
+    },
+    "heart__left-ventricle": {
+      "en": "Left ventricle",
+      "bn": "বাম নিলয়",
+      "showEnglish": true
+    },
+    "heart__aorta": {
+      "en": "Aorta",
+      "bn": "মহাধমনি",
+      "showEnglish": true
+    },
+    "heart__pulmonary-trunk": {
+      "en": "Pulmonary trunk",
+      "bn": "ফুসফুসীয় ধমনিকাণ্ড",
+      "showEnglish": true
+    },
+    "heart__superior-vena-cava": {
+      "en": "Superior vena cava",
+      "bn": "ঊর্ধ্ব মহাশিরা",
+      "showEnglish": true
+    },
+    "heart__mitral-valve": {
+      "en": "Mitral valve",
+      "bn": "মাইট্রাল কপাটিকা",
+      "showEnglish": true
+    },
+    "heart__apex": {
+      "en": "Apex of the heart",
+      "bn": "হৃৎপিণ্ডের শীর্ষবিন্দু",
+      "showEnglish": true
+    },
+    "heart__coronary-arteries": {
+      "en": "Coronary arteries",
+      "bn": "করোনারি ধমনি",
+      "showEnglish": true
+    },
+    "intestine__duodenum": {
+      "en": "Duodenum",
+      "bn": "ডিওডেনাম",
+      "showEnglish": true
+    },
+    "intestine__jejunum": {
+      "en": "Jejunum",
+      "bn": "জেজুনাম",
+      "showEnglish": true
+    },
+    "intestine__ileum": {
+      "en": "Ileum",
+      "bn": "ইলিয়াম",
+      "showEnglish": true
+    },
+    "intestine__caecum": {
+      "en": "Caecum",
+      "bn": "সিকাম",
+      "showEnglish": true
+    },
+    "intestine__appendix": {
+      "en": "Appendix",
+      "bn": "অ্যাপেন্ডিক্স",
+      "showEnglish": true
+    },
+    "intestine__ascending-colon": {
+      "en": "Ascending colon",
+      "bn": "ঊর্ধ্বগামী কোলন",
+      "showEnglish": true
+    },
+    "intestine__transverse-colon": {
+      "en": "Transverse colon",
+      "bn": "অনুপ্রস্থ কোলন",
+      "showEnglish": true
+    },
+    "intestine__descending-colon": {
+      "en": "Descending colon",
+      "bn": "নিম্নগামী কোলন",
+      "showEnglish": true
+    },
+    "intestine__sigmoid-colon": {
+      "en": "Sigmoid colon",
+      "bn": "সিগময়েড কোলন",
+      "showEnglish": true
+    },
+    "intestine__rectum": {
+      "en": "Rectum",
+      "bn": "মলাশয়",
+      "showEnglish": true
+    },
+    "intestine__anal-canal": {
+      "en": "Anal canal",
+      "bn": "পায়ুনালি",
+      "showEnglish": true
+    },
+    "intestine__taeniae-coli": {
+      "en": "Taeniae coli",
+      "bn": "টিনিয়া কোলাই (কোলনের পেশিফিতা)",
+      "showEnglish": true
+    },
+    "intestine__colon": {
+      "en": "Colon",
+      "bn": "কোলন",
+      "showEnglish": true
+    },
+    "kidneys__right-kidney": {
+      "en": "Right kidney",
+      "bn": "ডান বৃক্ক",
+      "showEnglish": false
+    },
+    "kidneys__left-kidney": {
+      "en": "Left kidney",
+      "bn": "বাম বৃক্ক",
+      "showEnglish": false
+    },
+    "kidneys__right-ureter": {
+      "en": "Right ureter",
+      "bn": "ডান মূত্রনালি",
+      "showEnglish": true
+    },
+    "kidneys__left-ureter": {
+      "en": "Left ureter",
+      "bn": "বাম মূত্রনালি",
+      "showEnglish": true
+    },
+    "kidneys__right-renal-artery": {
+      "en": "Right renal artery",
+      "bn": "ডান বৃক্কীয় ধমনি",
+      "showEnglish": true
+    },
+    "kidneys__left-renal-artery": {
+      "en": "Left renal artery",
+      "bn": "বাম বৃক্কীয় ধমনি",
+      "showEnglish": true
+    },
+    "kidneys__right-renal-vein": {
+      "en": "Right renal vein",
+      "bn": "ডান বৃক্কীয় শিরা",
+      "showEnglish": true
+    },
+    "kidneys__left-renal-vein": {
+      "en": "Left renal vein",
+      "bn": "বাম বৃক্কীয় শিরা",
+      "showEnglish": true
+    },
+    "kidneys__cortex": {
+      "en": "Renal cortex",
+      "bn": "কর্টেক্স (বৃক্কের বহিঃস্তর)",
+      "showEnglish": true
+    },
+    "kidneys__medulla": {
+      "en": "Renal medulla",
+      "bn": "মেডুলা (বৃক্কের অন্তঃস্তর)",
+      "showEnglish": true
+    },
+    "kidneys__renal-pelvis": {
+      "en": "Renal pelvis",
+      "bn": "বৃক্কীয় পেলভিস",
+      "showEnglish": true
+    },
+    "kidneys__ureter": {
+      "en": "Ureter",
+      "bn": "মূত্রনালি",
+      "showEnglish": true
+    },
+    "kidneys__renal-artery": {
+      "en": "Renal artery",
+      "bn": "বৃক্কীয় ধমনি",
+      "showEnglish": true
+    },
+    "kidneys__renal-vein": {
+      "en": "Renal vein",
+      "bn": "বৃক্কীয় শিরা",
+      "showEnglish": true
+    },
+    "kidneys__renal-capsule": {
+      "en": "Renal capsule",
+      "bn": "বৃক্কীয় ক্যাপসুল (বৃক্কের আবরণ)",
+      "showEnglish": true
+    },
+    "kidneys__major-calyx": {
+      "en": "Major calyx",
+      "bn": "বৃহৎ ক্যালিক্স",
+      "showEnglish": true
+    },
+    "knee-joint__femur": {
+      "en": "Femur (lower end)",
+      "bn": "ফিমার (নিচের প্রান্ত)",
+      "showEnglish": true
+    },
+    "knee-joint__patella": {
+      "en": "Patella (kneecap)",
+      "bn": "প্যাটেলা (হাঁটুর বাটি)",
+      "showEnglish": true
+    },
+    "knee-joint__tibia": {
+      "en": "Tibia (upper end)",
+      "bn": "টিবিয়া (ওপরের প্রান্ত)",
+      "showEnglish": true
+    },
+    "knee-joint__fibula": {
+      "en": "Head of fibula",
+      "bn": "ফিবুলার মাথা",
+      "showEnglish": true
+    },
+    "knee-joint__medial-meniscus": {
+      "en": "Medial meniscus",
+      "bn": "মধ্যপার্শ্বীয় মেনিসকাস",
+      "showEnglish": true
+    },
+    "knee-joint__lateral-meniscus": {
+      "en": "Lateral meniscus",
+      "bn": "পার্শ্বীয় মেনিসকাস",
+      "showEnglish": true
+    },
+    "knee-joint__anterior-cruciate-ligament": {
+      "en": "Anterior cruciate ligament (ACL)",
+      "bn": "সম্মুখ ক্রুশিয়েট লিগামেন্ট (ACL)",
+      "showEnglish": true
+    },
+    "knee-joint__posterior-cruciate-ligament": {
+      "en": "Posterior cruciate ligament (PCL)",
+      "bn": "পশ্চাৎ ক্রুশিয়েট লিগামেন্ট (PCL)",
+      "showEnglish": true
+    },
+    "knee-joint__medial-collateral-ligament": {
+      "en": "Medial (tibial) collateral ligament",
+      "bn": "মধ্যপার্শ্বীয় (টিবিয়াল) কোলাটেরাল লিগামেন্ট",
+      "showEnglish": true
+    },
+    "knee-joint__lateral-collateral-ligament": {
+      "en": "Lateral (fibular) collateral ligament",
+      "bn": "পার্শ্বীয় (ফিবুলার) কোলাটেরাল লিগামেন্ট",
+      "showEnglish": true
+    },
+    "knee-joint__patellar-ligament": {
+      "en": "Patellar ligament",
+      "bn": "প্যাটেলার লিগামেন্ট",
+      "showEnglish": true
+    },
+    "larynx__epiglottis": {
+      "en": "Epiglottis",
+      "bn": "এপিগ্লটিস",
+      "showEnglish": true
+    },
+    "larynx__thyroid-cartilage": {
+      "en": "Thyroid cartilage",
+      "bn": "থাইরয়েড তরুণাস্থি",
+      "showEnglish": true
+    },
+    "larynx__cricoid-cartilage": {
+      "en": "Cricoid cartilage",
+      "bn": "ক্রিকয়েড তরুণাস্থি",
+      "showEnglish": true
+    },
+    "larynx__arytenoid-cartilages": {
+      "en": "Arytenoid cartilages",
+      "bn": "অ্যারিটিনয়েড তরুণাস্থি",
+      "showEnglish": true
+    },
+    "larynx__vocal-folds": {
+      "en": "Vocal folds (vocal ligaments and vocalis)",
+      "bn": "স্বররজ্জু (ভোকাল লিগামেন্ট ও ভোকালিস পেশি)",
+      "showEnglish": true
+    },
+    "larynx__cricothyroid-muscles": {
+      "en": "Cricothyroid muscles",
+      "bn": "ক্রিকোথাইরয়েড পেশি",
+      "showEnglish": true
+    },
+    "larynx__posterior-cricoarytenoid-muscles": {
+      "en": "Posterior crico-arytenoid muscles",
+      "bn": "পশ্চাৎ ক্রিকো-অ্যারিটিনয়েড পেশি",
+      "showEnglish": true
+    },
+    "larynx__intrinsic-muscles": {
+      "en": "Other intrinsic muscles of the larynx",
+      "bn": "স্বরযন্ত্রের অন্যান্য অভ্যন্তরীণ পেশি",
+      "showEnglish": true
+    },
+    "larynx__membranes-and-ligaments": {
+      "en": "Membranes and ligaments of the larynx",
+      "bn": "স্বরযন্ত্রের ঝিল্লি ও লিগামেন্ট",
+      "showEnglish": true
+    },
+    "larynx__hyoid-bone": {
+      "en": "Hyoid bone",
+      "bn": "হাইঅয়েড অস্থি",
+      "showEnglish": true
+    },
+    "liver__right-lobe": {
+      "en": "Right lobe",
+      "bn": "ডান খণ্ড",
+      "showEnglish": false
+    },
+    "liver__left-lobe": {
+      "en": "Left lobe",
+      "bn": "বাম খণ্ড",
+      "showEnglish": false
+    },
+    "liver__quadrate-lobe": {
+      "en": "Quadrate lobe (segment IV)",
+      "bn": "চতুষ্কোণ খণ্ড (৪ নম্বর খণ্ডাংশ)",
+      "showEnglish": true
+    },
+    "liver__caudate-lobe": {
+      "en": "Caudate lobe",
+      "bn": "পুচ্ছ খণ্ড",
+      "showEnglish": true
+    },
+    "liver__gallbladder": {
+      "en": "Gallbladder",
+      "bn": "পিত্তথলি",
+      "showEnglish": false
+    },
+    "liver__hepatic-portal-vein": {
+      "en": "Hepatic portal vein",
+      "bn": "হেপাটিক পোর্টাল শিরা",
+      "showEnglish": true
+    },
+    "liver__hepatic-veins": {
+      "en": "Hepatic veins",
+      "bn": "হেপাটিক শিরা",
+      "showEnglish": true
+    },
+    "liver__hepatic-artery": {
+      "en": "Hepatic artery",
+      "bn": "হেপাটিক ধমনি",
+      "showEnglish": true
+    },
+    "liver__bile-ducts": {
+      "en": "Bile ducts",
+      "bn": "পিত্তনালি",
+      "showEnglish": true
+    },
+    "liver__portal": {
+      "en": "Hepatic portal vein",
+      "bn": "হেপাটিক পোর্টাল শিরা",
+      "showEnglish": true
+    },
+    "liver__common-bile-duct": {
+      "en": "Common bile duct",
+      "bn": "সাধারণ পিত্তনালি",
+      "showEnglish": true
+    },
+    "liver__falciform-ligament": {
+      "en": "Falciform ligament",
+      "bn": "ফ্যালসিফর্ম লিগামেন্ট",
+      "showEnglish": true
+    },
+    "lungs__trachea": {
+      "en": "Trachea",
+      "bn": "শ্বাসনালি",
+      "showEnglish": true
+    },
+    "lungs__carina": {
+      "en": "Carina",
+      "bn": "ক্যারিনা",
+      "showEnglish": true
+    },
+    "lungs__right-main-bronchus": {
+      "en": "Right main bronchus",
+      "bn": "ডান প্রধান ব্রঙ্কাস",
+      "showEnglish": true
+    },
+    "lungs__left-main-bronchus": {
+      "en": "Left main bronchus",
+      "bn": "বাম প্রধান ব্রঙ্কাস",
+      "showEnglish": true
+    },
+    "lungs__right-superior-lobe": {
+      "en": "Right superior (upper) lobe",
+      "bn": "ডান ঊর্ধ্ব খণ্ড",
+      "showEnglish": true
+    },
+    "lungs__right-middle-lobe": {
+      "en": "Right middle lobe",
+      "bn": "ডান মধ্য খণ্ড",
+      "showEnglish": true
+    },
+    "lungs__right-inferior-lobe": {
+      "en": "Right inferior (lower) lobe",
+      "bn": "ডান নিম্ন খণ্ড",
+      "showEnglish": true
+    },
+    "lungs__left-superior-lobe": {
+      "en": "Left superior (upper) lobe",
+      "bn": "বাম ঊর্ধ্ব খণ্ড",
+      "showEnglish": true
+    },
+    "lungs__left-inferior-lobe": {
+      "en": "Left inferior (lower) lobe",
+      "bn": "বাম নিম্ন খণ্ড",
+      "showEnglish": true
+    },
+    "lungs__bronchial-tree": {
+      "en": "Bronchial tree (lobar and segmental bronchi)",
+      "bn": "ব্রঙ্কাই-বৃক্ষ (খণ্ডীয় ও উপখণ্ডীয় ব্রঙ্কাস)",
+      "showEnglish": true
+    },
+    "lymphatic-system__thoracic-duct": {
+      "en": "Thoracic duct",
+      "bn": "বক্ষীয় লসিকানালি (থোরাসিক ডাক্ট)",
+      "showEnglish": true
+    },
+    "lymphatic-system__right-lymphatic-duct": {
+      "en": "Right lymphatic duct",
+      "bn": "ডান লসিকানালি",
+      "showEnglish": true
+    },
+    "lymphatic-system__cisterna-chyli": {
+      "en": "Cisterna chyli",
+      "bn": "সিস্টার্না কাইলি",
+      "showEnglish": true
+    },
+    "lymphatic-system__lymphatic-trunks": {
+      "en": "Jugular and lumbar lymphatic trunks",
+      "bn": "জুগুলার ও কটিদেশীয় লসিকাকাণ্ড",
+      "showEnglish": true
+    },
+    "lymphatic-system__cervical-lymph-nodes": {
+      "en": "Cervical and submandibular lymph nodes",
+      "bn": "গ্রীবা ও চোয়ালের নিচের লসিকাগ্রন্থি",
+      "showEnglish": true
+    },
+    "lymphatic-system__axillary-lymph-nodes": {
+      "en": "Axillary and cubital lymph nodes",
+      "bn": "বগল ও কনুইয়ের লসিকাগ্রন্থি",
+      "showEnglish": true
+    },
+    "lymphatic-system__mediastinal-lymph-nodes": {
+      "en": "Mediastinal lymph nodes",
+      "bn": "মিডিয়াস্টিনামের লসিকাগ্রন্থি",
+      "showEnglish": true
+    },
+    "lymphatic-system__abdominal-lymph-nodes": {
+      "en": "Abdominal and pelvic lymph nodes (para-aortic, mesenteric, iliac)",
+      "bn": "উদর ও শ্রোণির লসিকাগ্রন্থি (প্যারা-অ্যাওর্টিক, মেসেন্টেরিক, ইলিয়াক)",
+      "showEnglish": true
+    },
+    "lymphatic-system__inguinal-lymph-nodes": {
+      "en": "Inguinal lymph nodes",
+      "bn": "কুঁচকির লসিকাগ্রন্থি",
+      "showEnglish": true
+    },
+    "lymphatic-system__popliteal-lymph-nodes": {
+      "en": "Popliteal lymph nodes",
+      "bn": "হাঁটুর পেছনের (পপলিটিয়াল) লসিকাগ্রন্থি",
+      "showEnglish": true
+    },
+    "lymphatic-system__upper-limb-lymphatic-vessels": {
+      "en": "Upper-limb lymphatic vessels",
+      "bn": "হাতের লসিকাবাহিকা",
+      "showEnglish": true
+    },
+    "lymphatic-system__lower-limb-lymphatic-vessels": {
+      "en": "Lower-limb lymphatic vessels",
+      "bn": "পায়ের লসিকাবাহিকা",
+      "showEnglish": true
+    },
+    "lymphatic-system__spleen": {
+      "en": "Spleen",
+      "bn": "প্লীহা",
+      "showEnglish": false
+    },
+    "lymphatic-system__thymus": {
+      "en": "Thymus",
+      "bn": "থাইমাস গ্রন্থি",
+      "showEnglish": true
+    },
+    "nose__nasal-bones": {
+      "en": "Nasal bones",
+      "bn": "নাসাস্থি",
+      "showEnglish": true
+    },
+    "nose__lateral-nasal-cartilages": {
+      "en": "Lateral nasal cartilages",
+      "bn": "নাকের পার্শ্বীয় তরুণাস্থি",
+      "showEnglish": true
+    },
+    "nose__major-alar-cartilages": {
+      "en": "Major alar cartilages (nostril rims)",
+      "bn": "প্রধান অ্যালার তরুণাস্থি (নাসারন্ধ্রের কিনারা)",
+      "showEnglish": true
+    },
+    "nose__septal-cartilage": {
+      "en": "Septal cartilage",
+      "bn": "নাসাপর্দার তরুণাস্থি",
+      "showEnglish": true
+    },
+    "nose__vomer": {
+      "en": "Vomer (bony nasal septum)",
+      "bn": "ভোমার (নাসাপর্দার অস্থি অংশ)",
+      "showEnglish": true
+    },
+    "nose__inferior-nasal-conchae": {
+      "en": "Inferior nasal conchae",
+      "bn": "নিম্ন নাসাশঙ্খ",
+      "showEnglish": true
+    },
+    "ovaries__right-ovary": {
+      "en": "Right ovary",
+      "bn": "ডান ডিম্বাশয়",
+      "showEnglish": false
+    },
+    "ovaries__right-ovarian-ligament": {
+      "en": "Right ovarian ligament",
+      "bn": "ডান ডিম্বাশয় লিগামেন্ট",
+      "showEnglish": true
+    },
+    "ovaries__right-suspensory-ligament": {
+      "en": "Right suspensory ligament (carries the ovarian vessels)",
+      "bn": "ডান সাসপেনসরি লিগামেন্ট (ডিম্বাশয়ের রক্তনালি বহন করে)",
+      "showEnglish": true
+    },
+    "ovaries__left-ovary": {
+      "en": "Left ovary",
+      "bn": "বাম ডিম্বাশয়",
+      "showEnglish": false
+    },
+    "ovaries__left-ovarian-ligament": {
+      "en": "Left ovarian ligament",
+      "bn": "বাম ডিম্বাশয় লিগামেন্ট",
+      "showEnglish": true
+    },
+    "ovaries__left-suspensory-ligament": {
+      "en": "Left suspensory ligament (carries the ovarian vessels)",
+      "bn": "বাম সাসপেনসরি লিগামেন্ট (ডিম্বাশয়ের রক্তনালি বহন করে)",
+      "showEnglish": true
+    },
+    "ovaries__ovarian-follicles": {
+      "en": "Ovarian follicles",
+      "bn": "ডিম্বাশয়ের ফলিকল",
+      "showEnglish": true
+    },
+    "ovaries__corpus-luteum": {
+      "en": "Corpus luteum (right ovary)",
+      "bn": "কর্পাস লুটিয়াম (ডান ডিম্বাশয়)",
+      "showEnglish": true
+    },
+    "pancreas__head": {
+      "en": "Head of the pancreas",
+      "bn": "অগ্ন্যাশয়ের মস্তক",
+      "showEnglish": true
+    },
+    "pancreas__uncinate-process": {
+      "en": "Uncinate process",
+      "bn": "আংটাকৃতি প্রবর্ধক",
+      "showEnglish": true
+    },
+    "pancreas__neck": {
+      "en": "Neck of the pancreas",
+      "bn": "অগ্ন্যাশয়ের গ্রীবা",
+      "showEnglish": true
+    },
+    "pancreas__body": {
+      "en": "Body of the pancreas",
+      "bn": "অগ্ন্যাশয়ের দেহ",
+      "showEnglish": true
+    },
+    "pancreas__tail": {
+      "en": "Tail of the pancreas",
+      "bn": "অগ্ন্যাশয়ের পুচ্ছ",
+      "showEnglish": true
+    },
+    "pancreas__pancreatic-duct": {
+      "en": "Main pancreatic duct",
+      "bn": "প্রধান অগ্ন্যাশয় নালি",
+      "showEnglish": true
+    },
+    "pancreas__splenic-artery": {
+      "en": "Splenic artery",
+      "bn": "প্লীহা ধমনি",
+      "showEnglish": true
+    },
+    "pancreas__splenic-vein": {
+      "en": "Splenic vein",
+      "bn": "প্লীহা শিরা",
+      "showEnglish": true
+    },
+    "pancreas__duct": {
+      "en": "Pancreatic duct",
+      "bn": "অগ্ন্যাশয় নালি",
+      "showEnglish": true
+    },
+    "pancreas__accessory-duct": {
+      "en": "Accessory pancreatic duct",
+      "bn": "আনুষঙ্গিক অগ্ন্যাশয় নালি",
+      "showEnglish": true
+    },
+    "pancreas__islets": {
+      "en": "Islets of Langerhans",
+      "bn": "ল্যাঙ্গারহ্যান্সের দ্বীপপুঞ্জ",
+      "showEnglish": true
+    },
+    "parathyroid-glands__right-superior-parathyroid": {
+      "en": "Right superior parathyroid gland",
+      "bn": "ডান ঊর্ধ্ব প্যারাথাইরয়েড গ্রন্থি",
+      "showEnglish": true
+    },
+    "parathyroid-glands__right-inferior-parathyroid": {
+      "en": "Right inferior parathyroid gland",
+      "bn": "ডান নিম্ন প্যারাথাইরয়েড গ্রন্থি",
+      "showEnglish": true
+    },
+    "parathyroid-glands__left-superior-parathyroid": {
+      "en": "Left superior parathyroid gland",
+      "bn": "বাম ঊর্ধ্ব প্যারাথাইরয়েড গ্রন্থি",
+      "showEnglish": true
+    },
+    "parathyroid-glands__left-inferior-parathyroid": {
+      "en": "Left inferior parathyroid gland",
+      "bn": "বাম নিম্ন প্যারাথাইরয়েড গ্রন্থি",
+      "showEnglish": true
+    },
+    "parathyroid-glands__thyroid-right-lobe": {
+      "en": "Right lobe of thyroid gland",
+      "bn": "থাইরয়েড গ্রন্থির ডান খণ্ড",
+      "showEnglish": true
+    },
+    "parathyroid-glands__thyroid-left-lobe": {
+      "en": "Left lobe of thyroid gland",
+      "bn": "থাইরয়েড গ্রন্থির বাম খণ্ড",
+      "showEnglish": true
+    },
+    "parathyroid-glands__thyroid-isthmus": {
+      "en": "Isthmus of thyroid gland",
+      "bn": "থাইরয়েড গ্রন্থির ইস্থমাস (সংযোগকারী অংশ)",
+      "showEnglish": true
+    },
+    "pelvis__sacrum": {
+      "en": "Sacrum",
+      "bn": "স্যাক্রাম (ত্রিকাস্থি)",
+      "showEnglish": true
+    },
+    "pelvis__right-ilium": {
+      "en": "Right ilium",
+      "bn": "ডান ইলিয়াম",
+      "showEnglish": true
+    },
+    "pelvis__right-ischium": {
+      "en": "Right ischium",
+      "bn": "ডান ইশ্চিয়াম",
+      "showEnglish": true
+    },
+    "pelvis__right-pubis": {
+      "en": "Right pubis",
+      "bn": "ডান পিউবিস",
+      "showEnglish": true
+    },
+    "pelvis__left-ilium": {
+      "en": "Left ilium",
+      "bn": "বাম ইলিয়াম",
+      "showEnglish": true
+    },
+    "pelvis__left-ischium": {
+      "en": "Left ischium",
+      "bn": "বাম ইশ্চিয়াম",
+      "showEnglish": true
+    },
+    "pelvis__left-pubis": {
+      "en": "Left pubis",
+      "bn": "বাম পিউবিস",
+      "showEnglish": true
+    },
+    "pelvis__pelvic-floor": {
+      "en": "Pelvic floor (levator ani and coccygeus)",
+      "bn": "শ্রোণিতল (লিভেটর অ্যানাই ও কক্সিজিয়াস পেশি)",
+      "showEnglish": true
+    },
+    "pelvis__piriformis": {
+      "en": "Piriformis muscles",
+      "bn": "পিরিফরমিস পেশি",
+      "showEnglish": true
+    },
+    "pelvis__obturator-internus": {
+      "en": "Obturator internus muscles",
+      "bn": "অবটুরেটর ইন্টারনাস পেশি",
+      "showEnglish": true
+    },
+    "penis__glans-penis": {
+      "en": "Glans penis",
+      "bn": "শিশ্নমুণ্ড",
+      "showEnglish": true
+    },
+    "penis__right-corpus-cavernosum": {
+      "en": "Right corpus cavernosum",
+      "bn": "ডান কর্পাস ক্যাভার্নোসাম",
+      "showEnglish": true
+    },
+    "penis__left-corpus-cavernosum": {
+      "en": "Left corpus cavernosum",
+      "bn": "বাম কর্পাস ক্যাভার্নোসাম",
+      "showEnglish": true
+    },
+    "penis__corpus-spongiosum": {
+      "en": "Corpus spongiosum",
+      "bn": "কর্পাস স্পঞ্জিওসাম",
+      "showEnglish": true
+    },
+    "penis__bulb-of-penis": {
+      "en": "Bulb of penis",
+      "bn": "শিশ্নের বাল্ব",
+      "showEnglish": true
+    },
+    "penis__deep-dorsal-vein": {
+      "en": "Deep dorsal vein",
+      "bn": "গভীর পৃষ্ঠীয় শিরা",
+      "showEnglish": true
+    },
+    "penis__superficial-dorsal-veins": {
+      "en": "Superficial dorsal veins",
+      "bn": "অগভীর পৃষ্ঠীয় শিরা",
+      "showEnglish": true
+    },
+    "penis__dorsal-arteries": {
+      "en": "Dorsal arteries",
+      "bn": "পৃষ্ঠীয় ধমনি",
+      "showEnglish": true
+    },
+    "peripheral-nerves__brachial-plexus": {
+      "en": "Brachial plexus",
+      "bn": "ব্রাকিয়াল প্লেক্সাস (বাহুর স্নায়ুজালক)",
+      "showEnglish": true
+    },
+    "peripheral-nerves__median-nerve": {
+      "en": "Median nerve",
+      "bn": "মিডিয়ান স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__ulnar-nerve": {
+      "en": "Ulnar nerve",
+      "bn": "আলনার স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__radial-nerve": {
+      "en": "Radial nerve",
+      "bn": "রেডিয়াল স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__phrenic-nerve": {
+      "en": "Phrenic nerve",
+      "bn": "ফ্রেনিক স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__vagus-nerve": {
+      "en": "Vagus nerve (cranial nerve X)",
+      "bn": "ভেগাস স্নায়ু (দশম করোটি স্নায়ু)",
+      "showEnglish": true
+    },
+    "peripheral-nerves__femoral-nerve": {
+      "en": "Femoral nerve",
+      "bn": "ফিমোরাল স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__sciatic-nerve": {
+      "en": "Sciatic nerve",
+      "bn": "সায়াটিক স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__tibial-nerve": {
+      "en": "Tibial nerve",
+      "bn": "টিবিয়াল স্নায়ু",
+      "showEnglish": true
+    },
+    "peripheral-nerves__common-fibular-nerve": {
+      "en": "Common fibular (peroneal) nerve",
+      "bn": "সাধারণ ফিবুলার (পেরোনিয়াল) স্নায়ু",
+      "showEnglish": true
+    },
+    "pineal-gland__pineal-body": {
+      "en": "Pineal gland",
+      "bn": "পিনিয়াল গ্রন্থি",
+      "showEnglish": true
+    },
+    "pineal-gland__habenula": {
+      "en": "Habenula",
+      "bn": "হ্যাবেনুলা",
+      "showEnglish": true
+    },
+    "pineal-gland__right-stria-medullaris": {
+      "en": "Right stria medullaris",
+      "bn": "ডান স্ট্রিয়া মেডুলারিস",
+      "showEnglish": true
+    },
+    "pineal-gland__left-stria-medullaris": {
+      "en": "Left stria medullaris",
+      "bn": "বাম স্ট্রিয়া মেডুলারিস",
+      "showEnglish": true
+    },
+    "pineal-gland__superior-colliculi": {
+      "en": "Superior colliculi",
+      "bn": "ঊর্ধ্ব কলিকুলাস",
+      "showEnglish": true
+    },
+    "pineal-gland__inferior-colliculi": {
+      "en": "Inferior colliculi",
+      "bn": "নিম্ন কলিকুলাস",
+      "showEnglish": true
+    },
+    "pineal-gland__third-ventricle": {
+      "en": "Third ventricle",
+      "bn": "তৃতীয় ভেন্ট্রিকল (মস্তিষ্ক-গহ্বর)",
+      "showEnglish": true
+    },
+    "pineal-gland__right-thalamus": {
+      "en": "Right thalamus",
+      "bn": "ডান থ্যালামাস",
+      "showEnglish": true
+    },
+    "pineal-gland__left-thalamus": {
+      "en": "Left thalamus",
+      "bn": "বাম থ্যালামাস",
+      "showEnglish": true
+    },
+    "pituitary-gland__anterior-lobe": {
+      "en": "Anterior lobe (adenohypophysis)",
+      "bn": "সম্মুখ খণ্ড (অ্যাডেনোহাইপোফাইসিস)",
+      "showEnglish": true
+    },
+    "pituitary-gland__pars-intermedia": {
+      "en": "Pars intermedia",
+      "bn": "মধ্য খণ্ড (পার্স ইন্টারমিডিয়া)",
+      "showEnglish": true
+    },
+    "pituitary-gland__posterior-lobe": {
+      "en": "Posterior lobe (neurohypophysis)",
+      "bn": "পশ্চাৎ খণ্ড (নিউরোহাইপোফাইসিস)",
+      "showEnglish": true
+    },
+    "pituitary-gland__infundibulum": {
+      "en": "Infundibulum (pituitary stalk)",
+      "bn": "ইনফান্ডিবুলাম (পিটুইটারির বৃন্ত)",
+      "showEnglish": true
+    },
+    "pituitary-gland__hypothalamus": {
+      "en": "Hypothalamus",
+      "bn": "হাইপোথ্যালামাস",
+      "showEnglish": true
+    },
+    "pituitary-gland__optic-chiasm": {
+      "en": "Optic chiasm",
+      "bn": "অপটিক কায়াজমা (দর্শন স্নায়ুর মিলনস্থল)",
+      "showEnglish": true
+    },
+    "pituitary-gland__mammillary-bodies": {
+      "en": "Mammillary bodies",
+      "bn": "ম্যামিলারি বডি",
+      "showEnglish": true
+    },
+    "prostate-gland__right-lateral-lobe": {
+      "en": "Right lateral lobe",
+      "bn": "ডান পার্শ্বীয় খণ্ড",
+      "showEnglish": true
+    },
+    "prostate-gland__left-lateral-lobe": {
+      "en": "Left lateral lobe",
+      "bn": "বাম পার্শ্বীয় খণ্ড",
+      "showEnglish": true
+    },
+    "prostate-gland__median-lobe": {
+      "en": "Median lobe",
+      "bn": "মধ্য খণ্ড",
+      "showEnglish": true
+    },
+    "prostate-gland__anterior-lobe": {
+      "en": "Anterior lobe (isthmus)",
+      "bn": "সম্মুখ খণ্ড (ইস্থমাস)",
+      "showEnglish": true
+    },
+    "prostate-gland__posterior-lobe": {
+      "en": "Posterior lobe",
+      "bn": "পশ্চাৎ খণ্ড",
+      "showEnglish": true
+    },
+    "prostate-gland__right-seminal-vesicle": {
+      "en": "Right seminal vesicle",
+      "bn": "ডান শুক্রথলি",
+      "showEnglish": true
+    },
+    "prostate-gland__left-seminal-vesicle": {
+      "en": "Left seminal vesicle",
+      "bn": "বাম শুক্রথলি",
+      "showEnglish": true
+    },
+    "rib-cage__manubrium": {
+      "en": "Manubrium of sternum",
+      "bn": "স্টার্নামের ম্যানুব্রিয়াম",
+      "showEnglish": true
+    },
+    "rib-cage__body-of-sternum": {
+      "en": "Body of sternum",
+      "bn": "স্টার্নামের দেহ",
+      "showEnglish": true
+    },
+    "rib-cage__xiphoid-process": {
+      "en": "Xiphoid process",
+      "bn": "জিফয়েড প্রবর্ধক",
+      "showEnglish": true
+    },
+    "rib-cage__first-ribs": {
+      "en": "First ribs",
+      "bn": "প্রথম জোড়া পর্শুকা",
+      "showEnglish": true
+    },
+    "rib-cage__true-ribs": {
+      "en": "True ribs (2nd–7th)",
+      "bn": "প্রকৃত পর্শুকা (২য়–৭ম)",
+      "showEnglish": true
+    },
+    "rib-cage__false-ribs": {
+      "en": "False ribs (8th–10th)",
+      "bn": "অপ্রকৃত পর্শুকা (৮ম–১০ম)",
+      "showEnglish": true
+    },
+    "rib-cage__floating-ribs": {
+      "en": "Floating ribs (11th–12th)",
+      "bn": "ভাসমান পর্শুকা (১১তম–১২তম)",
+      "showEnglish": true
+    },
+    "rib-cage__costal-cartilages": {
+      "en": "Costal cartilages",
+      "bn": "কস্টাল তরুণাস্থি",
+      "showEnglish": true
+    },
+    "rib-cage__thoracic-vertebrae": {
+      "en": "Thoracic vertebrae",
+      "bn": "বক্ষীয় কশেরুকা",
+      "showEnglish": true
+    },
+    "salivary-glands__right-parotid-gland": {
+      "en": "Right parotid gland",
+      "bn": "ডান প্যারোটিড গ্রন্থি",
+      "showEnglish": true
+    },
+    "salivary-glands__left-parotid-gland": {
+      "en": "Left parotid gland",
+      "bn": "বাম প্যারোটিড গ্রন্থি",
+      "showEnglish": true
+    },
+    "salivary-glands__right-submandibular-gland": {
+      "en": "Right submandibular gland",
+      "bn": "ডান সাবম্যান্ডিবুলার গ্রন্থি",
+      "showEnglish": true
+    },
+    "salivary-glands__left-submandibular-gland": {
+      "en": "Left submandibular gland",
+      "bn": "বাম সাবম্যান্ডিবুলার গ্রন্থি",
+      "showEnglish": true
+    },
+    "salivary-glands__right-sublingual-gland": {
+      "en": "Right sublingual gland",
+      "bn": "ডান সাবলিঙ্গুয়াল গ্রন্থি",
+      "showEnglish": true
+    },
+    "salivary-glands__left-sublingual-gland": {
+      "en": "Left sublingual gland",
+      "bn": "বাম সাবলিঙ্গুয়াল গ্রন্থি",
+      "showEnglish": true
+    },
+    "salivary-glands__parotid-ducts": {
+      "en": "Parotid ducts",
+      "bn": "প্যারোটিড নালি",
+      "showEnglish": true
+    },
+    "salivary-glands__submandibular-ducts": {
+      "en": "Submandibular ducts",
+      "bn": "সাবম্যান্ডিবুলার নালি",
+      "showEnglish": true
+    },
+    "skin__head": {
+      "en": "Skin of the head and face",
+      "bn": "মাথা ও মুখমণ্ডলের ত্বক",
+      "showEnglish": false
+    },
+    "skin__neck": {
+      "en": "Skin of the neck",
+      "bn": "গলা ও ঘাড়ের ত্বক",
+      "showEnglish": false
+    },
+    "skin__chest": {
+      "en": "Skin of the chest",
+      "bn": "বুকের ত্বক",
+      "showEnglish": false
+    },
+    "skin__abdomen": {
+      "en": "Skin of the abdomen and pelvis",
+      "bn": "পেট ও শ্রোণি অঞ্চলের ত্বক",
+      "showEnglish": false
+    },
+    "skin__back": {
+      "en": "Skin of the back",
+      "bn": "পিঠের ত্বক",
+      "showEnglish": false
+    },
+    "skin__right-upper-limb": {
+      "en": "Skin of the right upper limb",
+      "bn": "ডান হাতের ত্বক",
+      "showEnglish": false
+    },
+    "skin__left-upper-limb": {
+      "en": "Skin of the left upper limb",
+      "bn": "বাম হাতের ত্বক",
+      "showEnglish": false
+    },
+    "skin__right-lower-limb": {
+      "en": "Skin of the right lower limb",
+      "bn": "ডান পায়ের ত্বক",
+      "showEnglish": false
+    },
+    "skin__left-lower-limb": {
+      "en": "Skin of the left lower limb",
+      "bn": "বাম পায়ের ত্বক",
+      "showEnglish": false
+    },
+    "skin__stratum-corneum": {
+      "en": "Stratum corneum",
+      "bn": "স্ট্র্যাটাম কর্নিয়াম (শৃঙ্গস্তর)",
+      "showEnglish": true
+    },
+    "skin__epidermis": {
+      "en": "Epidermis",
+      "bn": "এপিডার্মিস (বহিস্ত্বক)",
+      "showEnglish": true
+    },
+    "skin__dermis": {
+      "en": "Dermis",
+      "bn": "ডার্মিস (অন্তস্ত্বক)",
+      "showEnglish": true
+    },
+    "skin__sebaceous-gland": {
+      "en": "Sebaceous gland",
+      "bn": "সিবেসিয়াস গ্রন্থি (তৈলগ্রন্থি)",
+      "showEnglish": true
+    },
+    "skin__follicle": {
+      "en": "Hair follicle",
+      "bn": "লোমকূপ",
+      "showEnglish": true
+    },
+    "skin__sweat-gland": {
+      "en": "Sweat gland",
+      "bn": "ঘর্মগ্রন্থি",
+      "showEnglish": false
+    },
+    "skin__hypodermis": {
+      "en": "Hypodermis",
+      "bn": "হাইপোডার্মিস (ত্বকের নিচের স্তর)",
+      "showEnglish": true
+    },
+    "skin__pacinian-corpuscle": {
+      "en": "Pacinian corpuscle",
+      "bn": "প্যাসিনিয়ান কণিকা",
+      "showEnglish": true
+    },
+    "skull__frontal-bone": {
+      "en": "Frontal bone",
+      "bn": "ফ্রন্টাল অস্থি (ললাটাস্থি)",
+      "showEnglish": true
+    },
+    "skull__parietal-bones": {
+      "en": "Parietal bones",
+      "bn": "প্যারাইটাল অস্থি",
+      "showEnglish": true
+    },
+    "skull__occipital-bone": {
+      "en": "Occipital bone",
+      "bn": "অক্সিপিটাল অস্থি",
+      "showEnglish": true
+    },
+    "skull__temporal-bones": {
+      "en": "Temporal bones",
+      "bn": "টেম্পোরাল অস্থি",
+      "showEnglish": true
+    },
+    "skull__sphenoid-bone": {
+      "en": "Sphenoid bone",
+      "bn": "স্ফেনয়েড অস্থি",
+      "showEnglish": true
+    },
+    "skull__zygomatic-bones": {
+      "en": "Zygomatic (cheek) bones",
+      "bn": "জাইগোমেটিক অস্থি (গালের হাড়)",
+      "showEnglish": true
+    },
+    "skull__maxillae": {
+      "en": "Maxillae (upper jaw)",
+      "bn": "ম্যাক্সিলা (ওপরের চোয়াল)",
+      "showEnglish": true
+    },
+    "skull__mandible": {
+      "en": "Mandible (lower jaw)",
+      "bn": "ম্যান্ডিবল (নিচের চোয়াল)",
+      "showEnglish": true
+    },
+    "skull__teeth": {
+      "en": "Teeth",
+      "bn": "দাঁত",
+      "showEnglish": false
+    },
+    "skull__nasal-and-orbital-bones": {
+      "en": "Ethmoid, nasal and small facial bones",
+      "bn": "এথময়েড, নাসাস্থি ও মুখমণ্ডলের ছোট অস্থি",
+      "showEnglish": true
+    },
+    "spinal-cord__cervical-part": {
+      "en": "Cervical part (with the cervical enlargement)",
+      "bn": "গ্রীবা অংশ (গ্রীবা-স্ফীতিসহ)",
+      "showEnglish": true
+    },
+    "spinal-cord__thoracic-part": {
+      "en": "Thoracic part",
+      "bn": "বক্ষ অংশ",
+      "showEnglish": true
+    },
+    "spinal-cord__lumbar-part": {
+      "en": "Lumbar part (with the lumbar enlargement)",
+      "bn": "কটি অংশ (কটি-স্ফীতিসহ)",
+      "showEnglish": true
+    },
+    "spinal-cord__conus-medullaris": {
+      "en": "Conus medullaris",
+      "bn": "কোনাস মেডুলারিস",
+      "showEnglish": true
+    },
+    "spinal-cord__cauda-equina": {
+      "en": "Cauda equina",
+      "bn": "কডা ইকুইনা (অশ্বপুচ্ছ)",
+      "showEnglish": true
+    },
+    "spinal-cord__filum-terminale": {
+      "en": "Filum terminale",
+      "bn": "ফাইলাম টার্মিনালি",
+      "showEnglish": true
+    },
+    "spinal-cord__spinal-nerves": {
+      "en": "Spinal nerves (31 pairs)",
+      "bn": "সুষুম্না স্নায়ু (৩১ জোড়া)",
+      "showEnglish": true
+    },
+    "spleen__superior-pole": {
+      "en": "Superior (posterior) pole",
+      "bn": "ঊর্ধ্ব (পশ্চাৎ) মেরু",
+      "showEnglish": true
+    },
+    "spleen__inferior-pole": {
+      "en": "Inferior (anterior) pole",
+      "bn": "নিম্ন (সম্মুখ) মেরু",
+      "showEnglish": true
+    },
+    "spleen__diaphragmatic-surface": {
+      "en": "Diaphragmatic surface",
+      "bn": "মধ্যচ্ছদা-তল",
+      "showEnglish": true
+    },
+    "spleen__gastric-impression": {
+      "en": "Gastric impression",
+      "bn": "পাকস্থলীর ছাপ",
+      "showEnglish": true
+    },
+    "spleen__renal-impression": {
+      "en": "Renal impression",
+      "bn": "বৃক্কের ছাপ",
+      "showEnglish": true
+    },
+    "spleen__hilum": {
+      "en": "Hilum",
+      "bn": "হাইলাম (নাভিদেশ)",
+      "showEnglish": true
+    },
+    "spleen__splenic-artery": {
+      "en": "Splenic artery",
+      "bn": "প্লীহা ধমনি",
+      "showEnglish": true
+    },
+    "spleen__splenic-vein": {
+      "en": "Splenic vein",
+      "bn": "প্লীহা শিরা",
+      "showEnglish": true
+    },
+    "stomach__cardia": {
+      "en": "Cardia",
+      "bn": "কার্ডিয়া",
+      "showEnglish": true
+    },
+    "stomach__fundus": {
+      "en": "Fundus",
+      "bn": "ফান্ডাস",
+      "showEnglish": true
+    },
+    "stomach__body": {
+      "en": "Body",
+      "bn": "দেহ",
+      "showEnglish": true
+    },
+    "stomach__pyloric-antrum": {
+      "en": "Pyloric antrum",
+      "bn": "পাইলোরিক অ্যান্ট্রাম",
+      "showEnglish": true
+    },
+    "stomach__pyloric-canal": {
+      "en": "Pyloric canal",
+      "bn": "পাইলোরিক ক্যানাল",
+      "showEnglish": true
+    },
+    "stomach__pylorus": {
+      "en": "Pylorus",
+      "bn": "পাইলোরাস",
+      "showEnglish": true
+    },
+    "stomach__left-gastric-artery": {
+      "en": "Left gastric artery",
+      "bn": "বাম গ্যাস্ট্রিক ধমনি",
+      "showEnglish": true
+    },
+    "stomach__right-gastric-artery": {
+      "en": "Right gastric artery",
+      "bn": "ডান গ্যাস্ট্রিক ধমনি",
+      "showEnglish": true
+    },
+    "testes__right-testis": {
+      "en": "Right testis",
+      "bn": "ডান শুক্রাশয়",
+      "showEnglish": true
+    },
+    "testes__left-testis": {
+      "en": "Left testis",
+      "bn": "বাম শুক্রাশয়",
+      "showEnglish": true
+    },
+    "testes__right-epididymis-head": {
+      "en": "Head of right epididymis",
+      "bn": "ডান এপিডিডাইমিসের মস্তক",
+      "showEnglish": true
+    },
+    "testes__right-epididymis-body": {
+      "en": "Body of right epididymis",
+      "bn": "ডান এপিডিডাইমিসের দেহ",
+      "showEnglish": true
+    },
+    "testes__right-epididymis-tail": {
+      "en": "Tail of right epididymis",
+      "bn": "ডান এপিডিডাইমিসের পুচ্ছ",
+      "showEnglish": true
+    },
+    "testes__left-epididymis-head": {
+      "en": "Head of left epididymis",
+      "bn": "বাম এপিডিডাইমিসের মস্তক",
+      "showEnglish": true
+    },
+    "testes__left-epididymis-body": {
+      "en": "Body of left epididymis",
+      "bn": "বাম এপিডিডাইমিসের দেহ",
+      "showEnglish": true
+    },
+    "testes__left-epididymis-tail": {
+      "en": "Tail of left epididymis",
+      "bn": "বাম এপিডিডাইমিসের পুচ্ছ",
+      "showEnglish": true
+    },
+    "thymus__right-lobe-upper-pole": {
+      "en": "Right lobe, upper pole",
+      "bn": "ডান খণ্ড, ঊর্ধ্ব মেরু",
+      "showEnglish": true
+    },
+    "thymus__right-lobe-body": {
+      "en": "Right lobe, body",
+      "bn": "ডান খণ্ড, দেহ",
+      "showEnglish": true
+    },
+    "thymus__right-lobe-lower-pole": {
+      "en": "Right lobe, lower pole",
+      "bn": "ডান খণ্ড, নিম্ন মেরু",
+      "showEnglish": true
+    },
+    "thymus__left-lobe-upper-pole": {
+      "en": "Left lobe, upper pole",
+      "bn": "বাম খণ্ড, ঊর্ধ্ব মেরু",
+      "showEnglish": true
+    },
+    "thymus__left-lobe-body": {
+      "en": "Left lobe, body",
+      "bn": "বাম খণ্ড, দেহ",
+      "showEnglish": true
+    },
+    "thymus__left-lobe-lower-pole": {
+      "en": "Left lobe, lower pole",
+      "bn": "বাম খণ্ড, নিম্ন মেরু",
+      "showEnglish": true
+    },
+    "thymus__left-brachiocephalic-vein": {
+      "en": "Left brachiocephalic vein",
+      "bn": "বাম ব্রাকিওসেফালিক শিরা",
+      "showEnglish": true
+    },
+    "thyroid-gland__right-lobe": {
+      "en": "Right lobe",
+      "bn": "ডান খণ্ড",
+      "showEnglish": false
+    },
+    "thyroid-gland__left-lobe": {
+      "en": "Left lobe",
+      "bn": "বাম খণ্ড",
+      "showEnglish": false
+    },
+    "thyroid-gland__isthmus": {
+      "en": "Isthmus",
+      "bn": "ইস্থমাস (সংযোগকারী অংশ)",
+      "showEnglish": true
+    },
+    "thyroid-gland__pyramidal-lobe": {
+      "en": "Pyramidal lobe",
+      "bn": "পিরামিডাল খণ্ড",
+      "showEnglish": true
+    },
+    "thyroid-gland__superior-thyroid-arteries": {
+      "en": "Superior thyroid arteries",
+      "bn": "ঊর্ধ্ব থাইরয়েড ধমনি",
+      "showEnglish": true
+    },
+    "thyroid-gland__inferior-thyroid-arteries": {
+      "en": "Inferior thyroid arteries",
+      "bn": "নিম্ন থাইরয়েড ধমনি",
+      "showEnglish": true
+    },
+    "thyroid-gland__thyroid-cartilage": {
+      "en": "Thyroid cartilage",
+      "bn": "থাইরয়েড তরুণাস্থি",
+      "showEnglish": true
+    },
+    "thyroid-gland__cricoid-cartilage": {
+      "en": "Cricoid cartilage",
+      "bn": "ক্রিকয়েড তরুণাস্থি",
+      "showEnglish": true
+    },
+    "thyroid-gland__trachea": {
+      "en": "Trachea (upper part)",
+      "bn": "শ্বাসনালি (ওপরের অংশ)",
+      "showEnglish": true
+    },
+    "tongue__apex": {
+      "en": "Tip (apex) of the tongue",
+      "bn": "জিহ্বার অগ্রভাগ",
+      "showEnglish": false
+    },
+    "tongue__body": {
+      "en": "Body of the tongue (oral part)",
+      "bn": "জিহ্বার দেহ (মুখগহ্বরের অংশ)",
+      "showEnglish": true
+    },
+    "tongue__root": {
+      "en": "Root of the tongue (pharyngeal part)",
+      "bn": "জিহ্বার মূল (গলবিলের অংশ)",
+      "showEnglish": true
+    },
+    "tongue__genioglossus": {
+      "en": "Genioglossus muscles",
+      "bn": "জেনিওগ্লসাস পেশি",
+      "showEnglish": true
+    },
+    "tongue__hyoglossus": {
+      "en": "Hyoglossus muscles",
+      "bn": "হায়োগ্লসাস পেশি",
+      "showEnglish": true
+    },
+    "tongue__hyoid-bone": {
+      "en": "Hyoid bone",
+      "bn": "হাইঅয়েড অস্থি",
+      "showEnglish": true
+    },
+    "tonsils__pharyngeal-tonsil": {
+      "en": "Pharyngeal tonsil (adenoid)",
+      "bn": "গলবিলীয় টনসিল (অ্যাডিনয়েড)",
+      "showEnglish": true
+    },
+    "tonsils__right-tubal-tonsil": {
+      "en": "Right tubal tonsil",
+      "bn": "ডান টিউবাল টনসিল",
+      "showEnglish": true
+    },
+    "tonsils__left-tubal-tonsil": {
+      "en": "Left tubal tonsil",
+      "bn": "বাম টিউবাল টনসিল",
+      "showEnglish": true
+    },
+    "tonsils__right-palatine-tonsil": {
+      "en": "Right palatine tonsil",
+      "bn": "ডান প্যালাটাইন টনসিল",
+      "showEnglish": true
+    },
+    "tonsils__left-palatine-tonsil": {
+      "en": "Left palatine tonsil",
+      "bn": "বাম প্যালাটাইন টনসিল",
+      "showEnglish": true
+    },
+    "tonsils__lingual-tonsil": {
+      "en": "Lingual tonsil",
+      "bn": "জিহ্বীয় টনসিল",
+      "showEnglish": true
+    },
+    "tonsils__tongue": {
+      "en": "Tongue",
+      "bn": "জিহ্বা",
+      "showEnglish": false
+    },
+    "tonsils__uvula": {
+      "en": "Uvula",
+      "bn": "আলজিহ্বা",
+      "showEnglish": false
+    },
+    "urinary-bladder__apex": {
+      "en": "Apex",
+      "bn": "শীর্ষ",
+      "showEnglish": true
+    },
+    "urinary-bladder__body": {
+      "en": "Body (superior surface)",
+      "bn": "দেহ (ওপরের তল)",
+      "showEnglish": true
+    },
+    "urinary-bladder__fundus": {
+      "en": "Fundus (base)",
+      "bn": "ফান্ডাস (ভিত্তি)",
+      "showEnglish": true
+    },
+    "urinary-bladder__trigone": {
+      "en": "Trigone",
+      "bn": "ট্রাইগোন (ত্রিকোণ অঞ্চল)",
+      "showEnglish": true
+    },
+    "urinary-bladder__neck": {
+      "en": "Neck",
+      "bn": "গ্রীবা",
+      "showEnglish": true
+    },
+    "urinary-bladder__right-inferolateral-surface": {
+      "en": "Right inferolateral surface",
+      "bn": "ডান নিম্ন-পার্শ্বীয় তল",
+      "showEnglish": true
+    },
+    "urinary-bladder__left-inferolateral-surface": {
+      "en": "Left inferolateral surface",
+      "bn": "বাম নিম্ন-পার্শ্বীয় তল",
+      "showEnglish": true
+    },
+    "uterine-tubes__right-intramural-part": {
+      "en": "Right intramural (uterine) part",
+      "bn": "ডান অন্তঃপ্রাচীর (জরায়ুস্থ) অংশ",
+      "showEnglish": true
+    },
+    "uterine-tubes__right-isthmus": {
+      "en": "Right isthmus",
+      "bn": "ডান ইস্থমাস",
+      "showEnglish": true
+    },
+    "uterine-tubes__right-ampulla": {
+      "en": "Right ampulla (where fertilisation happens)",
+      "bn": "ডান অ্যাম্পুলা (যেখানে নিষেক ঘটে)",
+      "showEnglish": true
+    },
+    "uterine-tubes__right-infundibulum": {
+      "en": "Right infundibulum",
+      "bn": "ডান ইনফান্ডিবুলাম",
+      "showEnglish": true
+    },
+    "uterine-tubes__right-fimbriae": {
+      "en": "Right fimbriae",
+      "bn": "ডান ফিমব্রিয়া",
+      "showEnglish": true
+    },
+    "uterine-tubes__left-intramural-part": {
+      "en": "Left intramural (uterine) part",
+      "bn": "বাম অন্তঃপ্রাচীর (জরায়ুস্থ) অংশ",
+      "showEnglish": true
+    },
+    "uterine-tubes__left-isthmus": {
+      "en": "Left isthmus",
+      "bn": "বাম ইস্থমাস",
+      "showEnglish": true
+    },
+    "uterine-tubes__left-ampulla": {
+      "en": "Left ampulla (where fertilisation happens)",
+      "bn": "বাম অ্যাম্পুলা (যেখানে নিষেক ঘটে)",
+      "showEnglish": true
+    },
+    "uterine-tubes__left-infundibulum": {
+      "en": "Left infundibulum",
+      "bn": "বাম ইনফান্ডিবুলাম",
+      "showEnglish": true
+    },
+    "uterine-tubes__left-fimbriae": {
+      "en": "Left fimbriae",
+      "bn": "বাম ফিমব্রিয়া",
+      "showEnglish": true
+    },
+    "uterus__fundus": {
+      "en": "Fundus",
+      "bn": "ফান্ডাস",
+      "showEnglish": true
+    },
+    "uterus__body": {
+      "en": "Body of the uterus",
+      "bn": "জরায়ুর দেহ",
+      "showEnglish": false
+    },
+    "uterus__isthmus": {
+      "en": "Isthmus",
+      "bn": "ইস্থমাস",
+      "showEnglish": true
+    },
+    "uterus__cervix": {
+      "en": "Cervix",
+      "bn": "জরায়ুগ্রীবা",
+      "showEnglish": true
+    },
+    "uterus__external-os": {
+      "en": "External os (opening of the cervix)",
+      "bn": "বহিঃমুখ (জরায়ুগ্রীবার মুখ)",
+      "showEnglish": true
+    },
+    "uterus__round-ligaments": {
+      "en": "Round ligaments",
+      "bn": "গোল লিগামেন্ট",
+      "showEnglish": true
+    },
+    "uterus__broad-ligament": {
+      "en": "Broad ligament",
+      "bn": "প্রশস্ত লিগামেন্ট",
+      "showEnglish": true
+    },
+    "uterus__uterine-arteries": {
+      "en": "Uterine arteries",
+      "bn": "জরায়ু ধমনি",
+      "showEnglish": true
+    },
+    "vagina__vaginal-orifice": {
+      "en": "Vaginal orifice",
+      "bn": "যোনিমুখ",
+      "showEnglish": false
+    },
+    "vagina__anterior-wall": {
+      "en": "Anterior wall",
+      "bn": "সম্মুখ প্রাচীর",
+      "showEnglish": false
+    },
+    "vagina__posterior-wall": {
+      "en": "Posterior wall",
+      "bn": "পশ্চাৎ প্রাচীর",
+      "showEnglish": false
+    },
+    "vagina__right-lateral-wall": {
+      "en": "Right lateral wall",
+      "bn": "ডান পার্শ্বপ্রাচীর",
+      "showEnglish": false
+    },
+    "vagina__left-lateral-wall": {
+      "en": "Left lateral wall",
+      "bn": "বাম পার্শ্বপ্রাচীর",
+      "showEnglish": false
+    },
+    "vagina__anterior-fornix": {
+      "en": "Anterior fornix",
+      "bn": "সম্মুখ ফরনিক্স",
+      "showEnglish": true
+    },
+    "vagina__posterior-fornix": {
+      "en": "Posterior fornix",
+      "bn": "পশ্চাৎ ফরনিক্স",
+      "showEnglish": true
+    },
+    "vagina__lateral-fornices": {
+      "en": "Lateral fornices",
+      "bn": "পার্শ্বীয় ফরনিক্স",
+      "showEnglish": true
+    },
+    "vascular-system__aorta": {
+      "en": "Aorta",
+      "bn": "মহাধমনি",
+      "showEnglish": true
+    },
+    "vascular-system__venae-cavae": {
+      "en": "Superior and inferior venae cavae",
+      "bn": "ঊর্ধ্ব ও নিম্ন মহাশিরা",
+      "showEnglish": true
+    },
+    "vascular-system__pulmonary-vessels": {
+      "en": "Pulmonary arteries and veins",
+      "bn": "ফুসফুসীয় ধমনি ও শিরা",
+      "showEnglish": true
+    },
+    "vascular-system__coronary-vessels": {
+      "en": "Coronary arteries and cardiac veins",
+      "bn": "করোনারি ধমনি ও হৃৎপিণ্ডের শিরা",
+      "showEnglish": true
+    },
+    "vascular-system__carotid-arteries": {
+      "en": "Carotid and other head and neck arteries",
+      "bn": "ক্যারোটিড ও মাথা-গলার অন্যান্য ধমনি",
+      "showEnglish": true
+    },
+    "vascular-system__jugular-veins": {
+      "en": "Internal jugular and brachiocephalic veins",
+      "bn": "অন্তঃস্থ জুগুলার ও ব্রাকিওসেফালিক শিরা",
+      "showEnglish": true
+    },
+    "vascular-system__hepatic-portal-vein": {
+      "en": "Hepatic portal vein",
+      "bn": "হেপাটিক পোর্টাল শিরা",
+      "showEnglish": true
+    },
+    "vascular-system__femoral-arteries": {
+      "en": "Iliac and femoral arteries (pelvis and legs)",
+      "bn": "ইলিয়াক ও ফিমোরাল ধমনি (শ্রোণি ও পা)",
+      "showEnglish": true
+    },
+    "vascular-system__other-arteries": {
+      "en": "Arteries of the arms and trunk",
+      "bn": "হাত ও ধড়ের ধমনি",
+      "showEnglish": false
+    },
+    "vascular-system__other-veins": {
+      "en": "Veins of the arms, trunk and legs",
+      "bn": "হাত, ধড় ও পায়ের শিরা",
+      "showEnglish": false
+    },
+    "vertebral-column__atlas": {
+      "en": "Atlas (C1)",
+      "bn": "অ্যাটলাস (C1)",
+      "showEnglish": true
+    },
+    "vertebral-column__axis": {
+      "en": "Axis (C2)",
+      "bn": "অ্যাক্সিস (C2)",
+      "showEnglish": true
+    },
+    "vertebral-column__cervical-vertebrae": {
+      "en": "Cervical vertebrae (C3–C7)",
+      "bn": "গ্রীবা কশেরুকা (C3–C7)",
+      "showEnglish": true
+    },
+    "vertebral-column__thoracic-vertebrae": {
+      "en": "Thoracic vertebrae (T1–T12)",
+      "bn": "বক্ষীয় কশেরুকা (T1–T12)",
+      "showEnglish": true
+    },
+    "vertebral-column__lumbar-vertebrae": {
+      "en": "Lumbar vertebrae (L1–L5)",
+      "bn": "কটি কশেরুকা (L1–L5)",
+      "showEnglish": true
+    },
+    "vertebral-column__sacrum": {
+      "en": "Sacrum",
+      "bn": "স্যাক্রাম (ত্রিকাস্থি)",
+      "showEnglish": true
+    },
+    "vertebral-column__cervical-discs": {
+      "en": "Cervical intervertebral discs",
+      "bn": "গ্রীবার আন্তঃকশেরুকা চাকতি",
+      "showEnglish": true
+    },
+    "vertebral-column__thoracic-discs": {
+      "en": "Thoracic intervertebral discs",
+      "bn": "বক্ষের আন্তঃকশেরুকা চাকতি",
+      "showEnglish": true
+    },
+    "vertebral-column__lumbar-discs": {
+      "en": "Lumbar intervertebral discs",
+      "bn": "কটির আন্তঃকশেরুকা চাকতি",
+      "showEnglish": true
+    }
+  },
+  "terms": {
+    "human_body": {
+      "en": "Human body",
+      "bn": "মানবদেহ"
+    },
+    "anatomy": {
+      "en": "Anatomy",
+      "bn": "শারীরস্থান"
+    },
+    "physiology": {
+      "en": "Physiology",
+      "bn": "শারীরতত্ত্ব"
+    },
+    "cell": {
+      "en": "Cell",
+      "bn": "কোষ"
+    },
+    "tissue": {
+      "en": "Tissue",
+      "bn": "টিস্যু",
+      "alt": "কলা"
+    },
+    "organ": {
+      "en": "Organ",
+      "bn": "অঙ্গ"
+    },
+    "body_system": {
+      "en": "Body system",
+      "bn": "তন্ত্র",
+      "alt": "অঙ্গতন্ত্র"
+    },
+    "structure": {
+      "en": "Structure",
+      "bn": "গঠন"
+    },
+    "gland": {
+      "en": "Gland",
+      "bn": "গ্রন্থি"
+    },
+    "duct": {
+      "en": "Duct",
+      "bn": "নালি"
+    },
+    "membrane": {
+      "en": "Membrane",
+      "bn": "ঝিল্লি"
+    },
+    "bone": {
+      "en": "Bone",
+      "bn": "অস্থি",
+      "alt": "হাড়"
+    },
+    "cartilage": {
+      "en": "Cartilage",
+      "bn": "তরুণাস্থি"
+    },
+    "joint": {
+      "en": "Joint",
+      "bn": "অস্থিসন্ধি",
+      "alt": "গাঁট"
+    },
+    "muscle": {
+      "en": "Muscle",
+      "bn": "পেশি"
+    },
+    "tendon": {
+      "en": "Tendon",
+      "bn": "টেন্ডন"
+    },
+    "ligament": {
+      "en": "Ligament",
+      "bn": "লিগামেন্ট",
+      "alt": "অস্থিবন্ধনী"
+    },
+    "skeleton": {
+      "en": "Skeleton",
+      "bn": "কঙ্কাল"
+    },
+    "vertebra": {
+      "en": "Vertebra",
+      "bn": "কশেরুকা"
+    },
+    "rib": {
+      "en": "Rib",
+      "bn": "পর্শুকা",
+      "alt": "পাঁজরের হাড়"
+    },
+    "lobe": {
+      "en": "Lobe",
+      "bn": "খণ্ড"
+    },
+    "nerve": {
+      "en": "Nerve",
+      "bn": "স্নায়ু"
+    },
+    "neuron": {
+      "en": "Neuron",
+      "bn": "নিউরন",
+      "alt": "স্নায়ুকোষ"
+    },
+    "synapse": {
+      "en": "Synapse",
+      "bn": "সিন্যাপস"
+    },
+    "reflex": {
+      "en": "Reflex",
+      "bn": "প্রতিবর্ত ক্রিয়া"
+    },
+    "sense_organ": {
+      "en": "Sense organ",
+      "bn": "জ্ঞানেন্দ্রিয়"
+    },
+    "receptor": {
+      "en": "Receptor",
+      "bn": "গ্রাহক",
+      "alt": "রিসেপ্টর"
+    },
+    "blood": {
+      "en": "Blood",
+      "bn": "রক্ত"
+    },
+    "plasma": {
+      "en": "Plasma",
+      "bn": "রক্তরস",
+      "alt": "প্লাজমা"
+    },
+    "red_blood_cell": {
+      "en": "Red blood cell",
+      "bn": "লোহিত রক্তকণিকা"
+    },
+    "white_blood_cell": {
+      "en": "White blood cell",
+      "bn": "শ্বেত রক্তকণিকা"
+    },
+    "platelet": {
+      "en": "Platelet",
+      "bn": "অণুচক্রিকা"
+    },
+    "haemoglobin": {
+      "en": "Haemoglobin",
+      "bn": "হিমোগ্লোবিন"
+    },
+    "artery": {
+      "en": "Artery",
+      "bn": "ধমনি",
+      "avoid": [
+        "ধমনী"
+      ]
+    },
+    "vein": {
+      "en": "Vein",
+      "bn": "শিরা"
+    },
+    "capillary": {
+      "en": "Capillary",
+      "bn": "কৈশিকনালি",
+      "avoid": [
+        "কৈশিকনালী"
+      ]
+    },
+    "blood_vessel": {
+      "en": "Blood vessel",
+      "bn": "রক্তনালি",
+      "alt": "রক্তবাহিকা",
+      "avoid": [
+        "রক্তনালী"
+      ]
+    },
+    "atrium": {
+      "en": "Atrium",
+      "bn": "অলিন্দ"
+    },
+    "ventricle": {
+      "en": "Ventricle",
+      "bn": "নিলয়"
+    },
+    "valve": {
+      "en": "Valve",
+      "bn": "কপাটিকা"
+    },
+    "aorta": {
+      "en": "Aorta",
+      "bn": "মহাধমনি"
+    },
+    "vena_cava": {
+      "en": "Vena cava",
+      "bn": "মহাশিরা"
+    },
+    "lymph": {
+      "en": "Lymph",
+      "bn": "লসিকা"
+    },
+    "lymph_node": {
+      "en": "Lymph node",
+      "bn": "লসিকাগ্রন্থি"
+    },
+    "lymphocyte": {
+      "en": "Lymphocyte",
+      "bn": "লিম্ফোসাইট"
+    },
+    "antibody": {
+      "en": "Antibody",
+      "bn": "অ্যান্টিবডি"
+    },
+    "antigen": {
+      "en": "Antigen",
+      "bn": "অ্যান্টিজেন"
+    },
+    "alveolus": {
+      "en": "Alveolus",
+      "bn": "বায়ুথলি",
+      "alt": "অ্যালভিওলাস"
+    },
+    "bronchus": {
+      "en": "Bronchus",
+      "bn": "ব্রঙ্কাস"
+    },
+    "windpipe": {
+      "en": "Trachea (windpipe)",
+      "bn": "শ্বাসনালি",
+      "avoid": [
+        "শ্বাসনালী",
+        "ট্রাকিয়া"
+      ]
+    },
+    "small_intestine": {
+      "en": "Small intestine",
+      "bn": "ক্ষুদ্রান্ত্র"
+    },
+    "large_intestine": {
+      "en": "Large intestine",
+      "bn": "বৃহদন্ত্র"
+    },
+    "villus": {
+      "en": "Villus",
+      "bn": "ভিলাস"
+    },
+    "chyme": {
+      "en": "Chyme",
+      "bn": "কাইম"
+    },
+    "bile": {
+      "en": "Bile",
+      "bn": "পিত্তরস"
+    },
+    "saliva": {
+      "en": "Saliva",
+      "bn": "লালা"
+    },
+    "gastric_juice": {
+      "en": "Gastric juice",
+      "bn": "পাচক রস"
+    },
+    "nephron": {
+      "en": "Nephron",
+      "bn": "নেফ্রন"
+    },
+    "urine": {
+      "en": "Urine",
+      "bn": "মূত্র",
+      "alt": "প্রস্রাব"
+    },
+    "urethra": {
+      "en": "Urethra",
+      "bn": "মূত্রপথ"
+    },
+    "ureter": {
+      "en": "Ureter",
+      "bn": "মূত্রনালি",
+      "avoid": [
+        "মূত্রনালী"
+      ]
+    },
+    "sperm": {
+      "en": "Sperm",
+      "bn": "শুক্রাণু"
+    },
+    "ovum": {
+      "en": "Ovum (egg cell)",
+      "bn": "ডিম্বাণু"
+    },
+    "fertilisation": {
+      "en": "Fertilisation",
+      "bn": "নিষেক"
+    },
+    "menstruation": {
+      "en": "Menstruation",
+      "bn": "ঋতুস্রাব"
+    },
+    "menstrual_cycle": {
+      "en": "Menstrual cycle",
+      "bn": "ঋতুচক্র"
+    },
+    "puberty": {
+      "en": "Puberty",
+      "bn": "বয়ঃসন্ধি"
+    },
+    "pregnancy": {
+      "en": "Pregnancy",
+      "bn": "গর্ভাবস্থা"
+    },
+    "placenta": {
+      "en": "Placenta",
+      "bn": "অমরা",
+      "alt": "প্লাসেন্টা"
+    },
+    "gene": {
+      "en": "Gene",
+      "bn": "জিন"
+    },
+    "dna": {
+      "en": "DNA",
+      "bn": "ডিএনএ"
+    },
+    "bacteria": {
+      "en": "Bacteria",
+      "bn": "ব্যাকটেরিয়া"
+    },
+    "virus": {
+      "en": "Virus",
+      "bn": "ভাইরাস"
+    },
+    "germ": {
+      "en": "Germ",
+      "bn": "জীবাণু"
+    },
+    "infection": {
+      "en": "Infection",
+      "bn": "সংক্রমণ"
+    },
+    "blood_pressure": {
+      "en": "Blood pressure",
+      "bn": "রক্তচাপ"
+    },
+    "heart_rate": {
+      "en": "Heart rate",
+      "bn": "হৃৎস্পন্দনের হার"
+    },
+    "heartbeat": {
+      "en": "Heartbeat",
+      "bn": "হৃৎস্পন্দন"
+    },
+    "pulse": {
+      "en": "Pulse",
+      "bn": "নাড়ির স্পন্দন",
+      "alt": "পালস"
+    },
+    "respiratory_rate": {
+      "en": "Respiratory rate",
+      "bn": "শ্বাসের হার"
+    },
+    "breathing": {
+      "en": "Breathing",
+      "bn": "শ্বাসকার্য"
+    },
+    "respiration": {
+      "en": "Respiration",
+      "bn": "শ্বসন"
+    },
+    "inhalation": {
+      "en": "Inhalation",
+      "bn": "প্রশ্বাস"
+    },
+    "exhalation": {
+      "en": "Exhalation",
+      "bn": "নিঃশ্বাস"
+    },
+    "gas_exchange": {
+      "en": "Gas exchange",
+      "bn": "গ্যাসীয় বিনিময়"
+    },
+    "oxygen": {
+      "en": "Oxygen",
+      "bn": "অক্সিজেন"
+    },
+    "carbon_dioxide": {
+      "en": "Carbon dioxide",
+      "bn": "কার্বন ডাইঅক্সাইড"
+    },
+    "oxygen_saturation": {
+      "en": "Oxygen saturation (SpO₂)",
+      "bn": "রক্তে অক্সিজেনের মাত্রা (SpO₂)"
+    },
+    "circulation": {
+      "en": "Circulation",
+      "bn": "রক্তসংবহন"
+    },
+    "systemic_circulation": {
+      "en": "Systemic circulation",
+      "bn": "দৈহিক রক্তসংবহন"
+    },
+    "pulmonary_circulation": {
+      "en": "Pulmonary circulation",
+      "bn": "ফুসফুসীয় রক্তসংবহন"
+    },
+    "cardiac_output": {
+      "en": "Cardiac output",
+      "bn": "হৃৎপিণ্ডের রক্ত নিক্ষেপণ",
+      "alt": "কার্ডিয়াক আউটপুট"
+    },
+    "systole": {
+      "en": "Systole",
+      "bn": "সিস্টোল (সংকোচন)"
+    },
+    "diastole": {
+      "en": "Diastole",
+      "bn": "ডায়াস্টোল (প্রসারণ)"
+    },
+    "atrial_systole": {
+      "en": "Atrial systole",
+      "bn": "অলিন্দের সংকোচন"
+    },
+    "ventricular_systole": {
+      "en": "Ventricular systole",
+      "bn": "নিলয়ের সংকোচন"
+    },
+    "oxygenated_blood": {
+      "en": "Oxygenated blood",
+      "bn": "অক্সিজেনসমৃদ্ধ রক্ত"
+    },
+    "deoxygenated_blood": {
+      "en": "Deoxygenated blood",
+      "bn": "অক্সিজেনহীন রক্ত"
+    },
+    "hormone": {
+      "en": "Hormone",
+      "bn": "হরমোন"
+    },
+    "insulin": {
+      "en": "Insulin",
+      "bn": "ইনসুলিন"
+    },
+    "glucagon": {
+      "en": "Glucagon",
+      "bn": "গ্লুকাগন"
+    },
+    "adrenaline": {
+      "en": "Adrenaline",
+      "bn": "অ্যাড্রিনালিন"
+    },
+    "thyroxine": {
+      "en": "Thyroxine",
+      "bn": "থাইরক্সিন"
+    },
+    "cortisol": {
+      "en": "Cortisol",
+      "bn": "কর্টিসল"
+    },
+    "melatonin": {
+      "en": "Melatonin",
+      "bn": "মেলাটোনিন"
+    },
+    "growth_hormone": {
+      "en": "Growth hormone",
+      "bn": "বৃদ্ধি হরমোন"
+    },
+    "adh": {
+      "en": "Antidiuretic hormone (ADH)",
+      "bn": "অ্যান্টিডাইইউরেটিক হরমোন (ADH)"
+    },
+    "parathyroid_hormone": {
+      "en": "Parathyroid hormone",
+      "bn": "প্যারাথাইরয়েড হরমোন"
+    },
+    "oestrogen": {
+      "en": "Oestrogen",
+      "bn": "ইস্ট্রোজেন"
+    },
+    "progesterone": {
+      "en": "Progesterone",
+      "bn": "প্রোজেস্টেরন"
+    },
+    "testosterone": {
+      "en": "Testosterone",
+      "bn": "টেস্টোস্টেরন"
+    },
+    "blood_glucose": {
+      "en": "Blood glucose",
+      "bn": "রক্তে গ্লুকোজ",
+      "alt": "রক্তে শর্করা"
+    },
+    "glucose": {
+      "en": "Glucose",
+      "bn": "গ্লুকোজ"
+    },
+    "nerve_impulse": {
+      "en": "Nerve impulse",
+      "bn": "স্নায়ু উদ্দীপনা",
+      "alt": "স্নায়ুসংকেত"
+    },
+    "sympathetic": {
+      "en": "Sympathetic nervous system",
+      "bn": "সিমপ্যাথেটিক স্নায়ুতন্ত্র"
+    },
+    "parasympathetic": {
+      "en": "Parasympathetic nervous system",
+      "bn": "প্যারাসিমপ্যাথেটিক স্নায়ুতন্ত্র"
+    },
+    "digestion": {
+      "en": "Digestion",
+      "bn": "পরিপাক",
+      "alt": "হজম"
+    },
+    "absorption": {
+      "en": "Absorption",
+      "bn": "শোষণ"
+    },
+    "assimilation": {
+      "en": "Assimilation",
+      "bn": "আত্তীকরণ"
+    },
+    "peristalsis": {
+      "en": "Peristalsis",
+      "bn": "পেরিস্টালসিস (ক্রমসংকোচন)"
+    },
+    "chewing": {
+      "en": "Chewing",
+      "bn": "চর্বণ",
+      "alt": "চিবানো"
+    },
+    "swallowing": {
+      "en": "Swallowing",
+      "bn": "গলাধঃকরণ",
+      "alt": "গেলা"
+    },
+    "bolus": {
+      "en": "Bolus",
+      "bn": "খাদ্যমণ্ড"
+    },
+    "filtration": {
+      "en": "Filtration",
+      "bn": "ছাঁকন",
+      "alt": "পরিস্রাবণ"
+    },
+    "reabsorption": {
+      "en": "Reabsorption",
+      "bn": "পুনঃশোষণ"
+    },
+    "excretion": {
+      "en": "Excretion",
+      "bn": "রেচন"
+    },
+    "urination": {
+      "en": "Urination",
+      "bn": "মূত্রত্যাগ"
+    },
+    "bladder_fill": {
+      "en": "Bladder fill",
+      "bn": "মূত্রথলির পূর্ণতা"
+    },
+    "metabolism": {
+      "en": "Metabolism",
+      "bn": "বিপাক"
+    },
+    "homeostasis": {
+      "en": "Homeostasis",
+      "bn": "হোমিওস্ট্যাসিস (দেহের অভ্যন্তরীণ ভারসাম্য)"
+    },
+    "body_temperature": {
+      "en": "Body temperature",
+      "bn": "দেহের তাপমাত্রা"
+    },
+    "core_temperature": {
+      "en": "Core temperature",
+      "bn": "দেহের অভ্যন্তরীণ তাপমাত্রা"
+    },
+    "sweating": {
+      "en": "Sweating",
+      "bn": "ঘাম হওয়া"
+    },
+    "dehydration": {
+      "en": "Dehydration",
+      "bn": "পানিশূন্যতা"
+    },
+    "hydration": {
+      "en": "Hydration",
+      "bn": "পানির জোগান"
+    },
+    "enzyme": {
+      "en": "Enzyme",
+      "bn": "এনজাইম",
+      "alt": "উৎসেচক"
+    },
+    "amylase": {
+      "en": "Amylase",
+      "bn": "অ্যামাইলেজ"
+    },
+    "pepsin": {
+      "en": "Pepsin",
+      "bn": "পেপসিন"
+    },
+    "lipase": {
+      "en": "Lipase",
+      "bn": "লাইপেজ"
+    },
+    "trypsin": {
+      "en": "Trypsin",
+      "bn": "ট্রিপসিন"
+    },
+    "hydrochloric_acid": {
+      "en": "Hydrochloric acid",
+      "bn": "হাইড্রোক্লোরিক অ্যাসিড"
+    },
+    "mucus": {
+      "en": "Mucus",
+      "bn": "শ্লেষ্মা"
+    },
+    "carbohydrate": {
+      "en": "Carbohydrate",
+      "bn": "শর্করা"
+    },
+    "protein": {
+      "en": "Protein",
+      "bn": "আমিষ",
+      "alt": "প্রোটিন"
+    },
+    "fat": {
+      "en": "Fat",
+      "bn": "স্নেহপদার্থ",
+      "alt": "চর্বি"
+    },
+    "vitamin": {
+      "en": "Vitamin",
+      "bn": "ভিটামিন"
+    },
+    "mineral": {
+      "en": "Mineral",
+      "bn": "খনিজ লবণ"
+    },
+    "calcium": {
+      "en": "Calcium",
+      "bn": "ক্যালসিয়াম"
+    },
+    "iron": {
+      "en": "Iron",
+      "bn": "লৌহ",
+      "alt": "আয়রন"
+    },
+    "iodine": {
+      "en": "Iodine",
+      "bn": "আয়োডিন"
+    },
+    "fibre": {
+      "en": "Dietary fibre",
+      "bn": "খাদ্য আঁশ"
+    },
+    "balanced_diet": {
+      "en": "Balanced diet",
+      "bn": "সুষম খাদ্য"
+    },
+    "calorie": {
+      "en": "Calorie",
+      "bn": "ক্যালরি"
+    },
+    "energy": {
+      "en": "Energy",
+      "bn": "শক্তি"
+    },
+    "immune_system": {
+      "en": "Immune system",
+      "bn": "রোগ প্রতিরোধ ব্যবস্থা"
+    },
+    "immunity": {
+      "en": "Immunity",
+      "bn": "রোগ প্রতিরোধ ক্ষমতা"
+    },
+    "immune_response": {
+      "en": "Immune response",
+      "bn": "প্রতিরক্ষা সাড়া"
+    },
+    "vaccine": {
+      "en": "Vaccine",
+      "bn": "টিকা"
+    },
+    "inflammation": {
+      "en": "Inflammation",
+      "bn": "প্রদাহ"
+    },
+    "fever": {
+      "en": "Fever",
+      "bn": "জ্বর"
+    },
+    "pain": {
+      "en": "Pain",
+      "bn": "ব্যথা"
+    },
+    "stimulus": {
+      "en": "Stimulus",
+      "bn": "উদ্দীপনা"
+    },
+    "response": {
+      "en": "Response",
+      "bn": "সাড়া"
+    },
+    "vision": {
+      "en": "Vision",
+      "bn": "দৃষ্টি"
+    },
+    "hearing": {
+      "en": "Hearing",
+      "bn": "শ্রবণ"
+    },
+    "balance": {
+      "en": "Balance",
+      "bn": "ভারসাম্য"
+    },
+    "smell": {
+      "en": "Smell",
+      "bn": "ঘ্রাণ"
+    },
+    "taste": {
+      "en": "Taste",
+      "bn": "স্বাদ"
+    },
+    "touch": {
+      "en": "Touch",
+      "bn": "স্পর্শ"
+    },
+    "movement": {
+      "en": "Movement",
+      "bn": "চলন"
+    },
+    "contraction": {
+      "en": "Contraction",
+      "bn": "সংকোচন"
+    },
+    "relaxation": {
+      "en": "Relaxation",
+      "bn": "শিথিলন"
+    },
+    "growth": {
+      "en": "Growth",
+      "bn": "বৃদ্ধি"
+    },
+    "sleep": {
+      "en": "Sleep",
+      "bn": "ঘুম"
+    },
+    "exercise": {
+      "en": "Exercise",
+      "bn": "ব্যায়াম"
+    },
+    "stress": {
+      "en": "Stress",
+      "bn": "মানসিক চাপ"
+    },
+    "dir_left": {
+      "en": "Left",
+      "bn": "বাম"
+    },
+    "dir_right": {
+      "en": "Right",
+      "bn": "ডান"
+    },
+    "dir_superior": {
+      "en": "Superior (upper)",
+      "bn": "ঊর্ধ্ব"
+    },
+    "dir_inferior": {
+      "en": "Inferior (lower)",
+      "bn": "নিম্ন"
+    },
+    "dir_anterior": {
+      "en": "Anterior (front)",
+      "bn": "সম্মুখ"
+    },
+    "dir_posterior": {
+      "en": "Posterior (back)",
+      "bn": "পশ্চাৎ"
+    },
+    "dir_medial": {
+      "en": "Medial",
+      "bn": "মধ্যপার্শ্বীয়"
+    },
+    "dir_lateral": {
+      "en": "Lateral",
+      "bn": "পার্শ্বীয়"
+    },
+    "dir_proximal": {
+      "en": "Proximal",
+      "bn": "নিকটবর্তী"
+    },
+    "dir_distal": {
+      "en": "Distal",
+      "bn": "দূরবর্তী"
+    },
+    "dir_superficial": {
+      "en": "Superficial",
+      "bn": "অগভীর"
+    },
+    "dir_deep": {
+      "en": "Deep",
+      "bn": "গভীর"
+    },
+    "health": {
+      "en": "Health",
+      "bn": "স্বাস্থ্য"
+    },
+    "healthy": {
+      "en": "Healthy",
+      "bn": "সুস্থ"
+    },
+    "unhealthy": {
+      "en": "Unhealthy",
+      "bn": "অসুস্থ"
+    },
+    "disease": {
+      "en": "Disease",
+      "bn": "রোগ"
+    },
+    "condition": {
+      "en": "Condition",
+      "bn": "অবস্থা",
+      "alt": "রোগাবস্থা"
+    },
+    "symptom": {
+      "en": "Symptom",
+      "bn": "উপসর্গ"
+    },
+    "sign": {
+      "en": "Sign",
+      "bn": "লক্ষণ"
+    },
+    "cause": {
+      "en": "Cause",
+      "bn": "কারণ"
+    },
+    "risk_factor": {
+      "en": "Risk factor",
+      "bn": "ঝুঁকির কারণ"
+    },
+    "prevention": {
+      "en": "Prevention",
+      "bn": "প্রতিরোধ"
+    },
+    "treatment": {
+      "en": "Treatment",
+      "bn": "চিকিৎসা"
+    },
+    "diagnosis": {
+      "en": "Diagnosis",
+      "bn": "রোগনির্ণয়"
+    },
+    "doctor": {
+      "en": "Doctor",
+      "bn": "চিকিৎসক",
+      "alt": "ডাক্তার"
+    },
+    "smoking": {
+      "en": "Smoking",
+      "bn": "ধূমপান"
+    },
+    "tobacco": {
+      "en": "Tobacco",
+      "bn": "তামাক"
+    },
+    "alcohol": {
+      "en": "Alcohol",
+      "bn": "অ্যালকোহল",
+      "alt": "মদ"
+    },
+    "obesity": {
+      "en": "Obesity",
+      "bn": "স্থূলতা"
+    },
+    "atherosclerosis": {
+      "en": "Atherosclerosis",
+      "bn": "অ্যাথেরোস্ক্লেরোসিস (ধমনিতে চর্বি জমা)"
+    },
+    "heart_attack": {
+      "en": "Heart attack",
+      "bn": "হার্ট অ্যাটাক",
+      "alt": "মায়োকার্ডিয়াল ইনফার্কশন"
+    },
+    "coronary_heart_disease": {
+      "en": "Coronary heart disease",
+      "bn": "করোনারি হৃদ্‌রোগ"
+    },
+    "heart_failure": {
+      "en": "Heart failure",
+      "bn": "হৃৎপিণ্ডের অকার্যকারিতা",
+      "alt": "হার্ট ফেইলিওর"
+    },
+    "hypertension": {
+      "en": "Hypertension (high blood pressure)",
+      "bn": "উচ্চ রক্তচাপ"
+    },
+    "hypotension": {
+      "en": "Low blood pressure",
+      "bn": "নিম্ন রক্তচাপ"
+    },
+    "stroke": {
+      "en": "Stroke",
+      "bn": "স্ট্রোক"
+    },
+    "varicose_veins": {
+      "en": "Varicose veins",
+      "bn": "ভেরিকোজ শিরা"
+    },
+    "aneurysm": {
+      "en": "Aneurysm",
+      "bn": "অ্যানিউরিজম (ধমনির স্ফীতি)"
+    },
+    "anaemia": {
+      "en": "Anaemia",
+      "bn": "রক্তস্বল্পতা"
+    },
+    "thalassaemia": {
+      "en": "Thalassaemia",
+      "bn": "থ্যালাসেমিয়া"
+    },
+    "leukaemia": {
+      "en": "Leukaemia",
+      "bn": "লিউকেমিয়া (রক্তের ক্যানসার)"
+    },
+    "asthma": {
+      "en": "Asthma",
+      "bn": "হাঁপানি",
+      "alt": "অ্যাজমা"
+    },
+    "copd": {
+      "en": "Chronic obstructive pulmonary disease (COPD)",
+      "bn": "ক্রনিক অবস্ট্রাকটিভ পালমোনারি ডিজিজ (সিওপিডি)"
+    },
+    "pneumonia": {
+      "en": "Pneumonia",
+      "bn": "নিউমোনিয়া"
+    },
+    "tuberculosis": {
+      "en": "Tuberculosis",
+      "bn": "যক্ষ্মা"
+    },
+    "bronchitis": {
+      "en": "Bronchitis",
+      "bn": "ব্রঙ্কাইটিস"
+    },
+    "lung_cancer": {
+      "en": "Lung cancer",
+      "bn": "ফুসফুসের ক্যানসার"
+    },
+    "emphysema": {
+      "en": "Emphysema",
+      "bn": "এমফাইসিমা"
+    },
+    "laryngitis": {
+      "en": "Laryngitis",
+      "bn": "ল্যারিঞ্জাইটিস (স্বরযন্ত্রের প্রদাহ)"
+    },
+    "tonsillitis": {
+      "en": "Tonsillitis",
+      "bn": "টনসিলাইটিস (টনসিলের প্রদাহ)"
+    },
+    "common_cold": {
+      "en": "Common cold",
+      "bn": "সর্দি",
+      "alt": "সাধারণ ঠান্ডা লাগা"
+    },
+    "sinusitis": {
+      "en": "Sinusitis",
+      "bn": "সাইনুসাইটিস"
+    },
+    "cancer": {
+      "en": "Cancer",
+      "bn": "ক্যানসার"
+    },
+    "tumour": {
+      "en": "Tumour",
+      "bn": "টিউমার"
+    },
+    "diabetes": {
+      "en": "Diabetes",
+      "bn": "ডায়াবেটিস",
+      "alt": "বহুমূত্র রোগ"
+    },
+    "type_1_diabetes": {
+      "en": "Type 1 diabetes",
+      "bn": "টাইপ ১ ডায়াবেটিস"
+    },
+    "type_2_diabetes": {
+      "en": "Type 2 diabetes",
+      "bn": "টাইপ ২ ডায়াবেটিস"
+    },
+    "hypoglycaemia": {
+      "en": "Hypoglycaemia (low blood sugar)",
+      "bn": "হাইপোগ্লাইসেমিয়া (রক্তে শর্করা কমে যাওয়া)"
+    },
+    "goitre": {
+      "en": "Goitre",
+      "bn": "গলগণ্ড",
+      "avoid": [
+        "গলগন্ড"
+      ]
+    },
+    "hypothyroidism": {
+      "en": "Hypothyroidism",
+      "bn": "হাইপোথাইরয়েডিজম"
+    },
+    "hyperthyroidism": {
+      "en": "Hyperthyroidism",
+      "bn": "হাইপারথাইরয়েডিজম"
+    },
+    "gastritis": {
+      "en": "Gastritis",
+      "bn": "গ্যাস্ট্রাইটিস"
+    },
+    "peptic_ulcer": {
+      "en": "Peptic ulcer",
+      "bn": "পেপটিক আলসার"
+    },
+    "ulcer": {
+      "en": "Ulcer",
+      "bn": "আলসার",
+      "alt": "ক্ষত"
+    },
+    "acid_reflux": {
+      "en": "Acid reflux (GORD)",
+      "bn": "অ্যাসিড রিফ্লাক্স",
+      "alt": "বুক জ্বালাপোড়া"
+    },
+    "appendicitis": {
+      "en": "Appendicitis",
+      "bn": "অ্যাপেন্ডিসাইটিস"
+    },
+    "diarrhoea": {
+      "en": "Diarrhoea",
+      "bn": "ডায়রিয়া"
+    },
+    "constipation": {
+      "en": "Constipation",
+      "bn": "কোষ্ঠকাঠিন্য"
+    },
+    "cholera": {
+      "en": "Cholera",
+      "bn": "কলেরা"
+    },
+    "typhoid": {
+      "en": "Typhoid",
+      "bn": "টাইফয়েড"
+    },
+    "jaundice": {
+      "en": "Jaundice",
+      "bn": "জন্ডিস"
+    },
+    "hepatitis": {
+      "en": "Hepatitis",
+      "bn": "হেপাটাইটিস"
+    },
+    "fatty_liver": {
+      "en": "Fatty liver disease",
+      "bn": "ফ্যাটি লিভার (যকৃতে চর্বি জমা)"
+    },
+    "cirrhosis": {
+      "en": "Cirrhosis",
+      "bn": "সিরোসিস"
+    },
+    "gallstones": {
+      "en": "Gallstones",
+      "bn": "পিত্তথলির পাথর"
+    },
+    "pancreatitis": {
+      "en": "Pancreatitis",
+      "bn": "প্যানক্রিয়াটাইটিস (অগ্ন্যাশয়ের প্রদাহ)"
+    },
+    "colorectal_cancer": {
+      "en": "Colorectal cancer",
+      "bn": "কোলন ও মলাশয়ের ক্যানসার"
+    },
+    "kidney_stone": {
+      "en": "Kidney stone",
+      "bn": "বৃক্কে পাথর",
+      "alt": "কিডনিতে পাথর"
+    },
+    "chronic_kidney_disease": {
+      "en": "Chronic kidney disease",
+      "bn": "দীর্ঘমেয়াদি বৃক্ক রোগ"
+    },
+    "urinary_tract_infection": {
+      "en": "Urinary tract infection (UTI)",
+      "bn": "মূত্রনালির সংক্রমণ"
+    },
+    "dialysis": {
+      "en": "Dialysis",
+      "bn": "ডায়ালাইসিস"
+    },
+    "cataract": {
+      "en": "Cataract",
+      "bn": "ছানি"
+    },
+    "glaucoma": {
+      "en": "Glaucoma",
+      "bn": "গ্লুকোমা"
+    },
+    "myopia": {
+      "en": "Short-sightedness (myopia)",
+      "bn": "মায়োপিয়া (ক্ষীণদৃষ্টি)"
+    },
+    "hypermetropia": {
+      "en": "Long-sightedness (hypermetropia)",
+      "bn": "হাইপারমেট্রোপিয়া (দূরদৃষ্টি)"
+    },
+    "night_blindness": {
+      "en": "Night blindness",
+      "bn": "রাতকানা"
+    },
+    "conjunctivitis": {
+      "en": "Conjunctivitis",
+      "bn": "চোখ ওঠা",
+      "alt": "কনজাংটিভাইটিস"
+    },
+    "otitis_media": {
+      "en": "Middle ear infection (otitis media)",
+      "bn": "মধ্যকর্ণের প্রদাহ"
+    },
+    "hearing_loss": {
+      "en": "Hearing loss",
+      "bn": "শ্রবণশক্তি হ্রাস"
+    },
+    "tinnitus": {
+      "en": "Tinnitus",
+      "bn": "কানে ভোঁ ভোঁ শব্দ (টিনিটাস)"
+    },
+    "dental_caries": {
+      "en": "Tooth decay (caries)",
+      "bn": "দাঁতের ক্ষয়"
+    },
+    "gum_disease": {
+      "en": "Gum disease",
+      "bn": "মাড়ির রোগ"
+    },
+    "osteoporosis": {
+      "en": "Osteoporosis",
+      "bn": "অস্টিওপোরোসিস (হাড় ক্ষয়)"
+    },
+    "osteoarthritis": {
+      "en": "Osteoarthritis",
+      "bn": "অস্টিওআর্থ্রাইটিস"
+    },
+    "arthritis": {
+      "en": "Arthritis",
+      "bn": "আর্থ্রাইটিস (অস্থিসন্ধির প্রদাহ)",
+      "alt": "বাত"
+    },
+    "rickets": {
+      "en": "Rickets",
+      "bn": "রিকেটস"
+    },
+    "fracture": {
+      "en": "Fracture",
+      "bn": "অস্থিভঙ্গ",
+      "alt": "হাড় ভাঙা"
+    },
+    "sprain": {
+      "en": "Sprain",
+      "bn": "মচকানো"
+    },
+    "dislocation": {
+      "en": "Dislocation",
+      "bn": "অস্থিচ্যুতি"
+    },
+    "slipped_disc": {
+      "en": "Slipped (herniated) disc",
+      "bn": "ডিস্ক সরে যাওয়া"
+    },
+    "scoliosis": {
+      "en": "Scoliosis",
+      "bn": "স্কোলিওসিস (মেরুদণ্ডের পার্শ্ববক্রতা)"
+    },
+    "muscle_cramp": {
+      "en": "Muscle cramp",
+      "bn": "পেশিতে টান"
+    },
+    "acl_tear": {
+      "en": "Anterior cruciate ligament tear",
+      "bn": "সম্মুখ ক্রুশিয়েট লিগামেন্ট ছিঁড়ে যাওয়া"
+    },
+    "carpal_tunnel_syndrome": {
+      "en": "Carpal tunnel syndrome",
+      "bn": "কারপাল টানেল সিনড্রোম"
+    },
+    "sciatica": {
+      "en": "Sciatica",
+      "bn": "সায়াটিকা"
+    },
+    "concussion": {
+      "en": "Concussion",
+      "bn": "মস্তিষ্কে আঘাত (কনকাশন)"
+    },
+    "epilepsy": {
+      "en": "Epilepsy",
+      "bn": "মৃগীরোগ"
+    },
+    "migraine": {
+      "en": "Migraine",
+      "bn": "মাইগ্রেন"
+    },
+    "dementia": {
+      "en": "Dementia",
+      "bn": "স্মৃতিভ্রংশ",
+      "alt": "ডিমেনশিয়া"
+    },
+    "spinal_cord_injury": {
+      "en": "Spinal cord injury",
+      "bn": "সুষুম্নাকাণ্ডে আঘাত"
+    },
+    "paralysis": {
+      "en": "Paralysis",
+      "bn": "পক্ষাঘাত"
+    },
+    "acne": {
+      "en": "Acne",
+      "bn": "ব্রণ"
+    },
+    "burn": {
+      "en": "Burn",
+      "bn": "পোড়া"
+    },
+    "skin_cancer": {
+      "en": "Skin cancer",
+      "bn": "ত্বকের ক্যানসার"
+    },
+    "eczema": {
+      "en": "Eczema",
+      "bn": "একজিমা"
+    },
+    "scabies": {
+      "en": "Scabies",
+      "bn": "খোসপাঁচড়া"
+    },
+    "sunburn": {
+      "en": "Sunburn",
+      "bn": "রোদে পোড়া"
+    },
+    "allergy": {
+      "en": "Allergy",
+      "bn": "অ্যালার্জি"
+    },
+    "lymphoma": {
+      "en": "Lymphoma",
+      "bn": "লিম্ফোমা"
+    },
+    "swollen_lymph_nodes": {
+      "en": "Swollen lymph nodes",
+      "bn": "লসিকাগ্রন্থি ফুলে যাওয়া"
+    },
+    "enlarged_spleen": {
+      "en": "Enlarged spleen",
+      "bn": "প্লীহা বড় হয়ে যাওয়া"
+    },
+    "polycystic_ovary_syndrome": {
+      "en": "Polycystic ovary syndrome (PCOS)",
+      "bn": "পলিসিস্টিক ওভারি সিনড্রোম (পিসিওএস)"
+    },
+    "ovarian_cyst": {
+      "en": "Ovarian cyst",
+      "bn": "ডিম্বাশয়ের সিস্ট"
+    },
+    "endometriosis": {
+      "en": "Endometriosis",
+      "bn": "এন্ডোমেট্রিওসিস"
+    },
+    "fibroids": {
+      "en": "Uterine fibroids",
+      "bn": "জরায়ুর ফাইব্রয়েড"
+    },
+    "cervical_cancer": {
+      "en": "Cervical cancer",
+      "bn": "জরায়ুগ্রীবার ক্যানসার"
+    },
+    "breast_cancer": {
+      "en": "Breast cancer",
+      "bn": "স্তন ক্যানসার"
+    },
+    "ectopic_pregnancy": {
+      "en": "Ectopic pregnancy",
+      "bn": "একটোপিক গর্ভধারণ (জরায়ুর বাইরে গর্ভধারণ)"
+    },
+    "benign_prostatic_hyperplasia": {
+      "en": "Benign prostatic enlargement",
+      "bn": "প্রোস্টেট গ্রন্থির নিরীহ বৃদ্ধি"
+    },
+    "prostate_cancer": {
+      "en": "Prostate cancer",
+      "bn": "প্রোস্টেট ক্যানসার"
+    },
+    "testicular_torsion": {
+      "en": "Testicular torsion",
+      "bn": "শুক্রাশয়ের মোচড় (টেস্টিকুলার টরশন)"
+    },
+    "testicular_cancer": {
+      "en": "Testicular cancer",
+      "bn": "শুক্রাশয়ের ক্যানসার"
+    },
+    "sexually_transmitted_infection": {
+      "en": "Sexually transmitted infection (STI)",
+      "bn": "যৌনবাহিত সংক্রমণ"
+    },
+    "infertility": {
+      "en": "Infertility",
+      "bn": "বন্ধ্যাত্ব"
+    },
+    "ageing": {
+      "en": "Ageing",
+      "bn": "বার্ধক্য"
+    },
+    "category_lifestyle": {
+      "en": "Lifestyle",
+      "bn": "জীবনযাপনজনিত"
+    },
+    "category_disease": {
+      "en": "Disease",
+      "bn": "রোগ"
+    },
+    "category_injury": {
+      "en": "Injury",
+      "bn": "আঘাত"
+    },
+    "category_ageing": {
+      "en": "Ageing",
+      "bn": "বার্ধক্যজনিত"
+    },
+    "channel_nerve": {
+      "en": "Nerve",
+      "bn": "স্নায়ু"
+    },
+    "channel_hormone": {
+      "en": "Hormone",
+      "bn": "হরমোন"
+    },
+    "channel_blood": {
+      "en": "Blood",
+      "bn": "রক্ত"
+    },
+    "channel_lymph": {
+      "en": "Lymph",
+      "bn": "লসিকা"
+    },
+    "channel_mechanical": {
+      "en": "Mechanical",
+      "bn": "যান্ত্রিক"
+    },
+    "illustrative_visualisation": {
+      "en": "Illustrative visualisation",
+      "bn": "প্রতীকী চিত্রায়ণ"
+    },
+    "healthy_vs_condition": {
+      "en": "Healthy vs condition",
+      "bn": "সুস্থ বনাম রোগাক্রান্ত"
+    },
+    "preset_tar_deposits": {
+      "en": "Tar deposits",
+      "bn": "আলকাতরা জমা"
+    },
+    "preset_fatty_infiltration": {
+      "en": "Fatty infiltration",
+      "bn": "চর্বি জমা"
+    },
+    "preset_nodular_scarring": {
+      "en": "Nodular scarring",
+      "bn": "গুটিযুক্ত ক্ষতচিহ্ন"
+    },
+    "preset_enlargement": {
+      "en": "Enlargement",
+      "bn": "আকারে বড় হওয়া"
+    },
+    "preset_atrophy": {
+      "en": "Atrophy",
+      "bn": "ক্ষয় ও সংকোচন"
+    },
+    "preset_plaque_narrowing": {
+      "en": "Plaque narrowing",
+      "bn": "প্লাক জমে সরু হওয়া"
+    },
+    "preset_stones": {
+      "en": "Stones",
+      "bn": "পাথর"
+    },
+    "preset_inflammation": {
+      "en": "Inflammation",
+      "bn": "প্রদাহ"
+    },
+    "preset_clouding": {
+      "en": "Clouding",
+      "bn": "ঘোলা হওয়া"
+    },
+    "preset_ulceration": {
+      "en": "Ulceration",
+      "bn": "ক্ষত সৃষ্টি"
+    },
+    "preset_demineralisation": {
+      "en": "Demineralisation",
+      "bn": "খনিজ ক্ষয়"
+    },
+    "preset_fracture": {
+      "en": "Fracture",
+      "bn": "ভাঙন"
+    },
+    "preset_tumour_mass": {
+      "en": "Tumour mass",
+      "bn": "টিউমার পিণ্ড"
+    },
+    "preset_swelling": {
+      "en": "Swelling",
+      "bn": "ফোলা"
+    },
+    "preset_haemorrhage": {
+      "en": "Haemorrhage",
+      "bn": "রক্তক্ষরণ"
+    },
+    "preset_discolouration": {
+      "en": "Discolouration",
+      "bn": "রং বদলে যাওয়া"
+    },
+    "preset_cysts": {
+      "en": "Cysts",
+      "bn": "সিস্ট"
+    },
+    "preset_thinning": {
+      "en": "Thinning",
+      "bn": "পাতলা হয়ে যাওয়া"
+    },
+    "layer_skin": {
+      "en": "Skin",
+      "bn": "ত্বক"
+    },
+    "layer_skeleton": {
+      "en": "Skeleton",
+      "bn": "কঙ্কাল"
+    },
+    "layer_muscles": {
+      "en": "Muscles",
+      "bn": "পেশি"
+    },
+    "layer_arteries": {
+      "en": "Arteries",
+      "bn": "ধমনি"
+    },
+    "layer_veins": {
+      "en": "Veins",
+      "bn": "শিরা"
+    },
+    "layer_nerves": {
+      "en": "Nerves",
+      "bn": "স্নায়ু"
+    },
+    "layer_lymphatic": {
+      "en": "Lymphatics",
+      "bn": "লসিকাবাহিকা"
+    },
+    "layer_organs": {
+      "en": "Organs",
+      "bn": "অঙ্গ"
+    },
+    "scenario_rest": {
+      "en": "Resting",
+      "bn": "বিশ্রাম"
+    },
+    "scenario_walk": {
+      "en": "Walking",
+      "bn": "হাঁটা"
+    },
+    "scenario_run": {
+      "en": "Running",
+      "bn": "দৌড়ানো"
+    },
+    "scenario_eat": {
+      "en": "Eating a meal",
+      "bn": "খাবার খাওয়া"
+    },
+    "scenario_sleep": {
+      "en": "Sleeping",
+      "bn": "ঘুম"
+    },
+    "scenario_smoking": {
+      "en": "Smoking",
+      "bn": "ধূমপান"
+    },
+    "scenario_stress": {
+      "en": "Stress",
+      "bn": "মানসিক চাপ"
+    },
+    "scenario_dehydrated": {
+      "en": "Dehydrated",
+      "bn": "পানিশূন্যতা"
+    },
+    "vital_heart_rate": {
+      "en": "Heart rate",
+      "bn": "হৃৎস্পন্দন"
+    },
+    "vital_respiratory_rate": {
+      "en": "Breathing rate",
+      "bn": "শ্বাসের হার"
+    },
+    "vital_blood_pressure": {
+      "en": "Blood pressure",
+      "bn": "রক্তচাপ"
+    },
+    "vital_spo2": {
+      "en": "Blood oxygen (SpO₂)",
+      "bn": "রক্তে অক্সিজেন (SpO₂)"
+    },
+    "vital_glucose": {
+      "en": "Blood glucose",
+      "bn": "রক্তে গ্লুকোজ"
+    },
+    "vital_core_temperature": {
+      "en": "Core temperature",
+      "bn": "দেহের তাপমাত্রা"
+    },
+    "vital_digestion_phase": {
+      "en": "Digestion",
+      "bn": "পরিপাকের ধাপ"
+    },
+    "vital_bladder_fill": {
+      "en": "Bladder",
+      "bn": "মূত্রথলি"
+    },
+    "vital_adrenaline": {
+      "en": "Adrenaline",
+      "bn": "অ্যাড্রিনালিন"
+    },
+    "vital_insulin": {
+      "en": "Insulin",
+      "bn": "ইনসুলিন"
+    },
+    "vital_systolic": {
+      "en": "Systolic",
+      "bn": "সিস্টোলিক"
+    },
+    "vital_diastolic": {
+      "en": "Diastolic",
+      "bn": "ডায়াস্টোলিক"
+    },
+    "unit_beats_per_minute": {
+      "en": "beats per minute",
+      "bn": "স্পন্দন/মিনিট"
+    },
+    "unit_breaths_per_minute": {
+      "en": "breaths per minute",
+      "bn": "শ্বাস/মিনিট"
+    },
+    "unit_mmhg": {
+      "en": "mmHg",
+      "bn": "mmHg"
+    },
+    "unit_mg_dl": {
+      "en": "mg/dL",
+      "bn": "mg/dL"
+    },
+    "unit_celsius": {
+      "en": "°C",
+      "bn": "°C"
+    },
+    "unit_millilitre": {
+      "en": "Millilitre (mL)",
+      "bn": "মিলিলিটার (মিলি)"
+    },
+    "unit_litre": {
+      "en": "Litre (L)",
+      "bn": "লিটার"
+    },
+    "unit_gram": {
+      "en": "Gram (g)",
+      "bn": "গ্রাম"
+    },
+    "unit_kilogram": {
+      "en": "Kilogram (kg)",
+      "bn": "কিলোগ্রাম (কেজি)"
+    },
+    "unit_centimetre": {
+      "en": "Centimetre (cm)",
+      "bn": "সেন্টিমিটার (সেমি)"
+    },
+    "unit_millimetre": {
+      "en": "Millimetre (mm)",
+      "bn": "মিলিমিটার (মিমি)"
+    },
+    "unit_second": {
+      "en": "Second",
+      "bn": "সেকেন্ড"
+    },
+    "unit_minute": {
+      "en": "Minute",
+      "bn": "মিনিট"
+    },
+    "unit_hour": {
+      "en": "Hour",
+      "bn": "ঘণ্টা"
+    },
+    "unit_day": {
+      "en": "Day",
+      "bn": "দিন"
+    },
+    "swallow_reflex": {
+      "en": "Swallowing reflex",
+      "bn": "গেলার প্রতিবর্ত"
+    },
+    "cough_reflex": {
+      "en": "Cough reflex",
+      "bn": "কাশির প্রতিবর্ত"
+    },
+    "urge_to_urinate": {
+      "en": "Urge to urinate",
+      "bn": "প্রস্রাবের বেগ"
+    },
+    "glucose_peak": {
+      "en": "Blood glucose peak",
+      "bn": "রক্তে গ্লুকোজের সর্বোচ্চ মাত্রা"
+    },
+    "fight_or_flight": {
+      "en": "Fight or flight",
+      "bn": "লড়াই বা পলায়ন সাড়া"
+    },
+    "dashboard": {
+      "en": "Dashboard",
+      "bn": "ড্যাশবোর্ড"
+    },
+    "explore": {
+      "en": "Explore",
+      "bn": "অন্বেষণ"
+    },
+    "atlas": {
+      "en": "Body atlas",
+      "bn": "দেহ অ্যাটলাস"
+    },
+    "living_body": {
+      "en": "Living body",
+      "bn": "জীবন্ত দেহ"
+    },
+    "lesson": {
+      "en": "Lesson",
+      "bn": "পাঠ"
+    },
+    "lesson_step": {
+      "en": "Step",
+      "bn": "ধাপ"
+    },
+    "quiz": {
+      "en": "Quiz",
+      "bn": "কুইজ"
+    },
+    "practice": {
+      "en": "Practice",
+      "bn": "অনুশীলন"
+    },
+    "exam": {
+      "en": "Exam",
+      "bn": "পরীক্ষা"
+    },
+    "mock_exam": {
+      "en": "Mock exam",
+      "bn": "মডেল টেস্ট"
+    },
+    "question": {
+      "en": "Question",
+      "bn": "প্রশ্ন"
+    },
+    "answer": {
+      "en": "Answer",
+      "bn": "উত্তর"
+    },
+    "option": {
+      "en": "Option",
+      "bn": "বিকল্প"
+    },
+    "multiple_choice": {
+      "en": "Multiple choice",
+      "bn": "বহুনির্বাচনি"
+    },
+    "short_answer": {
+      "en": "Short answer",
+      "bn": "সংক্ষিপ্ত উত্তর"
+    },
+    "spatial_question": {
+      "en": "Find it on the model",
+      "bn": "মডেলে খুঁজে বের করুন"
+    },
+    "correct": {
+      "en": "Correct",
+      "bn": "সঠিক"
+    },
+    "incorrect": {
+      "en": "Incorrect",
+      "bn": "ভুল"
+    },
+    "explanation": {
+      "en": "Explanation",
+      "bn": "ব্যাখ্যা"
+    },
+    "hint": {
+      "en": "Hint",
+      "bn": "ইঙ্গিত"
+    },
+    "score": {
+      "en": "Score",
+      "bn": "স্কোর",
+      "alt": "প্রাপ্ত নম্বর"
+    },
+    "marks": {
+      "en": "Marks",
+      "bn": "নম্বর"
+    },
+    "pass": {
+      "en": "Pass",
+      "bn": "উত্তীর্ণ"
+    },
+    "fail": {
+      "en": "Fail",
+      "bn": "অনুত্তীর্ণ"
+    },
+    "pass_mark": {
+      "en": "Pass mark",
+      "bn": "পাস নম্বর"
+    },
+    "attempt": {
+      "en": "Attempt",
+      "bn": "প্রচেষ্টা"
+    },
+    "time_limit": {
+      "en": "Time limit",
+      "bn": "সময়সীমা"
+    },
+    "time_remaining": {
+      "en": "Time remaining",
+      "bn": "বাকি সময়"
+    },
+    "submit": {
+      "en": "Submit",
+      "bn": "জমা দিন"
+    },
+    "start": {
+      "en": "Start",
+      "bn": "শুরু করুন"
+    },
+    "continue": {
+      "en": "Continue",
+      "bn": "চালিয়ে যান"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরবর্তী"
+    },
+    "previous": {
+      "en": "Previous",
+      "bn": "আগের"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "finish": {
+      "en": "Finish",
+      "bn": "শেষ করুন"
+    },
+    "results": {
+      "en": "Results",
+      "bn": "ফলাফল"
+    },
+    "progress": {
+      "en": "Progress",
+      "bn": "অগ্রগতি"
+    },
+    "mastery": {
+      "en": "Mastery",
+      "bn": "দক্ষতা"
+    },
+    "mastered": {
+      "en": "Mastered",
+      "bn": "আয়ত্ত হয়েছে"
+    },
+    "streak": {
+      "en": "Streak",
+      "bn": "টানা দিন",
+      "alt": "ধারাবাহিকতা"
+    },
+    "flashcard": {
+      "en": "Flashcard",
+      "bn": "ফ্ল্যাশকার্ড"
+    },
+    "review": {
+      "en": "Review",
+      "bn": "পুনরালোচনা"
+    },
+    "due_for_review": {
+      "en": "Due for review",
+      "bn": "পুনরালোচনার সময় হয়েছে"
+    },
+    "spaced_repetition": {
+      "en": "Spaced repetition",
+      "bn": "বিরতি দিয়ে পুনরাবৃত্তি"
+    },
+    "certificate": {
+      "en": "Certificate",
+      "bn": "সনদ",
+      "alt": "সার্টিফিকেট"
+    },
+    "achievement": {
+      "en": "Achievement",
+      "bn": "অর্জন"
+    },
+    "badge": {
+      "en": "Badge",
+      "bn": "ব্যাজ"
+    },
+    "level": {
+      "en": "Level",
+      "bn": "স্তর"
+    },
+    "xp": {
+      "en": "XP",
+      "bn": "XP"
+    },
+    "mission": {
+      "en": "Mission",
+      "bn": "মিশন"
+    },
+    "simulation": {
+      "en": "Simulation",
+      "bn": "সিমুলেশন"
+    },
+    "tutor": {
+      "en": "Tutor",
+      "bn": "টিউটর"
+    },
+    "ask_tutor": {
+      "en": "Ask the tutor",
+      "bn": "টিউটরকে জিজ্ঞেস করুন"
+    },
+    "difficulty": {
+      "en": "Difficulty",
+      "bn": "কাঠিন্য"
+    },
+    "difficulty_easy": {
+      "en": "Easy",
+      "bn": "সহজ"
+    },
+    "difficulty_medium": {
+      "en": "Medium",
+      "bn": "মাঝারি"
+    },
+    "difficulty_hard": {
+      "en": "Hard",
+      "bn": "কঠিন"
+    },
+    "key_facts": {
+      "en": "Key facts",
+      "bn": "মূল তথ্য"
+    },
+    "did_you_know": {
+      "en": "Did you know?",
+      "bn": "আপনি কি জানেন?"
+    },
+    "function": {
+      "en": "Function",
+      "bn": "কাজ"
+    },
+    "location": {
+      "en": "Location",
+      "bn": "অবস্থান"
+    },
+    "description": {
+      "en": "Description",
+      "bn": "বিবরণ"
+    },
+    "medical_importance": {
+      "en": "Medical importance",
+      "bn": "চিকিৎসাবিজ্ঞানে গুরুত্ব"
+    },
+    "how_it_works": {
+      "en": "How it works",
+      "bn": "কীভাবে কাজ করে"
+    },
+    "what_it_needs": {
+      "en": "What it needs",
+      "bn": "এর যা প্রয়োজন"
+    },
+    "what_harms_it": {
+      "en": "What harms it",
+      "bn": "যা এর ক্ষতি করে"
+    },
+    "how_it_communicates": {
+      "en": "How it talks to other parts",
+      "bn": "অন্য অঙ্গের সঙ্গে যোগাযোগ"
+    },
+    "daily_numbers": {
+      "en": "A day in numbers",
+      "bn": "এক দিনের হিসাব"
+    },
+    "listen": {
+      "en": "Listen",
+      "bn": "শুনুন"
+    },
+    "narration": {
+      "en": "Narration",
+      "bn": "বর্ণনা"
+    },
+    "captions": {
+      "en": "Captions",
+      "bn": "ক্যাপশন"
+    },
+    "no_bangla_voice": {
+      "en": "No Bangla voice on this device",
+      "bn": "এই ডিভাইসে বাংলা কণ্ঠস্বর নেই"
+    },
+    "compare": {
+      "en": "Compare",
+      "bn": "তুলনা করুন"
+    },
+    "isolate": {
+      "en": "Isolate",
+      "bn": "আলাদা করে দেখুন"
+    },
+    "show_all": {
+      "en": "Show all",
+      "bn": "সব দেখান"
+    },
+    "hide": {
+      "en": "Hide",
+      "bn": "লুকান"
+    },
+    "labels": {
+      "en": "Labels",
+      "bn": "লেবেল"
+    },
+    "rotate": {
+      "en": "Rotate",
+      "bn": "ঘোরান"
+    },
+    "zoom": {
+      "en": "Zoom",
+      "bn": "জুম"
+    },
+    "reset_view": {
+      "en": "Reset view",
+      "bn": "দৃশ্য আগের মতো করুন"
+    },
+    "xray": {
+      "en": "X-ray view",
+      "bn": "এক্স-রে দৃশ্য"
+    },
+    "play": {
+      "en": "Play",
+      "bn": "চালু করুন"
+    },
+    "pause": {
+      "en": "Pause",
+      "bn": "থামান"
+    },
+    "speed": {
+      "en": "Speed",
+      "bn": "গতি"
+    },
+    "search": {
+      "en": "Search",
+      "bn": "খুঁজুন"
+    },
+    "filter": {
+      "en": "Filter",
+      "bn": "ফিল্টার"
+    },
+    "language": {
+      "en": "Language",
+      "bn": "ভাষা"
+    },
+    "settings": {
+      "en": "Settings",
+      "bn": "সেটিংস"
+    },
+    "loading": {
+      "en": "Loading…",
+      "bn": "লোড হচ্ছে…"
+    },
+    "coming_soon": {
+      "en": "Coming soon",
+      "bn": "শিগগিরই আসছে"
+    },
+    "proctoring": {
+      "en": "Proctoring",
+      "bn": "পরীক্ষা তদারকি"
+    },
+    "integrity": {
+      "en": "Exam integrity",
+      "bn": "পরীক্ষার সততা"
+    },
+    "integrity_warning": {
+      "en": "Integrity warning",
+      "bn": "সততা-বিষয়ক সতর্কতা"
+    },
+    "tab_switch": {
+      "en": "Tab switch",
+      "bn": "ট্যাব বদল"
+    },
+    "fullscreen": {
+      "en": "Full screen",
+      "bn": "পূর্ণ পর্দা"
+    },
+    "student": {
+      "en": "Student",
+      "bn": "শিক্ষার্থী"
+    },
+    "teacher": {
+      "en": "Teacher",
+      "bn": "শিক্ষক"
+    },
+    "class_level": {
+      "en": "Class",
+      "bn": "শ্রেণি"
+    },
+    "attribution": {
+      "en": "Attribution",
+      "bn": "স্বীকৃতি"
+    },
+    "licence": {
+      "en": "Licence",
+      "bn": "লাইসেন্স"
+    },
+    "model_3d": {
+      "en": "3D model",
+      "bn": "ত্রিমাত্রিক মডেল"
+    },
+    "sternum": {
+      "en": "Sternum (breastbone)",
+      "bn": "স্টার্নাম",
+      "alt": "বুকের হাড়",
+      "showEnglish": true,
+      "avoid": [
+        "বক্ষাস্থি"
+      ]
+    },
+    "clavicle": {
+      "en": "Clavicle (collarbone)",
+      "bn": "কণ্ঠাস্থি",
+      "showEnglish": true
+    },
+    "hip_bone": {
+      "en": "Hip bone",
+      "bn": "শ্রোণি-অস্থি",
+      "showEnglish": true
+    },
+    "bone_marrow": {
+      "en": "Bone marrow",
+      "bn": "অস্থিমজ্জা",
+      "showEnglish": false
+    },
+    "suture": {
+      "en": "Suture (skull joint)",
+      "bn": "সেলাই",
+      "showEnglish": true
+    },
+    "fontanelle": {
+      "en": "Fontanelle",
+      "bn": "ফন্টানেল",
+      "showEnglish": true
+    },
+    "neurocranium": {
+      "en": "Neurocranium",
+      "bn": "মস্তিষ্ক-কোটর",
+      "showEnglish": true
+    },
+    "fibrocartilage": {
+      "en": "Fibrocartilage",
+      "bn": "তন্তুময় তরুণাস্থি",
+      "showEnglish": true
+    },
+    "hinge_joint": {
+      "en": "Hinge joint",
+      "bn": "কবজা-সন্ধি",
+      "showEnglish": true
+    },
+    "ball_and_socket_joint": {
+      "en": "Ball-and-socket joint",
+      "bn": "বল-কোটর সন্ধি",
+      "showEnglish": true
+    },
+    "pivot_joint": {
+      "en": "Pivot joint",
+      "bn": "পিভট সন্ধি",
+      "alt": "ঘূর্ণন-সন্ধি",
+      "showEnglish": true
+    },
+    "growth_plate": {
+      "en": "Growth plate",
+      "bn": "বৃদ্ধি-পাত",
+      "showEnglish": true
+    },
+    "incisor": {
+      "en": "Incisor",
+      "bn": "কৃন্তক দাঁত",
+      "showEnglish": true
+    },
+    "canine_tooth": {
+      "en": "Canine",
+      "bn": "ছেদক দাঁত",
+      "showEnglish": true
+    },
+    "premolar": {
+      "en": "Premolar",
+      "bn": "অগ্রপেষক দাঁত",
+      "showEnglish": true
+    },
+    "molar": {
+      "en": "Molar",
+      "bn": "পেষক দাঁত",
+      "showEnglish": true
+    },
+    "forearm": {
+      "en": "Forearm",
+      "bn": "প্রকোষ্ঠ",
+      "alt": "অগ্রবাহু",
+      "showEnglish": true
+    },
+    "cervical_vertebra": {
+      "en": "Cervical vertebra",
+      "bn": "গ্রীবা কশেরুকা",
+      "showEnglish": true,
+      "avoid": [
+        "গ্রীবাদেশীয় কশেরুকা",
+        "গ্রীবীয় কশেরুকা"
+      ]
+    },
+    "thoracic_vertebra": {
+      "en": "Thoracic vertebra",
+      "bn": "বক্ষীয় কশেরুকা",
+      "showEnglish": true,
+      "avoid": [
+        "বক্ষদেশীয় কশেরুকা"
+      ]
+    },
+    "lumbar_vertebra": {
+      "en": "Lumbar vertebra",
+      "bn": "কটি কশেরুকা",
+      "showEnglish": true,
+      "avoid": [
+        "কটিদেশীয় কশেরুকা"
+      ]
+    },
+    "adj_cervical": {
+      "en": "Cervical (of the neck)",
+      "bn": "গ্রীবীয়",
+      "showEnglish": false,
+      "avoid": [
+        "গ্রীবাদেশীয়"
+      ]
+    },
+    "adj_thoracic": {
+      "en": "Thoracic (of the chest)",
+      "bn": "বক্ষীয়",
+      "showEnglish": false,
+      "avoid": [
+        "বক্ষদেশীয়"
+      ]
+    },
+    "adj_lumbar": {
+      "en": "Lumbar (of the lower back)",
+      "bn": "কটিদেশীয়",
+      "showEnglish": false
+    },
+    "vertebral_canal": {
+      "en": "Vertebral canal",
+      "bn": "মেরুনালি",
+      "showEnglish": true,
+      "avoid": [
+        "কশেরুকা-নালি"
+      ]
+    },
+    "pelvic_region": {
+      "en": "Pelvic (region)",
+      "bn": "শ্রোণি",
+      "showEnglish": false
+    },
+    "pelvic_floor": {
+      "en": "Pelvic floor",
+      "bn": "শ্রোণিতল",
+      "showEnglish": true
+    },
+    "pubic_symphysis": {
+      "en": "Pubic symphysis",
+      "bn": "পিউবিক সিমফাইসিস",
+      "showEnglish": true
+    },
+    "sacrum": {
+      "en": "Sacrum",
+      "bn": "স্যাক্রাম",
+      "alt": "ত্রিকাস্থি",
+      "showEnglish": true
+    },
+    "skeletal_muscle": {
+      "en": "Skeletal muscle",
+      "bn": "কঙ্কালপেশি",
+      "alt": "ঐচ্ছিক পেশি",
+      "showEnglish": true,
+      "avoid": [
+        "কঙ্কাল-পেশি",
+        "কঙ্কাল পেশি"
+      ]
+    },
+    "smooth_muscle": {
+      "en": "Smooth muscle",
+      "bn": "মসৃণ পেশি",
+      "alt": "অনৈচ্ছিক পেশি",
+      "showEnglish": true
+    },
+    "cardiac_muscle": {
+      "en": "Cardiac muscle",
+      "bn": "হৃৎপেশি",
+      "showEnglish": true,
+      "avoid": [
+        "হৃদপেশি"
+      ]
+    },
+    "intercostal_muscles": {
+      "en": "Intercostal muscles",
+      "bn": "ইন্টারকোস্টাল পেশি",
+      "showEnglish": true
+    },
+    "stretch_receptor": {
+      "en": "Stretch receptor",
+      "bn": "টান-গ্রাহক",
+      "showEnglish": true
+    },
+    "knee_jerk_reflex": {
+      "en": "Knee-jerk reflex",
+      "bn": "হাঁটু-ঝাঁকুনি প্রতিবর্ত",
+      "showEnglish": true
+    },
+    "flexion": {
+      "en": "Flexion",
+      "bn": "ফ্লেক্সন (ভাঁজ করা)",
+      "showEnglish": true
+    },
+    "supination": {
+      "en": "Supination",
+      "bn": "সুপিনেশন",
+      "showEnglish": true
+    },
+    "opposition": {
+      "en": "Opposition (of the thumb)",
+      "bn": "অপোজিশন",
+      "showEnglish": true
+    },
+    "sarcopenia": {
+      "en": "Sarcopenia",
+      "bn": "সারকোপেনিয়া",
+      "showEnglish": true
+    },
+    "elastic": {
+      "en": "Elastic",
+      "bn": "স্থিতিস্থাপক",
+      "showEnglish": false
+    },
+    "cerebrum": {
+      "en": "Cerebrum",
+      "bn": "গুরুমস্তিষ্ক",
+      "showEnglish": true
+    },
+    "cerebellum": {
+      "en": "Cerebellum",
+      "bn": "লঘুমস্তিষ্ক",
+      "showEnglish": true
+    },
+    "brainstem": {
+      "en": "Brainstem",
+      "bn": "মস্তিষ্ককাণ্ড",
+      "showEnglish": true,
+      "avoid": [
+        "ব্রেনস্টেম",
+        "ব্রেইনস্টেম"
+      ]
+    },
+    "hemisphere": {
+      "en": "Hemisphere",
+      "bn": "গোলার্ধ",
+      "showEnglish": true
+    },
+    "cerebral_cortex": {
+      "en": "Cerebral cortex",
+      "bn": "সেরিব্রাল কর্টেক্স",
+      "showEnglish": true
+    },
+    "motor_cortex": {
+      "en": "Motor cortex",
+      "bn": "মোটর কর্টেক্স",
+      "showEnglish": true
+    },
+    "somatosensory_cortex": {
+      "en": "Somatosensory cortex",
+      "bn": "সোমাটোসেনসরি কর্টেক্স",
+      "showEnglish": true
+    },
+    "central_sulcus": {
+      "en": "Central sulcus",
+      "bn": "সেন্ট্রাল সালকাস",
+      "showEnglish": true
+    },
+    "lateral_sulcus": {
+      "en": "Lateral sulcus",
+      "bn": "পার্শ্বীয় খাঁজ",
+      "showEnglish": true
+    },
+    "hippocampus": {
+      "en": "Hippocampus",
+      "bn": "হিপোক্যাম্পাস",
+      "showEnglish": true
+    },
+    "brocas_area": {
+      "en": "Broca's area",
+      "bn": "ব্রোকা অঞ্চল",
+      "showEnglish": true
+    },
+    "wernickes_area": {
+      "en": "Wernicke's area",
+      "bn": "ভার্নিকে অঞ্চল",
+      "showEnglish": true
+    },
+    "hypothalamus": {
+      "en": "Hypothalamus",
+      "bn": "হাইপোথ্যালামাস",
+      "showEnglish": true
+    },
+    "epithalamus": {
+      "en": "Epithalamus",
+      "bn": "এপিথ্যালামাস",
+      "showEnglish": true
+    },
+    "pons": {
+      "en": "Pons",
+      "bn": "পনস",
+      "showEnglish": true
+    },
+    "meninges": {
+      "en": "Meninges",
+      "bn": "মেনিনজেস",
+      "showEnglish": true
+    },
+    "cerebrospinal_fluid": {
+      "en": "Cerebrospinal fluid (CSF)",
+      "bn": "সেরিব্রোস্পাইনাল তরল",
+      "showEnglish": true
+    },
+    "cerebral_aqueduct": {
+      "en": "Cerebral aqueduct",
+      "bn": "সেরিব্রাল অ্যাকুইডাক্ট",
+      "showEnglish": true
+    },
+    "grey_matter": {
+      "en": "Grey matter",
+      "bn": "ধূসর পদার্থ",
+      "showEnglish": true
+    },
+    "white_matter": {
+      "en": "White matter",
+      "bn": "শ্বেত পদার্থ",
+      "showEnglish": true
+    },
+    "dorsal_root": {
+      "en": "Dorsal root",
+      "bn": "পৃষ্ঠমূল",
+      "showEnglish": true
+    },
+    "ventral_root": {
+      "en": "Ventral root",
+      "bn": "অঙ্কমূল",
+      "showEnglish": true
+    },
+    "sensory_neuron": {
+      "en": "Sensory neuron",
+      "bn": "সংবেদী নিউরন",
+      "showEnglish": true
+    },
+    "motor_neuron": {
+      "en": "Motor neuron",
+      "bn": "মোটর নিউরন",
+      "showEnglish": true
+    },
+    "relay_neuron": {
+      "en": "Relay neuron",
+      "bn": "সংযোজক নিউরন",
+      "showEnglish": true
+    },
+    "reflex_arc": {
+      "en": "Reflex arc",
+      "bn": "প্রতিবর্ত চাপ",
+      "showEnglish": true
+    },
+    "myelin": {
+      "en": "Myelin",
+      "bn": "মায়েলিন",
+      "showEnglish": true
+    },
+    "axon": {
+      "en": "Axon",
+      "bn": "অ্যাক্সন",
+      "showEnglish": true
+    },
+    "autonomic": {
+      "en": "Autonomic",
+      "bn": "স্বয়ংক্রিয় (অটোনমিক)",
+      "showEnglish": true
+    },
+    "ganglion": {
+      "en": "Ganglion",
+      "bn": "স্নায়ুগ্রন্থি",
+      "showEnglish": true
+    },
+    "cranial_nerve": {
+      "en": "Cranial nerve",
+      "bn": "করোটি স্নায়ু",
+      "showEnglish": true,
+      "avoid": [
+        "করোটিক স্নায়ু"
+      ]
+    },
+    "spinal_nerve": {
+      "en": "Spinal nerve",
+      "bn": "সুষুম্না স্নায়ু",
+      "showEnglish": true
+    },
+    "olfactory_nerve": {
+      "en": "Olfactory nerve",
+      "bn": "ঘ্রাণ স্নায়ু",
+      "alt": "অলফ্যাক্টরি স্নায়ু",
+      "showEnglish": true
+    },
+    "phrenic_nerve": {
+      "en": "Phrenic nerve",
+      "bn": "ফ্রেনিক স্নায়ু",
+      "showEnglish": true
+    },
+    "vagus_nerve": {
+      "en": "Vagus nerve",
+      "bn": "ভেগাস স্নায়ু",
+      "showEnglish": true
+    },
+    "recurrent_laryngeal_nerve": {
+      "en": "Recurrent laryngeal nerve",
+      "bn": "রিকারেন্ট ল্যারিঞ্জিয়াল স্নায়ু",
+      "showEnglish": true
+    },
+    "suprachiasmatic_nucleus": {
+      "en": "Suprachiasmatic nucleus",
+      "bn": "সুপ্রাকায়াজম্যাটিক নিউক্লিয়াস",
+      "showEnglish": true
+    },
+    "body_clock": {
+      "en": "Body clock",
+      "bn": "দেহঘড়ি",
+      "showEnglish": false
+    },
+    "brain_sand": {
+      "en": "Brain sand",
+      "bn": "মস্তিষ্ক-বালি",
+      "showEnglish": true
+    },
+    "serotonin": {
+      "en": "Serotonin",
+      "bn": "সেরোটোনিন",
+      "showEnglish": true
+    },
+    "outer_ear": {
+      "en": "Outer ear",
+      "bn": "বহিঃকর্ণ",
+      "showEnglish": true
+    },
+    "middle_ear": {
+      "en": "Middle ear",
+      "bn": "মধ্যকর্ণ",
+      "showEnglish": true
+    },
+    "inner_ear": {
+      "en": "Inner ear",
+      "bn": "অন্তঃকর্ণ",
+      "showEnglish": true
+    },
+    "ossicles": {
+      "en": "Ear ossicles",
+      "bn": "কর্ণাস্থি",
+      "showEnglish": true
+    },
+    "oval_window": {
+      "en": "Oval window",
+      "bn": "ডিম্বাকার জানালা",
+      "showEnglish": true
+    },
+    "hair_cell": {
+      "en": "Hair cell",
+      "bn": "রোম কোষ",
+      "showEnglish": true
+    },
+    "organ_of_corti": {
+      "en": "Organ of Corti",
+      "bn": "কর্টির অঙ্গ",
+      "showEnglish": true
+    },
+    "taste_bud": {
+      "en": "Taste bud",
+      "bn": "স্বাদকোরক",
+      "showEnglish": true
+    },
+    "papilla": {
+      "en": "Papilla",
+      "bn": "প্যাপিলা",
+      "showEnglish": true
+    },
+    "umami": {
+      "en": "Umami",
+      "bn": "উমামি",
+      "showEnglish": true
+    },
+    "pupil": {
+      "en": "Pupil",
+      "bn": "তারারন্ধ্র",
+      "alt": "পিউপিল",
+      "showEnglish": true
+    },
+    "rod_cell": {
+      "en": "Rod cell",
+      "bn": "রড কোষ",
+      "showEnglish": true
+    },
+    "cone_cell": {
+      "en": "Cone cell",
+      "bn": "কোন কোষ",
+      "showEnglish": true
+    },
+    "fovea": {
+      "en": "Fovea",
+      "bn": "ফোভিয়া",
+      "showEnglish": true
+    },
+    "optic_disc": {
+      "en": "Optic disc",
+      "bn": "অপটিক ডিস্ক",
+      "showEnglish": true
+    },
+    "blind_spot": {
+      "en": "Blind spot",
+      "bn": "অন্ধবিন্দু",
+      "showEnglish": true
+    },
+    "orbit": {
+      "en": "Orbit (eye socket)",
+      "bn": "অক্ষিকোটর",
+      "alt": "চোখের কোটর",
+      "showEnglish": true
+    },
+    "ciliary_muscle": {
+      "en": "Ciliary muscle",
+      "bn": "সিলিয়ারি পেশি",
+      "showEnglish": true
+    },
+    "accommodation": {
+      "en": "Accommodation (focusing)",
+      "bn": "উপযোজন",
+      "showEnglish": true
+    },
+    "conjunctiva": {
+      "en": "Conjunctiva",
+      "bn": "কনজাংটিভা",
+      "showEnglish": true
+    },
+    "optic_chiasm": {
+      "en": "Optic chiasm",
+      "bn": "অপটিক কায়াজমা",
+      "showEnglish": true
+    },
+    "cilia": {
+      "en": "Cilia",
+      "bn": "সিলিয়া",
+      "showEnglish": true
+    },
+    "nasal_cavity": {
+      "en": "Nasal cavity",
+      "bn": "নাসাগহ্বর",
+      "showEnglish": true
+    },
+    "nasal_septum": {
+      "en": "Nasal septum",
+      "bn": "নাসাপর্দা",
+      "showEnglish": true
+    },
+    "nasal_cycle": {
+      "en": "Nasal cycle",
+      "bn": "নাসাচক্র",
+      "showEnglish": true
+    },
+    "olfactory_receptor": {
+      "en": "Olfactory receptor",
+      "bn": "ঘ্রাণ-গ্রাহক",
+      "showEnglish": true
+    },
+    "olfactory_epithelium": {
+      "en": "Olfactory epithelium",
+      "bn": "ঘ্রাণ-আবরণী",
+      "showEnglish": true
+    },
+    "pharynx": {
+      "en": "Pharynx",
+      "bn": "গলবিল",
+      "showEnglish": true
+    },
+    "nasopharynx": {
+      "en": "Nasopharynx",
+      "bn": "নাসাগলবিল",
+      "showEnglish": true
+    },
+    "soft_palate": {
+      "en": "Soft palate",
+      "bn": "কোমল তালু",
+      "showEnglish": true
+    },
+    "epiglottis": {
+      "en": "Epiglottis",
+      "bn": "এপিগ্লটিস",
+      "alt": "উপজিহ্বা",
+      "showEnglish": true
+    },
+    "glottis": {
+      "en": "Glottis",
+      "bn": "গ্লটিস",
+      "showEnglish": true
+    },
+    "adams_apple": {
+      "en": "Adam's apple",
+      "bn": "কণ্ঠমণি",
+      "showEnglish": false
+    },
+    "hyoid_bone": {
+      "en": "Hyoid bone",
+      "bn": "হাইঅয়েড অস্থি",
+      "showEnglish": true,
+      "avoid": [
+        "হায়োয়েড"
+      ]
+    },
+    "pleura": {
+      "en": "Pleura",
+      "bn": "প্লুরা",
+      "showEnglish": true
+    },
+    "bronchiole": {
+      "en": "Bronchiole",
+      "bn": "ব্রঙ্কিওল",
+      "showEnglish": true
+    },
+    "horizontal_fissure": {
+      "en": "Horizontal fissure",
+      "bn": "আনুভূমিক বিদার",
+      "showEnglish": true
+    },
+    "oblique_fissure": {
+      "en": "Oblique fissure",
+      "bn": "তির্যক বিদার",
+      "showEnglish": true
+    },
+    "hilum": {
+      "en": "Hilum",
+      "bn": "হাইলাম",
+      "showEnglish": true
+    },
+    "cardiac_notch": {
+      "en": "Cardiac notch",
+      "bn": "কার্ডিয়াক নচ",
+      "showEnglish": true
+    },
+    "lingula": {
+      "en": "Lingula",
+      "bn": "লিঙ্গুলা",
+      "showEnglish": true
+    },
+    "hiccup": {
+      "en": "Hiccup",
+      "bn": "হেঁচকি",
+      "showEnglish": false
+    },
+    "heimlich_manoeuvre": {
+      "en": "Heimlich manoeuvre",
+      "bn": "হাইমলিখ পদ্ধতি",
+      "showEnglish": true
+    },
+    "sa_node": {
+      "en": "Sinoatrial (SA) node",
+      "bn": "সাইনোঅ্যাট্রিয়াল নোড",
+      "showEnglish": true
+    },
+    "septum": {
+      "en": "Septum",
+      "bn": "সেপটাম",
+      "showEnglish": true
+    },
+    "tricuspid_valve": {
+      "en": "Tricuspid valve",
+      "bn": "ট্রাইকাসপিড কপাটিকা",
+      "showEnglish": true
+    },
+    "mitral_valve": {
+      "en": "Mitral valve",
+      "bn": "মাইট্রাল কপাটিকা",
+      "showEnglish": true
+    },
+    "aortic_valve": {
+      "en": "Aortic valve",
+      "bn": "অ্যাওর্টিক কপাটিকা",
+      "showEnglish": true
+    },
+    "pulmonary_valve": {
+      "en": "Pulmonary valve",
+      "bn": "পালমোনারি কপাটিকা",
+      "showEnglish": true
+    },
+    "coronary_sinus": {
+      "en": "Coronary sinus",
+      "bn": "করোনারি সাইনাস",
+      "showEnglish": true
+    },
+    "pulmonary_vein": {
+      "en": "Pulmonary vein",
+      "bn": "ফুসফুসীয় শিরা",
+      "showEnglish": true
+    },
+    "superior_vena_cava": {
+      "en": "Superior vena cava",
+      "bn": "ঊর্ধ্ব মহাশিরা",
+      "showEnglish": true
+    },
+    "inferior_vena_cava": {
+      "en": "Inferior vena cava",
+      "bn": "নিম্ন মহাশিরা",
+      "showEnglish": true
+    },
+    "pericardium": {
+      "en": "Pericardium",
+      "bn": "পেরিকার্ডিয়াম",
+      "showEnglish": true
+    },
+    "subclavian_vein": {
+      "en": "Subclavian vein",
+      "bn": "সাবক্ল্যাভিয়ান শিরা",
+      "showEnglish": true
+    },
+    "internal_jugular_vein": {
+      "en": "Internal jugular vein",
+      "bn": "অভ্যন্তরীণ জুগুলার শিরা",
+      "showEnglish": true
+    },
+    "brachial_artery": {
+      "en": "Brachial artery",
+      "bn": "ব্রাকিয়াল ধমনি",
+      "showEnglish": true
+    },
+    "radial_artery": {
+      "en": "Radial artery",
+      "bn": "রেডিয়াল ধমনি",
+      "showEnglish": true
+    },
+    "anp": {
+      "en": "Atrial natriuretic peptide (ANP)",
+      "bn": "এএনপি (ANP)",
+      "showEnglish": true
+    },
+    "angina": {
+      "en": "Angina",
+      "bn": "অ্যানজাইনা",
+      "showEnglish": true
+    },
+    "cardiomegaly": {
+      "en": "Cardiomegaly",
+      "bn": "কার্ডিওমেগালি",
+      "showEnglish": true
+    },
+    "cardiomyopathy": {
+      "en": "Cardiomyopathy",
+      "bn": "কার্ডিওমায়োপ্যাথি",
+      "showEnglish": true
+    },
+    "rheumatic_fever": {
+      "en": "Rheumatic fever",
+      "bn": "বাতজ্বর",
+      "alt": "রিউমাটিক ফিভার",
+      "showEnglish": true
+    },
+    "oxygen_rich": {
+      "en": "Oxygen-rich",
+      "bn": "অক্সিজেনসমৃদ্ধ",
+      "showEnglish": false,
+      "avoid": [
+        "অক্সিজেনযুক্ত"
+      ]
+    },
+    "red_pulp": {
+      "en": "Red pulp",
+      "bn": "লোহিত পাল্প",
+      "showEnglish": true,
+      "avoid": [
+        "লাল পাল্প"
+      ]
+    },
+    "white_pulp": {
+      "en": "White pulp",
+      "bn": "শ্বেত পাল্প",
+      "showEnglish": true,
+      "avoid": [
+        "সাদা পাল্প"
+      ]
+    },
+    "macrophage": {
+      "en": "Macrophage",
+      "bn": "ম্যাক্রোফেজ",
+      "showEnglish": true
+    },
+    "cortex": {
+      "en": "Cortex (outer layer)",
+      "bn": "কর্টেক্স",
+      "alt": "বহিঃস্তর",
+      "showEnglish": true
+    },
+    "medulla": {
+      "en": "Medulla (inner layer)",
+      "bn": "মেডুলা",
+      "alt": "অন্তঃস্তর",
+      "showEnglish": true
+    },
+    "hassalls_corpuscles": {
+      "en": "Hassall's corpuscles",
+      "bn": "হ্যাসালের কণিকা",
+      "showEnglish": true
+    },
+    "crypt": {
+      "en": "Crypt",
+      "bn": "ক্রিপ্ট",
+      "showEnglish": true
+    },
+    "waldeyers_ring": {
+      "en": "Waldeyer's ring",
+      "bn": "ওয়ালডেয়ারের বলয়",
+      "showEnglish": true
+    },
+    "chyle": {
+      "en": "Chyle",
+      "bn": "কাইল",
+      "showEnglish": true
+    },
+    "lacteal": {
+      "en": "Lacteal",
+      "bn": "ল্যাকটিয়াল",
+      "showEnglish": true
+    },
+    "mesentery": {
+      "en": "Mesentery",
+      "bn": "মেসেন্টারি",
+      "showEnglish": true
+    },
+    "kala_azar": {
+      "en": "Kala-azar",
+      "bn": "কালাজ্বর",
+      "showEnglish": true
+    },
+    "glandular_fever": {
+      "en": "Glandular fever",
+      "bn": "গ্ল্যান্ডুলার ফিভার",
+      "showEnglish": true
+    },
+    "splenomegaly": {
+      "en": "Splenomegaly",
+      "bn": "স্প্লিনোমেগালি",
+      "showEnglish": true
+    },
+    "splenic_infarction": {
+      "en": "Splenic infarction",
+      "bn": "প্লীহার ইনফার্কশন",
+      "showEnglish": true
+    },
+    "myasthenia_gravis": {
+      "en": "Myasthenia gravis",
+      "bn": "মায়াস্থেনিয়া গ্রাভিস",
+      "showEnglish": true
+    },
+    "thymoma": {
+      "en": "Thymoma",
+      "bn": "থাইমোমা",
+      "showEnglish": true
+    },
+    "thymic_involution": {
+      "en": "Thymic involution",
+      "bn": "থাইমাসের সংকোচন (ইনভল্যুশন)",
+      "showEnglish": true
+    },
+    "thymic_hyperplasia": {
+      "en": "Thymic hyperplasia",
+      "bn": "থাইমাসের হাইপারপ্লাসিয়া",
+      "showEnglish": true
+    },
+    "digeorge_syndrome": {
+      "en": "DiGeorge syndrome",
+      "bn": "ডিজর্জ সিনড্রোম",
+      "showEnglish": true
+    },
+    "quinsy": {
+      "en": "Peritonsillar abscess (quinsy)",
+      "bn": "টনসিলের পাশে ফোড়া (কোয়িনসি)",
+      "showEnglish": true
+    },
+    "tonsil_stones": {
+      "en": "Tonsil stones",
+      "bn": "টনসিল-পাথর (টনসিলোলিথ)",
+      "showEnglish": true
+    },
+    "diphtheria": {
+      "en": "Diphtheria",
+      "bn": "ডিপথেরিয়া",
+      "showEnglish": true
+    },
+    "hpv": {
+      "en": "Human papillomavirus (HPV)",
+      "bn": "এইচপিভি",
+      "showEnglish": true
+    },
+    "lymphoedema": {
+      "en": "Lymphoedema",
+      "bn": "লিম্ফিডিমা",
+      "showEnglish": true
+    },
+    "lymphatic_filariasis": {
+      "en": "Lymphatic filariasis",
+      "bn": "লিম্ফ্যাটিক ফাইলেরিয়াসিস",
+      "alt": "গোদ রোগ",
+      "showEnglish": true
+    },
+    "lymphadenopathy": {
+      "en": "Lymphadenopathy",
+      "bn": "লিম্ফাডেনোপ্যাথি",
+      "showEnglish": true
+    },
+    "hodgkin_lymphoma": {
+      "en": "Hodgkin lymphoma",
+      "bn": "হজকিন লিম্ফোমা",
+      "showEnglish": true
+    },
+    "alimentary_canal": {
+      "en": "Alimentary canal",
+      "bn": "পৌষ্টিকনালি",
+      "showEnglish": true
+    },
+    "rectum": {
+      "en": "Rectum",
+      "bn": "মলাশয়",
+      "showEnglish": true
+    },
+    "hepatocyte": {
+      "en": "Hepatocyte",
+      "bn": "যকৃৎকোষ",
+      "alt": "হেপাটোসাইট",
+      "showEnglish": true
+    },
+    "porta_hepatis": {
+      "en": "Porta hepatis",
+      "bn": "পোর্টা হেপাটিস",
+      "showEnglish": true
+    },
+    "portal_triad": {
+      "en": "Portal triad",
+      "bn": "পোর্টাল ত্রয়ী",
+      "showEnglish": true
+    },
+    "peritoneum": {
+      "en": "Peritoneum",
+      "bn": "পেরিটোনিয়াম",
+      "showEnglish": true
+    },
+    "lesser_omentum": {
+      "en": "Lesser omentum",
+      "bn": "লেসার ওমেন্টাম",
+      "showEnglish": true
+    },
+    "coeliac_trunk": {
+      "en": "Coeliac trunk",
+      "bn": "সিলিয়াক ট্রাঙ্ক",
+      "showEnglish": true
+    },
+    "superior_mesenteric_artery": {
+      "en": "Superior mesenteric artery",
+      "bn": "ঊর্ধ্ব মেসেন্টেরিক ধমনি",
+      "showEnglish": true
+    },
+    "superior_mesenteric_vein": {
+      "en": "Superior mesenteric vein",
+      "bn": "ঊর্ধ্ব মেসেন্টেরিক শিরা",
+      "showEnglish": true
+    },
+    "major_duodenal_papilla": {
+      "en": "Major duodenal papilla",
+      "bn": "বৃহৎ ডিওডেনাল প্যাপিলা",
+      "showEnglish": true
+    },
+    "minor_duodenal_papilla": {
+      "en": "Minor duodenal papilla",
+      "bn": "ক্ষুদ্র ডিওডেনাল প্যাপিলা",
+      "showEnglish": true
+    },
+    "hepatopancreatic_ampulla": {
+      "en": "Hepatopancreatic ampulla",
+      "bn": "হেপাটোপ্যানক্রিয়াটিক অ্যাম্পুলা",
+      "showEnglish": true
+    },
+    "splenorenal_ligament": {
+      "en": "Splenorenal ligament",
+      "bn": "স্প্লিনোরেনাল লিগামেন্ট",
+      "showEnglish": true
+    },
+    "microvilli": {
+      "en": "Microvilli",
+      "bn": "মাইক্রোভিলাই",
+      "showEnglish": true
+    },
+    "peyers_patches": {
+      "en": "Peyer's patches",
+      "bn": "পেয়ারস প্যাচ",
+      "showEnglish": true
+    },
+    "ileocaecal_valve": {
+      "en": "Ileocaecal valve",
+      "bn": "ইলিওসিকাল কপাটিকা",
+      "showEnglish": true
+    },
+    "haustra": {
+      "en": "Haustra",
+      "bn": "হস্ট্রা",
+      "showEnglish": true
+    },
+    "diverticula": {
+      "en": "Diverticula",
+      "bn": "ডাইভার্টিকুলা",
+      "showEnglish": true
+    },
+    "intrinsic_factor": {
+      "en": "Intrinsic factor",
+      "bn": "ইনট্রিনসিক ফ্যাক্টর",
+      "showEnglish": true
+    },
+    "bile_salts": {
+      "en": "Bile salts",
+      "bn": "পিত্তলবণ",
+      "showEnglish": true
+    },
+    "bilirubin": {
+      "en": "Bilirubin",
+      "bn": "বিলিরুবিন",
+      "showEnglish": true
+    },
+    "emulsification": {
+      "en": "Emulsification",
+      "bn": "অবদ্রবণ (ইমালসিফিকেশন)",
+      "showEnglish": true
+    },
+    "acinus": {
+      "en": "Acinus (plural acini)",
+      "bn": "অ্যাসিনাস",
+      "alt": "অ্যাসিনাই",
+      "showEnglish": true
+    },
+    "exocrine": {
+      "en": "Exocrine",
+      "bn": "বহিঃক্ষরা",
+      "showEnglish": true
+    },
+    "endocrine": {
+      "en": "Endocrine",
+      "bn": "অন্তঃক্ষরা",
+      "showEnglish": true
+    },
+    "beta_cell": {
+      "en": "Beta cell",
+      "bn": "বিটা কোষ",
+      "showEnglish": true
+    },
+    "alpha_cell": {
+      "en": "Alpha cell",
+      "bn": "আলফা কোষ",
+      "showEnglish": true
+    },
+    "protease": {
+      "en": "Protease",
+      "bn": "প্রোটিয়েজ",
+      "showEnglish": true
+    },
+    "bicarbonate": {
+      "en": "Bicarbonate",
+      "bn": "বাইকার্বোনেট",
+      "showEnglish": true
+    },
+    "secretin": {
+      "en": "Secretin",
+      "bn": "সিক্রেটিন",
+      "showEnglish": true
+    },
+    "cholecystokinin": {
+      "en": "Cholecystokinin (CCK)",
+      "bn": "কোলেসিস্টোকাইনিন",
+      "showEnglish": true
+    },
+    "ptyalin": {
+      "en": "Ptyalin",
+      "bn": "টায়ালিন",
+      "showEnglish": true
+    },
+    "starch": {
+      "en": "Starch",
+      "bn": "শ্বেতসার",
+      "showEnglish": true
+    },
+    "mucin": {
+      "en": "Mucin",
+      "bn": "মিউসিন",
+      "showEnglish": true
+    },
+    "lysozyme": {
+      "en": "Lysozyme",
+      "bn": "লাইসোজাইম",
+      "showEnglish": true
+    },
+    "diffusion": {
+      "en": "Diffusion",
+      "bn": "ব্যাপন",
+      "showEnglish": true
+    },
+    "osmosis": {
+      "en": "Osmosis",
+      "bn": "অভিস্রবণ",
+      "showEnglish": true
+    },
+    "heartburn": {
+      "en": "Heartburn",
+      "bn": "বুক জ্বালাপোড়া",
+      "showEnglish": false
+    },
+    "gerd": {
+      "en": "Gastro-oesophageal reflux disease (GORD)",
+      "bn": "গ্যাস্ট্রো-ইসোফেজিয়াল রিফ্লাক্স ডিজিজ",
+      "showEnglish": true
+    },
+    "barretts_oesophagus": {
+      "en": "Barrett's oesophagus",
+      "bn": "ব্যারেটস ইসোফেগাস",
+      "showEnglish": true
+    },
+    "varices": {
+      "en": "Varices",
+      "bn": "ভেরিক্স",
+      "showEnglish": true
+    },
+    "hiatus_hernia": {
+      "en": "Hiatus hernia",
+      "bn": "হায়াটাস হার্নিয়া",
+      "showEnglish": true
+    },
+    "mumps": {
+      "en": "Mumps",
+      "bn": "মাম্পস",
+      "showEnglish": true
+    },
+    "xerostomia": {
+      "en": "Dry mouth (xerostomia)",
+      "bn": "জেরোস্টোমিয়া",
+      "showEnglish": true
+    },
+    "detrusor": {
+      "en": "Detrusor muscle",
+      "bn": "ডিট্রুসর",
+      "showEnglish": true,
+      "avoid": [
+        "ডেট্রুসর"
+      ]
+    },
+    "urothelium": {
+      "en": "Urothelium",
+      "bn": "ইউরোথেলিয়াম",
+      "showEnglish": true
+    },
+    "urachus": {
+      "en": "Urachus",
+      "bn": "ইউরাকাস",
+      "showEnglish": true
+    },
+    "cystitis": {
+      "en": "Cystitis",
+      "bn": "সিস্টাইটিস",
+      "showEnglish": true
+    },
+    "aldosterone": {
+      "en": "Aldosterone",
+      "bn": "অ্যালডোস্টেরন",
+      "showEnglish": true
+    },
+    "renin": {
+      "en": "Renin",
+      "bn": "রেনিন",
+      "showEnglish": true
+    },
+    "angiotensin": {
+      "en": "Angiotensin",
+      "bn": "অ্যানজিওটেনসিন",
+      "showEnglish": true
+    },
+    "follicle": {
+      "en": "Follicle",
+      "bn": "ফলিকল",
+      "showEnglish": true,
+      "avoid": [
+        "ফলিকেল"
+      ]
+    },
+    "thyroglobulin": {
+      "en": "Thyroglobulin",
+      "bn": "থাইরোগ্লোবিউলিন",
+      "showEnglish": true,
+      "avoid": [
+        "থাইরোগ্লোবুলিন"
+      ]
+    },
+    "colloid": {
+      "en": "Colloid",
+      "bn": "কলয়েড",
+      "showEnglish": true
+    },
+    "tsh": {
+      "en": "Thyroid-stimulating hormone (TSH)",
+      "bn": "থাইরয়েড-উদ্দীপক হরমোন (TSH)",
+      "showEnglish": true
+    },
+    "t3": {
+      "en": "Triiodothyronine (T3)",
+      "bn": "ট্রাইআয়োডোথাইরোনিন (T3)",
+      "showEnglish": true
+    },
+    "calcitonin": {
+      "en": "Calcitonin",
+      "bn": "ক্যালসিটোনিন",
+      "showEnglish": true
+    },
+    "hashimotos_thyroiditis": {
+      "en": "Hashimoto's thyroiditis",
+      "bn": "হাশিমোটো থাইরয়েডাইটিস",
+      "showEnglish": true
+    },
+    "graves_disease": {
+      "en": "Graves' disease",
+      "bn": "গ্রেভস রোগ",
+      "showEnglish": true
+    },
+    "thyroid_nodule": {
+      "en": "Thyroid nodule",
+      "bn": "থাইরয়েড নডিউল (গুটি)",
+      "showEnglish": true
+    },
+    "noradrenaline": {
+      "en": "Noradrenaline",
+      "bn": "নরঅ্যাড্রিনালিন",
+      "showEnglish": true
+    },
+    "androgen": {
+      "en": "Androgen",
+      "bn": "অ্যান্ড্রোজেন",
+      "showEnglish": true
+    },
+    "acth": {
+      "en": "Adrenocorticotropic hormone (ACTH)",
+      "bn": "অ্যাড্রিনোকর্টিকোট্রপিক হরমোন (ACTH)",
+      "showEnglish": true
+    },
+    "addisons_disease": {
+      "en": "Addison's disease",
+      "bn": "অ্যাডিসন রোগ",
+      "showEnglish": true
+    },
+    "cushings_syndrome": {
+      "en": "Cushing's syndrome",
+      "bn": "কুশিং সিনড্রোম",
+      "showEnglish": true
+    },
+    "phaeochromocytoma": {
+      "en": "Phaeochromocytoma",
+      "bn": "ফিওক্রোমোসাইটোমা",
+      "showEnglish": true
+    },
+    "sella_turcica": {
+      "en": "Sella turcica",
+      "bn": "সেলা টারসিকা",
+      "showEnglish": true
+    },
+    "releasing_hormone": {
+      "en": "Releasing hormone",
+      "bn": "রিলিজিং হরমোন",
+      "showEnglish": true
+    },
+    "portal_system": {
+      "en": "Portal system",
+      "bn": "পোর্টাল ব্যবস্থা",
+      "showEnglish": true
+    },
+    "prolactin": {
+      "en": "Prolactin",
+      "bn": "প্রোল্যাকটিন",
+      "showEnglish": true
+    },
+    "oxytocin": {
+      "en": "Oxytocin",
+      "bn": "অক্সিটোসিন",
+      "showEnglish": true
+    },
+    "fsh": {
+      "en": "Follicle-stimulating hormone (FSH)",
+      "bn": "FSH",
+      "showEnglish": true
+    },
+    "lh": {
+      "en": "Luteinising hormone (LH)",
+      "bn": "LH",
+      "showEnglish": true
+    },
+    "diabetes_insipidus": {
+      "en": "Diabetes insipidus",
+      "bn": "ডায়াবেটিস ইনসিপিডাস",
+      "showEnglish": true
+    },
+    "pituitary_adenoma": {
+      "en": "Pituitary adenoma",
+      "bn": "পিটুইটারি অ্যাডেনোমা",
+      "showEnglish": true
+    },
+    "breast_milk": {
+      "en": "Breast milk",
+      "bn": "মাতৃদুগ্ধ",
+      "showEnglish": false
+    },
+    "osteoclast": {
+      "en": "Osteoclast",
+      "bn": "অস্টিওক্লাস্ট",
+      "showEnglish": true
+    },
+    "osteoblast": {
+      "en": "Osteoblast",
+      "bn": "অস্টিওব্লাস্ট",
+      "showEnglish": true
+    },
+    "calcitriol": {
+      "en": "Calcitriol",
+      "bn": "ক্যালসিট্রায়োল",
+      "showEnglish": true
+    },
+    "tetany": {
+      "en": "Tetany",
+      "bn": "টিটানি",
+      "showEnglish": true
+    },
+    "osteomalacia": {
+      "en": "Osteomalacia",
+      "bn": "অস্টিওম্যালাসিয়া",
+      "showEnglish": true
+    },
+    "hyperparathyroidism": {
+      "en": "Hyperparathyroidism",
+      "bn": "হাইপারপ্যারাথাইরয়েডিজম",
+      "showEnglish": true
+    },
+    "hypoparathyroidism": {
+      "en": "Hypoparathyroidism",
+      "bn": "হাইপোপ্যারাথাইরয়েডিজম",
+      "showEnglish": true
+    },
+    "jet_lag": {
+      "en": "Jet lag",
+      "bn": "জেট ল্যাগ",
+      "showEnglish": false
+    },
+    "negative_feedback": {
+      "en": "Negative feedback",
+      "bn": "ঋণাত্মক ফিডব্যাক",
+      "showEnglish": true
+    },
+    "ovulation": {
+      "en": "Ovulation",
+      "bn": "ডিম্বস্ফোটন",
+      "showEnglish": true,
+      "avoid": [
+        "ওভুলেশন"
+      ]
+    },
+    "menopause": {
+      "en": "Menopause",
+      "bn": "রজোনিবৃত্তি",
+      "alt": "মেনোপজ",
+      "showEnglish": true,
+      "avoid": [
+        "রজঃনিবৃত্তি",
+        "ঋতুবন্ধ"
+      ]
+    },
+    "scrotum": {
+      "en": "Scrotum",
+      "bn": "অণ্ডথলি",
+      "showEnglish": true
+    },
+    "ductus_deferens": {
+      "en": "Ductus (vas) deferens",
+      "bn": "শুক্রনালি",
+      "showEnglish": true
+    },
+    "ejaculatory_duct": {
+      "en": "Ejaculatory duct",
+      "bn": "বীর্যস্খলন নালি",
+      "showEnglish": true
+    },
+    "semen": {
+      "en": "Semen",
+      "bn": "বীর্য",
+      "showEnglish": false
+    },
+    "ejaculation": {
+      "en": "Ejaculation",
+      "bn": "বীর্যপাত",
+      "showEnglish": false
+    },
+    "foreskin": {
+      "en": "Foreskin",
+      "bn": "অগ্রত্বক",
+      "showEnglish": true
+    },
+    "hymen": {
+      "en": "Hymen",
+      "bn": "সতীচ্ছদ",
+      "showEnglish": true
+    },
+    "erection": {
+      "en": "Erection",
+      "bn": "উত্থান",
+      "showEnglish": false
+    },
+    "erectile_tissue": {
+      "en": "Erectile tissue",
+      "bn": "উত্থানক্ষম টিস্যু",
+      "showEnglish": true
+    },
+    "labia": {
+      "en": "Labia",
+      "bn": "ভগোষ্ঠ",
+      "showEnglish": true
+    },
+    "spermatic_cord": {
+      "en": "Spermatic cord",
+      "bn": "শুক্ররজ্জু",
+      "showEnglish": true
+    },
+    "embryo": {
+      "en": "Embryo",
+      "bn": "ভ্রূণ",
+      "showEnglish": false
+    },
+    "implantation": {
+      "en": "Implantation",
+      "bn": "প্রোথিত হওয়া",
+      "showEnglish": true
+    },
+    "seminiferous_tubule": {
+      "en": "Seminiferous tubule",
+      "bn": "সেমিনিফেরাস নালিকা",
+      "showEnglish": true
+    },
+    "leydig_cell": {
+      "en": "Leydig cell",
+      "bn": "লেডিগ কোষ",
+      "showEnglish": true
+    },
+    "sertoli_cell": {
+      "en": "Sertoli cell",
+      "bn": "সার্টোলি কোষ",
+      "showEnglish": true
+    },
+    "lactobacillus": {
+      "en": "Lactobacillus",
+      "bn": "ল্যাকটোব্যাসিলাস",
+      "showEnglish": true
+    },
+    "smegma": {
+      "en": "Smegma",
+      "bn": "স্মেগমা",
+      "showEnglish": true
+    },
+    "salpingitis": {
+      "en": "Salpingitis",
+      "bn": "স্যালপিঞ্জাইটিস",
+      "showEnglish": true
+    },
+    "epididymitis": {
+      "en": "Epididymitis",
+      "bn": "এপিডিডাইমাইটিস",
+      "showEnglish": true
+    },
+    "prostatitis": {
+      "en": "Prostatitis",
+      "bn": "প্রোস্টেটাইটিস",
+      "showEnglish": true
+    },
+    "balanitis": {
+      "en": "Balanitis",
+      "bn": "ব্যালানাইটিস",
+      "showEnglish": true
+    },
+    "priapism": {
+      "en": "Priapism",
+      "bn": "প্রায়াপিজম",
+      "showEnglish": true
+    },
+    "keratin": {
+      "en": "Keratin",
+      "bn": "কেরাটিন",
+      "showEnglish": true
+    },
+    "melanin": {
+      "en": "Melanin",
+      "bn": "মেলানিন",
+      "showEnglish": true
+    },
+    "melanocyte": {
+      "en": "Melanocyte",
+      "bn": "মেলানোসাইট",
+      "showEnglish": true
+    },
+    "collagen": {
+      "en": "Collagen",
+      "bn": "কোলাজেন",
+      "showEnglish": true
+    },
+    "elastin": {
+      "en": "Elastin",
+      "bn": "ইলাস্টিন",
+      "showEnglish": true
+    },
+    "sebum": {
+      "en": "Sebum",
+      "bn": "সিবাম",
+      "showEnglish": true
+    },
+    "arrector_pili": {
+      "en": "Arrector pili muscle",
+      "bn": "অ্যারেক্টর পিলি পেশি",
+      "showEnglish": true
+    },
+    "melanoma": {
+      "en": "Melanoma",
+      "bn": "মেলানোমা",
+      "showEnglish": true
+    },
+    "leprosy": {
+      "en": "Leprosy",
+      "bn": "কুষ্ঠ",
+      "showEnglish": false
+    },
+    "diabetic_neuropathy": {
+      "en": "Diabetic neuropathy",
+      "bn": "ডায়াবেটিক নিউরোপ্যাথি",
+      "showEnglish": true
+    },
+    "diabetic_retinopathy": {
+      "en": "Diabetic retinopathy",
+      "bn": "ডায়াবেটিক রেটিনোপ্যাথি",
+      "showEnglish": true
+    },
+    "multiple_sclerosis": {
+      "en": "Multiple sclerosis",
+      "bn": "মাল্টিপল স্ক্লেরোসিস",
+      "showEnglish": true
+    },
+    "spina_bifida": {
+      "en": "Spina bifida",
+      "bn": "স্পাইনা বিফিডা",
+      "showEnglish": true
+    },
+    "leukoplakia": {
+      "en": "Leukoplakia",
+      "bn": "লিউকোপ্লাকিয়া",
+      "showEnglish": true
+    },
+    "glossitis": {
+      "en": "Glossitis",
+      "bn": "গ্লসাইটিস",
+      "showEnglish": true
+    },
+    "otosclerosis": {
+      "en": "Otosclerosis",
+      "bn": "অটোস্ক্লেরোসিস",
+      "showEnglish": true
+    },
+    "allergic_rhinitis": {
+      "en": "Allergic rhinitis",
+      "bn": "অ্যালার্জিক রাইনাইটিস",
+      "showEnglish": true
+    },
+    "epiglottitis": {
+      "en": "Epiglottitis",
+      "bn": "এপিগ্লটাইটিস",
+      "showEnglish": true
+    },
+    "vocal_fold_nodules": {
+      "en": "Vocal fold nodules",
+      "bn": "স্বররজ্জুর নডিউল",
+      "showEnglish": true
+    },
+    "learning_objective": {
+      "en": "Learning objective",
+      "bn": "শিখনফল",
+      "showEnglish": false
+    },
+    "knowledge_check": {
+      "en": "Knowledge check",
+      "bn": "জ্ঞান যাচাই",
+      "showEnglish": false
+    },
+    "reflection": {
+      "en": "Reflection prompt",
+      "bn": "ভেবে দেখুন",
+      "showEnglish": false
+    },
+    "status_draft": {
+      "en": "Draft",
+      "bn": "খসড়া",
+      "showEnglish": false
+    },
+    "status_published": {
+      "en": "Published",
+      "bn": "প্রকাশিত",
+      "showEnglish": false
+    },
+    "status_awaiting_review": {
+      "en": "Awaiting review",
+      "bn": "পর্যালোচনার অপেক্ষায়",
+      "showEnglish": false
+    },
+    "status_in_progress": {
+      "en": "In progress",
+      "bn": "চলমান",
+      "showEnglish": false
+    },
+    "status_completed": {
+      "en": "Completed",
+      "bn": "সম্পন্ন",
+      "showEnglish": false
+    },
+    "level_lower_secondary": {
+      "en": "Lower secondary (classes 6–8)",
+      "bn": "নিম্ন মাধ্যমিক",
+      "showEnglish": false
+    },
+    "level_secondary": {
+      "en": "Secondary (SSC)",
+      "bn": "মাধ্যমিক",
+      "showEnglish": false
+    },
+    "level_higher_secondary": {
+      "en": "Higher secondary (HSC)",
+      "bn": "উচ্চ মাধ্যমিক",
+      "showEnglish": false
+    },
+    "level_beginner": {
+      "en": "Beginner",
+      "bn": "প্রাথমিক",
+      "showEnglish": false
+    },
+    "level_intermediate": {
+      "en": "Intermediate",
+      "bn": "মাঝারি",
+      "showEnglish": false
+    },
+    "level_advanced": {
+      "en": "Advanced",
+      "bn": "উচ্চতর",
+      "showEnglish": false
+    },
+    "difficulty_level": {
+      "en": "Difficulty level",
+      "bn": "কাঠিন্য-স্তর",
+      "showEnglish": false
+    },
+    "relation_adjacent": {
+      "en": "Adjacent to",
+      "bn": "সংলগ্ন",
+      "showEnglish": false
+    },
+    "relation_part_of": {
+      "en": "Part of",
+      "bn": "যার অংশ",
+      "showEnglish": false
+    },
+    "relation_flows_into": {
+      "en": "Flows into",
+      "bn": "যেখানে প্রবাহিত হয়",
+      "showEnglish": false
+    },
+    "relation_contralateral": {
+      "en": "Contralateral counterpart",
+      "bn": "বিপরীত পাশের প্রতিরূপ",
+      "showEnglish": false
+    },
+    "mixed_review": {
+      "en": "Mixed review",
+      "bn": "মিশ্র পুনরালোচনা",
+      "showEnglish": false
+    },
+    "administrator": {
+      "en": "Administrator",
+      "bn": "প্রশাসক",
+      "showEnglish": false
+    },
+    "textbook": {
+      "en": "Textbook",
+      "bn": "পাঠ্যবই",
+      "showEnglish": false
+    },
+    "curriculum_material": {
+      "en": "Curriculum material",
+      "bn": "শিক্ষাক্রম-উপকরণ",
+      "showEnglish": false
+    },
+    "anatomical": {
+      "en": "Anatomical",
+      "bn": "শারীরস্থানিক",
+      "showEnglish": false
+    },
+    "anatomist": {
+      "en": "Anatomist",
+      "bn": "শারীরস্থানবিদ",
+      "showEnglish": false
+    },
+    "conversation": {
+      "en": "Conversation",
+      "bn": "কথোপকথন",
+      "showEnglish": false
+    },
+    "read_aloud": {
+      "en": "Read aloud",
+      "bn": "উচ্চস্বরে পড়া",
+      "showEnglish": false
+    },
+    "indexed_source": {
+      "en": "Indexed source",
+      "bn": "সূচিবদ্ধ উৎস",
+      "showEnglish": false
+    },
+    "agent_study_coach": {
+      "en": "Study coach",
+      "bn": "স্টাডি কোচ",
+      "showEnglish": false
+    },
+    "agent_quizmaster": {
+      "en": "Quizmaster",
+      "bn": "কুইজমাস্টার",
+      "showEnglish": false
+    },
+    "agent_examiner": {
+      "en": "Examiner",
+      "bn": "পরীক্ষক",
+      "showEnglish": false
+    },
+    "ai_study_room": {
+      "en": "AI study room",
+      "bn": "এআই পাঠকক্ষ",
+      "showEnglish": false
+    },
+    "integrity_event": {
+      "en": "Integrity event",
+      "bn": "সততা-বিষয়ক ঘটনা",
+      "showEnglish": false
+    },
+    "male": {
+      "en": "Male",
+      "bn": "পুরুষ",
+      "showEnglish": false
+    },
+    "female": {
+      "en": "Female",
+      "bn": "নারী",
+      "showEnglish": false
+    },
+    "skin_opacity": {
+      "en": "Skin opacity",
+      "bn": "ত্বকের অস্বচ্ছতা",
+      "showEnglish": false
+    },
+    "auto_rotate": {
+      "en": "Auto-rotate",
+      "bn": "নিজে থেকে ঘুরুক",
+      "showEnglish": false
+    },
+    "megabyte": {
+      "en": "Megabyte (MB)",
+      "bn": "মেগাবাইট",
+      "showEnglish": false
+    },
+    "exit_fullscreen": {
+      "en": "Exit full screen",
+      "bn": "পূর্ণ পর্দা থেকে বের হন",
+      "showEnglish": false
+    },
+    "organ_library": {
+      "en": "Organ library",
+      "bn": "অঙ্গ-লাইব্রেরি",
+      "showEnglish": false
+    },
+    "labelled_structure": {
+      "en": "Labelled structure",
+      "bn": "চিহ্নিত গঠন",
+      "showEnglish": false
+    },
+    "illustrative_model": {
+      "en": "Illustrative model",
+      "bn": "প্রতীকী মডেল",
+      "showEnglish": false
+    },
+    "cross_section": {
+      "en": "Cross-section",
+      "bn": "প্রস্থচ্ছেদ",
+      "showEnglish": false
+    },
+    "wireframe": {
+      "en": "Wireframe",
+      "bn": "ওয়্যারফ্রেম",
+      "showEnglish": false
+    },
+    "guided_tour": {
+      "en": "Guided tour",
+      "bn": "নির্দেশিত ভ্রমণ",
+      "showEnglish": false
+    },
+    "voice": {
+      "en": "Voice",
+      "bn": "কণ্ঠস্বর",
+      "showEnglish": false
+    },
+    "severity": {
+      "en": "Severity",
+      "bn": "তীব্রতা",
+      "showEnglish": false
+    },
+    "severity_mild": {
+      "en": "Mild",
+      "bn": "মৃদু",
+      "showEnglish": false
+    },
+    "severity_severe": {
+      "en": "Severe",
+      "bn": "তীব্র",
+      "showEnglish": false
+    },
+    "body_story": {
+      "en": "Body story",
+      "bn": "দেহের গল্প",
+      "showEnglish": false
+    }
+  }
+}

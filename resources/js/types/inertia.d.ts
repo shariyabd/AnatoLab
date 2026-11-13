@@ -35,5 +35,11 @@ declare module '@inertiajs/core' {
     flash: { success: string | null; error: string | null }
     /** Kept in step with the meta tag by app.ts; see HandleInertiaRequests. */
     csrfToken: string
+    /** Handover 19 (C3): the request's locale, chosen by SetLocale. */
+    locale: 'en' | 'bn'
+    /** Every locale the switcher offers. */
+    locales: { code: 'en' | 'bn'; label: string; nativeLabel: string }[]
+    /** Flat UI catalog for `locale`, English merged underneath. Read through useI18n(). */
+    messages: Record<string, string>
   }
 }

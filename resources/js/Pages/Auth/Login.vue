@@ -1,11 +1,37 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { UiButton, UiInput } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
+import AuthShell from './Partials/AuthShell.vue'
+
+/**
+ * Log in — handover 18, W2-PAGES-A.
+ *
+ * This is a showcase build, so the seeded demo student is offered up front
+ * (PlatformSeeder: student@anatolab.test / password). "Use the demo account"
+ * only fills the fields; the student still presses Log in, so nothing is
+ * submitted behind their back.
+ */
+const { t } = useI18n()
+
+const DEMO_EMAIL = 'student@anatolab.test'
+const DEMO_PASSWORD = 'password'
 
 const form = useForm({
   email: '',
   password: '',
   remember: false,
 })
+
+const hasErrors = computed(() => Object.keys(form.errors).length > 0)
+
+function useDemoAccount(): void {
+  form.email = DEMO_EMAIL
+  form.password = DEMO_PASSWORD
+  form.clearErrors()
+}
 
 function submit(): void {
   form.post('/login', {
@@ -15,81 +41,95 @@ function submit(): void {
 </script>
 
 <template>
-  <Head title="Log in" />
+  <Head :title="t('auth.login.meta_title')" />
 
-  <div class="mx-auto max-w-sm">
-    <h1 class="text-2xl font-semibold tracking-tight">Log in</h1>
+  <AuthShell
+    :title="t('auth.login.title')"
+    :lead="t('auth.login.lead')"
+    organ="heart"
+    :quote="t('auth.login.quote')"
+    :quote-by="t('auth.login.quote_by')"
+  >
+    <div
+      v-if="hasErrors"
+      role="alert"
+      class="mb-6 flex items-start gap-3 rounded-tile bg-[var(--color-danger-soft)] px-4 py-3 text-ui text-[var(--color-danger-ink)]"
+    >
+      <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+      <p>{{ t('auth.login.failed') }}</p>
+    </div>
 
-    <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
-      <div>
-        <label for="email" class="block text-sm font-medium">Email</label>
-        <input
-          id="email"
-          v-model="form.email"
-          type="email"
-          autocomplete="email"
-          required
-          :aria-invalid="Boolean(form.errors.email)"
-          :aria-describedby="form.errors.email ? 'email-error' : undefined"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
-        />
-        <p
-          v-if="form.errors.email"
-          id="email-error"
-          class="mt-1 text-sm text-[var(--color-danger)]"
-        >
-          {{ form.errors.email }}
-        </p>
-      </div>
+    <form class="space-y-5" novalidate @submit.prevent="submit">
+      <UiInput
+        id="email"
+        v-model="form.email"
+        :label="t('auth.login.email')"
+        type="email"
+        icon="user"
+        autocomplete="email"
+        required
+        size="lg"
+        :error="form.errors.email ?? null"
+      />
 
-      <div>
-        <label for="password" class="block text-sm font-medium">Password</label>
-        <input
-          id="password"
-          v-model="form.password"
-          type="password"
-          autocomplete="current-password"
-          required
-          :aria-invalid="Boolean(form.errors.password)"
-          :aria-describedby="form.errors.password ? 'password-error' : undefined"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
-        />
-        <p
-          v-if="form.errors.password"
-          id="password-error"
-          class="mt-1 text-sm text-[var(--color-danger)]"
-        >
-          {{ form.errors.password }}
-        </p>
-      </div>
+      <UiInput
+        id="password"
+        v-model="form.password"
+        :label="t('auth.login.password')"
+        type="password"
+        icon="lock"
+        autocomplete="current-password"
+        required
+        size="lg"
+        :error="form.errors.password ?? null"
+      />
 
       <!--
         The label is the target, not just the box: clicking anywhere in it
         toggles the checkbox, which is what carries this past SC 2.5.8's 24px
-        minimum. The box itself is sized up from the 13px browser default so it
-        is visible as a control rather than as punctuation.
+        minimum.
       -->
-      <label class="flex w-fit items-center gap-2 py-1 text-sm">
+      <label class="flex w-fit cursor-pointer items-center gap-2.5 py-1 text-ui">
         <input
           v-model="form.remember"
           type="checkbox"
-          class="h-[1.125rem] w-[1.125rem] accent-[var(--color-accent)]"
+          class="size-[1.125rem] accent-[var(--color-accent-strong)]"
         />
-        Remember me
+        {{ t('auth.login.remember') }}
       </label>
 
-      <button
-        type="submit"
-        :disabled="form.processing"
-        class="w-full rounded-md bg-[var(--color-accent)] px-4 py-2.5 font-medium text-[var(--color-accent-ink)] disabled:opacity-60"
-      >
-        {{ form.processing ? 'Logging in…' : 'Log in' }}
-      </button>
+      <UiButton type="submit" size="lg" block :loading="form.processing">
+        {{ form.processing ? t('auth.login.submitting') : t('auth.login.submit') }}
+      </UiButton>
     </form>
 
-    <p class="mt-6 text-sm text-[var(--color-ink-muted)]">
-      No account?
-      <Link href="/register" class="underline">Register</Link>
-    </p>
-  </div>
+    <div
+      class="mt-6 rounded-tile border border-[var(--color-note-edge)] bg-[var(--color-note)] px-4 py-3.5"
+      data-testid="demo-credentials"
+    >
+      <p class="flex items-center gap-2 text-ui font-medium">
+        <Icon name="sparkles" class="size-4 text-[var(--color-accent-strong)]" />
+        {{ t('auth.login.demo_title') }}
+      </p>
+      <p class="mt-1 text-[0.8125rem] text-[var(--color-ink-soft)]">
+        {{ t('auth.login.demo_body') }}
+        <span class="font-mono text-[var(--color-ink)]">{{ DEMO_EMAIL }}</span>
+        /
+        <span class="font-mono text-[var(--color-ink)]">{{ DEMO_PASSWORD }}</span>
+      </p>
+      <UiButton variant="secondary" size="sm" class="mt-3" icon="user" @click="useDemoAccount">
+        {{ t('auth.login.demo_use') }}
+      </UiButton>
+    </div>
+
+    <template #footer>
+      {{ t('auth.login.no_account') }}
+      <Link
+        href="/register"
+        class="font-medium text-[var(--color-accent-ink)] underline underline-offset-2"
+      >
+        {{ t('auth.login.create_one') }}
+      </Link>
+    </template>
+  </AuthShell>
 </template>

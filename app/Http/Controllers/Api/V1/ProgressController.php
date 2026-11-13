@@ -13,6 +13,7 @@ use App\Services\Progress\ProgressService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\App;
 
 /**
  * The three progress reads (docs/architecture.md §7).
@@ -45,6 +46,7 @@ final class ProgressController extends Controller
             $request->student(),
             CarbonImmutable::now(),
             $request->currentOrganSlug(),
+            App::getLocale(),
         ));
     }
 
@@ -69,6 +71,7 @@ final class ProgressController extends Controller
             $request->student(),
             CarbonImmutable::now(),
             $request->currentOrganSlug(),
+            App::getLocale(),
         );
 
         return $recommendation === null

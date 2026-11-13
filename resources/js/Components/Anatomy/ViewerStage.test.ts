@@ -155,7 +155,7 @@ describe('the callout', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve))
 
     const anchor = wrapper.get('.will-change-transform').element as HTMLElement
-    expect(anchor.style.opacity).toBe('0.35')
+    expect(anchor.style.opacity).toBe('0.9')
 
     wrapper.unmount()
   })
@@ -184,7 +184,7 @@ describe('failure paths', () => {
     wrapper.unmount()
   })
 
-  it('surfaces the viewer own account of a failed load', async () => {
+  it('explains a failed load in the reader’s language, by the viewer’s reason', async () => {
     const wrapper = mountStage()
 
     lastFakeViewer().emit('load:failed', {
@@ -193,7 +193,9 @@ describe('failure paths', () => {
     })
     await nextTick()
 
-    expect(wrapper.text()).toContain('The model for this organ is not available yet.')
+    // The viewer's own detail is English by contract (it never localises); the
+    // stage says the same thing from the catalog, keyed by the reason.
+    expect(wrapper.text()).toContain('The 3D model for this organ is not available.')
 
     wrapper.unmount()
   })
@@ -244,6 +246,103 @@ describe('commands', () => {
       isolate: 'Dimmed, not hidden.',
       layers: 'Wireframe only.',
     })
+
+    wrapper.unmount()
+  })
+})
+
+describe('degraded notices (handover 18)', () => {
+  it('drops a notice once the mode it describes is off', async () => {
+    const wrapper = mountStage()
+    const viewer = lastFakeViewer()
+
+    wrapper.vm.setLayer('wireframe')
+    viewer.emit('capability:degraded', { capability: 'layers', reason: 'Wireframe only.' })
+    wrapper.vm.setLayer('section')
+    viewer.emit('capability:degraded', { capability: 'crossSection', reason: 'Whole organ.' })
+    await nextTick()
+
+    // Section replaced wireframe, so only the cut's caveat still applies.
+    expect(wrapper.vm.degraded).toEqual({ crossSection: 'Whole organ.' })
+
+    wrapper.vm.setLayer('solid')
+    await nextTick()
+
+    expect(wrapper.vm.degraded).toEqual({})
+
+    wrapper.unmount()
+  })
+
+  it('drops the isolation notice when isolation is released, and all of them on an organ switch', async () => {
+    const wrapper = mountStage()
+    const viewer = lastFakeViewer()
+
+    wrapper.vm.toggleIsolate('str_left_ventricle')
+    viewer.emit('capability:degraded', { capability: 'isolate', reason: 'Dimmed.' })
+    viewer.emit('capability:degraded', { capability: 'animation', reason: 'Scripted.' })
+    await nextTick()
+
+    wrapper.vm.toggleIsolate('str_left_ventricle')
+    await nextTick()
+    expect(wrapper.vm.degraded).toEqual({ animation: 'Scripted.' })
+
+    await wrapper.setProps({ organ: LUNGS })
+    await nextTick()
+    expect(wrapper.vm.degraded).toEqual({})
+
+    wrapper.unmount()
+  })
+
+  it('lets the host dismiss one notice', async () => {
+    const wrapper = mountStage()
+
+    lastFakeViewer().emit('capability:degraded', { capability: 'animation', reason: 'Scripted.' })
+    await nextTick()
+    wrapper.vm.dismissDegraded('animation')
+
+    expect(wrapper.vm.degraded).toEqual({})
+
+    wrapper.unmount()
+  })
+})
+
+describe('view commands (handover 18)', () => {
+  it('mirrors the viewer’s own view state', async () => {
+    const wrapper = mountStage()
+
+    wrapper.vm.setLabelsVisible(true)
+    wrapper.vm.setCrossSection(true, { axis: 'z', offset: 0.25 })
+    await nextTick()
+
+    expect(wrapper.vm.labelsVisible).toBe(true)
+    expect(wrapper.vm.section).toEqual({ enabled: true, axis: 'z', offset: 0.25 })
+
+    wrapper.unmount()
+  })
+
+  it('tracks hidden structures and shows them all again', async () => {
+    const wrapper = mountStage()
+    const viewer = lastFakeViewer()
+
+    wrapper.vm.setStructureVisible('str_aorta', false)
+    wrapper.vm.setStructureVisible('str_right_atrium', false)
+    await nextTick()
+    expect(wrapper.vm.hiddenStructures).toEqual(['str_aorta', 'str_right_atrium'])
+
+    wrapper.vm.showAllStructures()
+    await nextTick()
+
+    expect(wrapper.vm.hiddenStructures).toEqual([])
+    expect(viewer.calls).toContain('setStructureVisible:str_aorta:true')
+
+    wrapper.unmount()
+  })
+
+  it('offers fullscreen only where the Fullscreen API exists', () => {
+    const wrapper = mountStage()
+
+    // jsdom has none, which is the iPhone Safari case: the rail hides the tool.
+    expect(wrapper.vm.canFullscreen).toBe(false)
 
     wrapper.unmount()
   })

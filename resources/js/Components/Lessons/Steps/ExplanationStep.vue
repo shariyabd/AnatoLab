@@ -8,10 +8,21 @@ const payload = props.step.payload as ExplanationPayload
 </script>
 
 <template>
-  <div class="space-y-5">
-    <section v-for="(block, index) in payload.blocks" :key="index" class="space-y-1.5">
-      <h3 v-if="block.heading" class="text-sm font-semibold">{{ block.heading }}</h3>
-      <p class="text-sm leading-relaxed">{{ block.body }}</p>
+  <div class="space-y-6">
+    <section
+      v-for="(block, index) in payload.blocks"
+      :key="index"
+      class="space-y-2 border-l-2 border-[var(--color-accent-soft)] pl-4"
+    >
+      <h3
+        v-if="block.heading"
+        class="font-display text-subtitle font-semibold text-[var(--color-ink)]"
+      >
+        {{ block.heading }}
+      </h3>
+      <p class="font-body text-[1.0625rem] leading-relaxed text-[var(--color-ink)]">
+        {{ block.body }}
+      </p>
     </section>
   </div>
 </template>

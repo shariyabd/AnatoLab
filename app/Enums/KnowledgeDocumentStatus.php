@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * Where a knowledge document is in the ingest pipeline
  * (docs/architecture.md §8.3).
@@ -16,20 +18,12 @@ namespace App\Enums;
  */
 enum KnowledgeDocumentStatus: string
 {
+    use TranslatesLabel;
+
     case Pending = 'pending';
     case Processing = 'processing';
     case Indexed = 'indexed';
     case Failed = 'failed';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Pending => 'Queued',
-            self::Processing => 'Processing',
-            self::Indexed => 'Indexed',
-            self::Failed => 'Failed',
-        };
-    }
 
     /**
      * Whether the pipeline is still expected to move this document on.

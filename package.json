@@ -12,6 +12,10 @@
         "format:check": "prettier --check resources/js resources/css scripts",
         "models:encode": "node scripts/encode-model.mjs",
         "models:verify": "node scripts/verify-models.mjs",
+        "models:thumbnails": "node scripts/render-thumbnails.mjs",
+        "models:bp3d": "node scripts/bp3d/build.mjs",
+        "models:bp3d:verify": "node scripts/bp3d/verify.mjs",
+        "i18n:lint-bn": "node scripts/i18n/lint-bn.mjs",
         "models:fixture": "node scripts/make-structure-fixture.mjs",
         "models:fixture:check": "node scripts/make-structure-fixture.mjs --check",
         "bundle:verify": "node scripts/verify-bundle.mjs"

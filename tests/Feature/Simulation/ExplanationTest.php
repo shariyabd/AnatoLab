@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Contracts\AIProviderInterface;
+use App\Infrastructure\AI\NullProvider;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\Organ;
@@ -157,4 +158,42 @@ it('labels every step as educational rather than diagnostic', function (): void 
     expect($notice)
         ->toContain('educational model')
         ->toContain('not a medical diagnosis');
+});
+
+it('uses the run\'s own numbers rather than an offline tutor card when no model is configured', function (): void {
+    explainableSimulation($this->organ, []);
+    app()->instance(AIProviderInterface::class, app(NullProvider::class));
+
+    $data = $this->postJson('/api/v1/simulations/explainable/event', ['actionId' => 'drop'])
+        ->assertOk()
+        ->json('data');
+
+    expect($data['explanationSource'])->toBe(SimulationStep::SOURCE_FALLBACK)
+        ->and($data['explanation'])->toContain('the simulated readings are output 0.6')
+        // Says what was done, not only where the numbers ended up.
+        ->and($data['explanation'])->toContain('output falls')
+        // The state label leads once; it is not repeated as an outcome.
+        ->and(substr_count(strtolower($data['explanation']), 'flow is reduced'))->toBe(1)
+        // Never the NullProvider's echo or placeholder text.
+        ->and($data['explanation'])->not->toContain('educational simulation of the')
+        ->and($data['explanation'])->not->toContain('placeholder');
+});
+
+it('explains a curated simulation fully with no model configured', function (): void {
+    explainableSimulation($this->organ, [
+        'baseline' => 'Blood leaves the ventricle normally.',
+        'sim.low_flow' => 'Less blood leaves the ventricle with each beat.',
+    ]);
+    app()->instance(AIProviderInterface::class, app(NullProvider::class));
+
+    $this->get('/simulations/explainable')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('step.explanation', 'Blood leaves the ventricle normally.')
+            ->where('step.explanationSource', SimulationStep::SOURCE_CURATED));
+
+    $this->postJson('/api/v1/simulations/explainable/event', ['actionId' => 'drop'])
+        ->assertOk()
+        ->assertJsonPath('data.explanation', 'Less blood leaves the ventricle with each beat.')
+        ->assertJsonPath('data.explanationSource', SimulationStep::SOURCE_CURATED);
 });

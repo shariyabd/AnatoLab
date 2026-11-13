@@ -1,6 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { UiButton, UiInput, UiSelect, type UiOption } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
+import AuthShell from './Partials/AuthShell.vue'
 
+/**
+ * Create an account — handover 18, W2-PAGES-A.
+ *
+ * The two preference selects arrive as server-built option lists
+ * (RegisteredUserController); nothing here decides what the levels are.
+ */
 interface Option {
   value: string
   label: string
@@ -11,6 +22,11 @@ const props = defineProps<{
   difficultyPreferences: Option[]
 }>()
 
+const { t } = useI18n()
+
+/** Mirrors the minimum in RegisterRequest. */
+const PASSWORD_MIN = 10
+
 const form = useForm({
   name: '',
   email: '',
@@ -20,6 +36,15 @@ const form = useForm({
   difficulty_preference: props.difficultyPreferences[0]?.value ?? '',
 })
 
+const educationOptions = computed<UiOption[]>(() =>
+  props.educationLevels.map((option) => ({ value: option.value, label: option.label })),
+)
+const difficultyOptions = computed<UiOption[]>(() =>
+  props.difficultyPreferences.map((option) => ({ value: option.value, label: option.label })),
+)
+
+const hasErrors = computed(() => Object.keys(form.errors).length > 0)
+
 function submit(): void {
   form.post('/register', {
     onFinish: () => form.reset('password', 'password_confirmation'),
@@ -28,128 +53,96 @@ function submit(): void {
 </script>
 
 <template>
-  <Head title="Register" />
+  <Head :title="t('auth.register.meta_title')" />
 
-  <div class="mx-auto max-w-sm">
-    <h1 class="text-2xl font-semibold tracking-tight">Create your account</h1>
+  <AuthShell
+    :title="t('auth.register.title')"
+    :lead="t('auth.register.lead')"
+    organ="brain"
+    :quote="t('auth.register.quote')"
+    :quote-by="t('auth.register.quote_by')"
+  >
+    <div
+      v-if="hasErrors"
+      role="alert"
+      class="mb-6 flex items-start gap-3 rounded-tile bg-[var(--color-danger-soft)] px-4 py-3 text-ui text-[var(--color-danger-ink)]"
+    >
+      <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+      <p>{{ t('auth.register.failed') }}</p>
+    </div>
 
-    <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
-      <div>
-        <label for="name" class="block text-sm font-medium">Name</label>
-        <input
-          id="name"
-          v-model="form.name"
-          type="text"
-          autocomplete="name"
-          required
-          :aria-invalid="Boolean(form.errors.name)"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
-        />
-        <p v-if="form.errors.name" class="mt-1 text-sm text-[var(--color-danger)]">
-          {{ form.errors.name }}
-        </p>
-      </div>
+    <form class="space-y-5" novalidate @submit.prevent="submit">
+      <UiInput
+        id="name"
+        v-model="form.name"
+        :label="t('auth.register.name')"
+        autocomplete="name"
+        required
+        :error="form.errors.name ?? null"
+      />
 
-      <div>
-        <label for="email" class="block text-sm font-medium">Email</label>
-        <input
-          id="email"
-          v-model="form.email"
-          type="email"
-          autocomplete="email"
-          required
-          :aria-invalid="Boolean(form.errors.email)"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
-        />
-        <p v-if="form.errors.email" class="mt-1 text-sm text-[var(--color-danger)]">
-          {{ form.errors.email }}
-        </p>
-      </div>
+      <UiInput
+        id="email"
+        v-model="form.email"
+        :label="t('auth.register.email')"
+        type="email"
+        autocomplete="email"
+        required
+        :error="form.errors.email ?? null"
+      />
 
-      <div>
-        <label for="education_level" class="block text-sm font-medium">Education level</label>
-        <select
+      <div class="grid gap-5 sm:grid-cols-2">
+        <UiSelect
           id="education_level"
           v-model="form.education_level"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
-        >
-          <option v-for="option in educationLevels" :key="option.value" :value="option.value">
-            {{ option.label }}
-          </option>
-        </select>
-        <p v-if="form.errors.education_level" class="mt-1 text-sm text-[var(--color-danger)]">
-          {{ form.errors.education_level }}
-        </p>
-      </div>
-
-      <div>
-        <label for="difficulty_preference" class="block text-sm font-medium">
-          Question difficulty
-        </label>
-        <select
+          :label="t('auth.register.education_level')"
+          :options="educationOptions"
+          :error="form.errors.education_level ?? null"
+        />
+        <UiSelect
           id="difficulty_preference"
           v-model="form.difficulty_preference"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
-        >
-          <option v-for="option in difficultyPreferences" :key="option.value" :value="option.value">
-            {{ option.label }}
-          </option>
-        </select>
-        <p v-if="form.errors.difficulty_preference" class="mt-1 text-sm text-[var(--color-danger)]">
-          {{ form.errors.difficulty_preference }}
-        </p>
+          :label="t('auth.register.difficulty')"
+          :options="difficultyOptions"
+          :error="form.errors.difficulty_preference ?? null"
+        />
       </div>
 
-      <div>
-        <label for="password" class="block text-sm font-medium">Password</label>
-        <input
+      <div class="grid gap-5 sm:grid-cols-2">
+        <UiInput
           id="password"
           v-model="form.password"
+          :label="t('auth.register.password')"
           type="password"
           autocomplete="new-password"
           required
-          :aria-invalid="Boolean(form.errors.password)"
-          :aria-describedby="form.errors.password ? 'password-error' : 'password-hint'"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
+          :hint="t('auth.register.password_hint', { count: PASSWORD_MIN })"
+          :error="form.errors.password ?? null"
         />
-        <p id="password-hint" class="mt-1 text-sm text-[var(--color-ink-muted)]">
-          At least 10 characters.
-        </p>
-        <p
-          v-if="form.errors.password"
-          id="password-error"
-          class="mt-1 text-sm text-[var(--color-danger)]"
-        >
-          {{ form.errors.password }}
-        </p>
-      </div>
-
-      <div>
-        <label for="password_confirmation" class="block text-sm font-medium">
-          Confirm password
-        </label>
-        <input
+        <UiInput
           id="password_confirmation"
           v-model="form.password_confirmation"
+          :label="t('auth.register.password_confirm')"
           type="password"
           autocomplete="new-password"
           required
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2"
+          :error="form.errors.password_confirmation ?? null"
         />
       </div>
 
-      <button
-        type="submit"
-        :disabled="form.processing"
-        class="w-full rounded-md bg-[var(--color-accent)] px-4 py-2.5 font-medium text-[var(--color-accent-ink)] disabled:opacity-60"
-      >
-        {{ form.processing ? 'Creating account…' : 'Create account' }}
-      </button>
+      <UiButton type="submit" size="lg" block :loading="form.processing">
+        {{ form.processing ? t('auth.register.submitting') : t('auth.register.submit') }}
+      </UiButton>
     </form>
 
-    <p class="mt-6 text-sm text-[var(--color-ink-muted)]">
-      Already registered?
-      <Link href="/login" class="underline">Log in</Link>
-    </p>
-  </div>
+    <template #footer>
+      {{ t('auth.register.have_account') }}
+      <Link
+        href="/login"
+        class="font-medium text-[var(--color-accent-ink)] underline underline-offset-2"
+      >
+        {{ t('auth.register.log_in') }}
+      </Link>
+    </template>
+  </AuthShell>
 </template>

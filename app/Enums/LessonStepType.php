@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * The six step kinds a lesson is built from (PRD §8).
  *
@@ -22,6 +24,8 @@ namespace App\Enums;
  */
 enum LessonStepType: string
 {
+    use TranslatesLabel;
+
     /** What the student will be able to do afterwards. */
     case Objective = 'objective';
 
@@ -46,18 +50,6 @@ enum LessonStepType: string
 
     /** An open question with no right answer, and nothing to grade. */
     case Reflection = 'reflection';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Objective => 'Objective',
-            self::Exploration => '3D exploration',
-            self::Explanation => 'Explanation',
-            self::Activity => 'Activity',
-            self::KnowledgeCheck => 'Knowledge check',
-            self::Reflection => 'Reflection',
-        };
-    }
 
     /**
      * @return list<string>

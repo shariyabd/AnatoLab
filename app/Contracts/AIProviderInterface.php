@@ -19,6 +19,12 @@ namespace App\Contracts;
  * error is wrapped in App\Exceptions\AIProviderException, which the exception
  * handler turns into an educational-tone message with no provider name, status
  * code, or stack trace (docs/architecture.md §14).
+ *
+ * Offline capability (handover 18 §2.4): an implementation that has no language
+ * model behind it returns AIResponse::$offline = true from chat(). Callers then
+ * compose a grounded reply from curated data rather than show placeholder text.
+ * Reported on the response rather than as a new interface method so every
+ * existing implementation and test double keeps satisfying this contract.
  */
 interface AIProviderInterface
 {

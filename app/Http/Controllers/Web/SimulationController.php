@@ -14,6 +14,7 @@ use App\Services\Simulation\SimulationService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -50,26 +51,27 @@ final class SimulationController extends Controller
             // hand the page `{ data: [...] }`. Safe here, and not in `show()`,
             // because a summary card nests no other Resource.
             'simulations' => fn (): array => SimulationSummaryResource::collection(
-                $this->simulations->listPublished()
+                $this->simulations->listPublished(App::getLocale())
             )->resolve(),
         ]);
     }
 
     public function show(Request $request, string $simulation): Response
     {
-        $found = $this->simulations->findPublished($simulation);
+        $locale = App::getLocale();
+        $found = $this->simulations->findPublished($simulation, $locale);
 
         if (! $found instanceof Simulation) {
             throw new NotFoundHttpException('No published simulation matches that slug.');
         }
 
         $student = $this->student($request);
-        $configuration = $this->simulations->configurationFor($found);
+        $configuration = $this->simulations->configurationFor($found, $locale);
 
         return Inertia::render('Simulations/Show', [
             'simulation' => fn (): array => self::payload(new SimulationResource($found, $configuration)),
             'step' => fn (): array => self::payload(
-                new SimulationStepResource($this->simulations->currentStep($student, $found))
+                new SimulationStepResource($this->simulations->currentStep($student, $found, $locale))
             ),
             'events' => fn (): array => $this->simulations->eventLog($student, $found),
         ]);

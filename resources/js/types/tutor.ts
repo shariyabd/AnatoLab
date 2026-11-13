@@ -26,7 +26,15 @@ export interface TutorReply {
   /** Set whenever `sources` is empty: the tutor saying which grounding it used. */
   readonly sourceNote: string | null
   readonly conversationId: number
+  /**
+   * Where the answer was composed (handover 18, W2-AI-BE, additive). `offline`
+   * means the grounded composer answered from course notes with no model.
+   * Absent on older servers.
+   */
+  readonly source?: TutorReplySource
 }
+
+export type TutorReplySource = 'ai' | 'offline'
 
 export interface TutorMessage {
   readonly id: number
@@ -60,4 +68,75 @@ export interface TutorTurn {
   readonly sources?: readonly TutorSource[]
   readonly sourceNote?: string | null
   readonly followUps?: readonly string[]
+  /** Which button produced the turn, for the assistant badge. */
+  readonly task?: TutorTask
+  readonly source?: TutorReplySource
+}
+
+/** A small marker in a thread where the student switched structure. */
+export interface TutorDivider {
+  readonly key: string
+  readonly role: 'divider'
+  readonly label: string
+}
+
+export type TutorEntry = TutorTurn | TutorDivider
+
+/* ------------------------------------------------------------------------- *
+ * Agents, practice and the study coach — handover 18 contract C3.
+ * ------------------------------------------------------------------------- */
+
+export type TutorAgentKey = 'tutor' | 'quizmaster' | 'coach' | 'examiner' | (string & {})
+
+/** GET /api/v1/ai/agents */
+export interface TutorAgent {
+  readonly key: TutorAgentKey
+  readonly name: string
+  readonly role: string
+  readonly description: string
+}
+
+/** POST /api/v1/ai/practice */
+export interface PracticeSessionResponse {
+  readonly sessionId: string
+  readonly generated: number
+  readonly source: TutorReplySource
+}
+
+export interface StudyPlanFocusArea {
+  readonly organSlug: string
+  readonly structureId?: number | null
+  readonly name: string
+  readonly reason: string
+  readonly masteryPercent: number
+}
+
+export type StudyPlanStepKind =
+  | 'lesson'
+  | 'quiz'
+  | 'practice'
+  | 'exam'
+  | 'review'
+  | 'flashcards'
+  | 'explore'
+  | 'atlas'
+  | 'mission'
+  | 'simulation'
+  | 'tutor'
+  | (string & {})
+
+export interface StudyPlanStep {
+  readonly kind: StudyPlanStepKind
+  readonly title: string
+  readonly detail: string
+  readonly href: string | null
+}
+
+/** POST /api/v1/ai/study-plan */
+export interface StudyPlan {
+  readonly summary: string
+  readonly focusAreas: readonly StudyPlanFocusArea[]
+  readonly steps: readonly StudyPlanStep[]
+  /** Whether a model phrased the summary or the templated fallback did. */
+  readonly source?: TutorReplySource
 }

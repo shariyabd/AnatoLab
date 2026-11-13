@@ -1,0 +1,85 @@
+{
+  "chart": {
+    "show_chart": "Show chart",
+    "show_table": "Show as table",
+    "day": "Day",
+    "less": "Less",
+    "more": "More"
+  },
+  "heatmap": {
+    "active_days": "{count} active day|{count} active days",
+    "activities_in_weeks": "{count} activity in {weeks} weeks|{count} activities in {weeks} weeks",
+    "cell": "{date}: {count} activity|{date}: {count} activities",
+    "aria": "Activity heatmap: {active} active days and {total} activities over the last {weeks} weeks.",
+    "table_caption": "Learning activity per day, last {weeks} weeks",
+    "col_activities": "Activities"
+  },
+  "accuracy": {
+    "summary": "{percent} correct across {count} answer|{percent} correct across {count} answers",
+    "no_answers": "No answers in the last {days} days",
+    "empty": "Take a quiz and your accuracy will chart here, day by day.",
+    "aria": "Accuracy over the last {days} days: {percent} overall.",
+    "point": "{date}: {percent} of {count} answer|{date}: {percent} of {count} answers",
+    "table_caption": "Quiz accuracy per day, last {days} days",
+    "col_answers": "Answers",
+    "col_correct": "Correct",
+    "col_accuracy": "Accuracy"
+  },
+  "achievements": {
+    "earned_count": "{earned} of {count} earned",
+    "earned_sr": "(earned)",
+    "locked_sr": "(locked)",
+    "earned_on": "Earned {date}",
+    "progress_label": "{name} progress",
+    "progress_value": "{current} / {target}"
+  },
+  "activity_feed": {
+    "empty": "Nothing here yet — open an organ or start a lesson and it will show up."
+  },
+  "mastery": {
+    "aria": "{name} mastery",
+    "not_started": "Not started yet",
+    "detail": "{correct} of {attempts} answers correct · {covered} of {total} structures seen"
+  },
+  "flashcards": {
+    "eyebrow": "Flashcards",
+    "due_now": "{count} due now|{count} due now",
+    "caught_up": "All caught up",
+    "start_deck": "Start a deck",
+    "empty_body": "Spaced repetition for the structures you find hardest.",
+    "deck_line": "{total} in your deck · {today} reviewed today",
+    "next": "Next {when}.",
+    "start_review": "Start review",
+    "open_review": "Open review",
+    "build_deck": "Build my deck"
+  },
+  "exams": {
+    "eyebrow": "Exams",
+    "heading": "Recent exams",
+    "view_all": "View all",
+    "mode_exam": "Exam",
+    "mode_practice": "Practice",
+    "questions": "{count} question|{count} questions",
+    "in_progress": "In progress",
+    "finished": "Finished",
+    "passed": "Passed",
+    "not_passed": "Not passed",
+    "scored_sr": ", scored {percent} percent",
+    "new_session": "Start a new session",
+    "empty_title": "No exams yet",
+    "empty_body": "Take a timed exam or a practice round to see your scores here.",
+    "go": "Go to exams"
+  },
+  "recommendation": {
+    "badge": "Recommended",
+    "start": "Start {activity}"
+  },
+  "weak": {
+    "detail": "{organ} · {correct} of {attempts} right",
+    "aria": "{name} mastery",
+    "review": "Review",
+    "explore": "Explore",
+    "ask_tutor": "Ask tutor",
+    "add_failed": "That card could not be added."
+  }
+}

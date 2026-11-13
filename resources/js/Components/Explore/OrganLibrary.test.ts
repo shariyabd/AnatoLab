@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import OrganLibrary from './OrganLibrary.vue'
 import type { ExploreOrganCard, UpcomingOrganCard } from '@/types/explore'
+
+vi.mock('@inertiajs/vue3', async (importOriginal) => {
+  const { testPage } = await import('@/Components/Explore/testing/i18nPage')
+  return { ...(await importOriginal<object>()), usePage: () => testPage }
+})
 
 /**
  * The panel at full-body scale — handover 16, "library panel renders 60+
@@ -41,6 +46,7 @@ function createCard(index: number): ExploreOrganCard {
     modelUrl: `/storage/models/organ-${index}.glb`,
     bodySystem: { slug: system, name: system },
     structureCount: 8,
+    editorial: null,
   }
 }
 
@@ -73,7 +79,7 @@ describe('at full-body scale', () => {
     const wrapper = mountLibrary(66)
 
     expect(wrapper.findAll('li')).toHaveLength(66)
-    expect(wrapper.text()).toContain('66 organs across 11 systems')
+    expect(wrapper.text()).toContain('66 organs · 11 body systems')
   })
 
   it('groups by body system once the flat list stops being scannable', () => {
@@ -91,10 +97,20 @@ describe('at full-body scale', () => {
     // The regression this guards is a restyle dropping the max-height: the
     // panel then pushes the viewer off screen at sixty organs, which is the
     // "scroll pit" F15 Phase 7 was told to confirm does not happen.
-    const scroller = mountLibrary(66).get('[aria-labelledby="organ-library-heading"] > div')
+    const scroller = mountLibrary(66).get('[data-organ-scroller]')
 
-    expect(scroller.classes()).toContain('overflow-y-auto')
+    // At lg and up; below lg the same list is the horizontal thumbnail strip.
+    expect(scroller.classes()).toContain('lg:overflow-y-auto')
     expect(scroller.classes().join(' ')).toContain('max-h-')
+  })
+
+  it('becomes a horizontal strip below lg, with the same buttons rather than a copy', () => {
+    const wrapper = mountLibrary(9)
+    const scroller = wrapper.get('[aria-labelledby="organ-library-heading"] > div')
+
+    expect(scroller.classes()).toContain('max-lg:overflow-x-auto')
+    // One button per organ in both layouts: two lists would be two tab stops.
+    expect(wrapper.findAll('button')).toHaveLength(9)
   })
 
   it('still renders a flat list at the nine organs published today', () => {
@@ -134,8 +150,13 @@ describe('the coming-soon rows', () => {
   })
 
   it('gives them no button, so there is nothing to click', () => {
-    // Nine published organs, nine buttons. Not eighteen.
-    expect(mountLibrary(9, 35).findAll('button')).toHaveLength(9)
+    // Nine published organs, nine organ buttons. Not forty-four. The one
+    // extra button is the "Coming soon" disclosure, which opens a list and
+    // loads nothing.
+    const buttons = mountLibrary(9, 35)
+      .findAll('button')
+      .filter((button) => button.attributes('aria-controls') !== 'organ-library-upcoming')
+    expect(buttons).toHaveLength(9)
   })
 
   it('says what they are, in words, not only in opacity', () => {
@@ -163,10 +184,114 @@ describe('the coming-soon rows', () => {
     expect(mountLibrary(9, 35).findAll('h3').length).toBeGreaterThan(0)
   })
 
-  it('cannot warm a model it has no URL for', () => {
+  it('cannot warm a model it has no URL for', async () => {
     const wrapper = mountLibrary(0, 5)
+    const toggle = wrapper.find('button[aria-controls="organ-library-upcoming"]')
 
-    expect(wrapper.findAll('button')).toHaveLength(0)
+    await toggle.trigger('click')
+
+    const buttons = wrapper.findAll('button')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]?.element).toBe(toggle.element)
     expect(wrapper.emitted('prefetch')).toBeUndefined()
+  })
+})
+
+describe('the rows', () => {
+  it('marks the organ on stage as current', () => {
+    const wrapper = mount(OrganLibrary, {
+      props: { organs: [createCard(0), createCard(1)], currentSlug: 'organ-1' },
+    })
+
+    const buttons = wrapper.findAll('button')
+    expect(buttons[0]?.attributes('aria-current')).toBeUndefined()
+    expect(buttons[1]?.attributes('aria-current')).toBe('true')
+  })
+
+  it('shows the rendered thumbnail, and falls back to the accent swatch when it fails', async () => {
+    const card = { ...createCard(0), thumbnailUrl: '/images/organs/heart.webp' }
+    const wrapper = mount(OrganLibrary, { props: { organs: [card], currentSlug: null } })
+
+    const image = wrapper.get('img')
+    expect(image.attributes('src')).toBe('/images/organs/heart.webp')
+
+    await image.trigger('error')
+
+    expect(wrapper.find('img').exists()).toBe(false)
+  })
+
+  it('says so when nothing has been published', () => {
+    expect(mountLibrary(0).text()).toContain('No organs have been published yet.')
+  })
+})
+
+describe('search and filter (handover 19: all forty-four organs)', () => {
+  function organBn(slug: string, name: string, system: string, systemName: string) {
+    return {
+      ...createCard(0),
+      id: slug,
+      slug,
+      name,
+      bodySystem: { slug: system, name: systemName },
+    }
+  }
+
+  function mountBangla() {
+    const organs: ExploreOrganCard[] = [
+      organBn('heart', 'হৃৎপিণ্ড', 'cardiovascular', 'রক্তসংবহনতন্ত্র'),
+      organBn('stomach', 'পাকস্থলী', 'digestive', 'পরিপাকতন্ত্র'),
+      organBn('liver', 'যকৃৎ', 'digestive', 'পরিপাকতন্ত্র'),
+      ...Array.from({ length: 12 }, (_, index) => createCard(index + 1)),
+    ]
+    return mount(OrganLibrary, { props: { organs, upcoming: [], currentSlug: null } })
+  }
+
+  function rowNames(wrapper: ReturnType<typeof mountBangla>): string[] {
+    return wrapper
+      .findAll('[data-organ-scroller] li button')
+      .map((button) => button.find('.font-display').text())
+  }
+
+  it('finds an organ by its name in the page’s language', async () => {
+    const wrapper = mountBangla()
+
+    await wrapper.get('[data-organ-search]').setValue('পাকস্থলী')
+
+    expect(rowNames(wrapper)).toEqual(['পাকস্থলী'])
+  })
+
+  it('still finds it by an English word, through the slug', async () => {
+    const wrapper = mountBangla()
+
+    await wrapper.get('[data-organ-search]').setValue('liver')
+
+    expect(rowNames(wrapper)).toEqual(['যকৃৎ'])
+  })
+
+  it('filters by body system', async () => {
+    const wrapper = mountBangla()
+
+    await wrapper.get('[data-system-filter]').setValue('digestive')
+
+    expect(rowNames(wrapper).slice(0, 2)).toEqual(['পাকস্থলী', 'যকৃৎ'])
+    expect(rowNames(wrapper)).not.toContain('হৃৎপিণ্ড')
+  })
+
+  it('says when nothing matches, and clears back to everything', async () => {
+    const wrapper = mountBangla()
+
+    await wrapper.get('[data-organ-search]').setValue('zzz')
+    expect(wrapper.get('[data-no-match]').text()).toContain('No organ matches “zzz”.')
+
+    await wrapper.get('[data-no-match] button').trigger('click')
+    expect(rowNames(wrapper)).toHaveLength(15)
+  })
+
+  it('never truncates an organ name', () => {
+    const wrapper = mountBangla()
+
+    for (const name of wrapper.findAll('[data-organ-scroller] li .font-display')) {
+      expect(name.classes()).not.toContain('truncate')
+    }
   })
 })

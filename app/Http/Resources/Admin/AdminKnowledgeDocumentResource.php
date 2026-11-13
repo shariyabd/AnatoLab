@@ -30,6 +30,7 @@ final class AdminKnowledgeDocumentResource extends JsonResource
             'title' => $this->title,
             'source' => $this->source,
             'sourceType' => $this->source_type->value,
+            'sourceTypeLabel' => $this->source_type->label(),
             'version' => $this->version,
             'status' => $this->status->value,
             'statusLabel' => $this->status->label(),

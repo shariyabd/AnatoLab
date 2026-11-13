@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from '@/i18n'
+
 /**
  * The auto-rotate switch — handover 15 Phase 3.
  *
@@ -19,6 +21,8 @@ defineProps<{
 defineEmits<{
   (event: 'update:modelValue', value: boolean): void
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -26,7 +30,7 @@ defineEmits<{
     class="absolute bottom-3 right-3 z-10 flex items-center gap-2.5 rounded-full bg-[var(--color-surface)] py-1.5 pl-3.5 pr-2 shadow-card"
   >
     <span class="text-ui text-[var(--color-ink-soft)]">
-      {{ reducedMotion ? 'Motion reduced' : 'Auto-rotate' }}
+      {{ reducedMotion ? t('explore.rotate.motion_reduced') : t('explore.rotate.auto_rotate') }}
     </span>
 
     <button
@@ -34,7 +38,7 @@ defineEmits<{
       role="switch"
       :aria-checked="modelValue"
       :aria-label="
-        reducedMotion ? 'Auto-rotate, unavailable while your system reduces motion' : 'Auto-rotate'
+        reducedMotion ? t('explore.rotate.unavailable') : t('explore.rotate.auto_rotate')
       "
       :disabled="reducedMotion"
       class="relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50"

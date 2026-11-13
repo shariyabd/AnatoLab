@@ -1,8 +1,19 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { router } from '@inertiajs/vue3'
 import AdminPage from '@/Components/Admin/AdminPage.vue'
+import AdminPagination from '@/Components/Admin/AdminPagination.vue'
+import AdminTable from '@/Components/Admin/AdminTable.vue'
 import StatusBadge from '@/Components/Admin/StatusBadge.vue'
-import type { AdminQuestion, OrganOption, Paginated, QuestionStatus } from '@/types/admin'
+import { UiBadge, UiButton, UiEmptyState, UiSelect, type UiOption } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
+import type {
+  AdminQuestion,
+  EnumOption,
+  OrganOption,
+  Paginated,
+  QuestionStatus,
+} from '@/types/admin'
 
 /**
  * The question bank, in every state.
@@ -14,91 +25,98 @@ import type { AdminQuestion, OrganOption, Paginated, QuestionStatus } from '@/ty
 const props = defineProps<{
   questions: Paginated<AdminQuestion>
   filters: { status: QuestionStatus | null }
-  options: { organs: OrganOption[]; types: string[]; statuses: QuestionStatus[] }
+  options: { organs: OrganOption[]; types: EnumOption[]; statuses: EnumOption[] }
 }>()
 
-function filterByStatus(status: string): void {
-  router.visit('/admin/questions', {
-    data: status === '' ? {} : { status },
-    preserveState: true,
-    preserveScroll: true,
-  })
-}
+const { t } = useI18n()
+
+const statusOptions = computed<UiOption[]>(() => [
+  { value: '', label: t('admin.questions.all_statuses') },
+  ...props.options.statuses.map(({ value, label }) => ({ value, label })),
+])
+
+const statusFilter = computed<string | number | null>({
+  get: () => props.filters.status ?? '',
+  set: (status) => {
+    router.visit('/admin/questions', {
+      data: status === '' || status === null ? {} : { status },
+      preserveState: true,
+      preserveScroll: true,
+    })
+  },
+})
 </script>
 
 <template>
-  <AdminPage title="Questions" description="The question bank across every state.">
+  <AdminPage :title="t('admin.questions.title')" :description="t('admin.questions.description')">
     <template #actions>
-      <Link
-        href="/admin/questions/review"
-        class="rounded-md border border-[var(--color-border-subtle)] px-3 py-2 text-sm"
-      >
-        Review queue
-      </Link>
-      <Link
-        href="/admin/questions/create"
-        class="rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-white"
-      >
-        New question
-      </Link>
+      <UiButton href="/admin/questions/review" variant="secondary" icon="sparkles">
+        {{ t('admin.questions.review_queue') }}
+      </UiButton>
+      <UiButton href="/admin/questions/create" icon="plus">
+        {{ t('admin.questions.new') }}
+      </UiButton>
     </template>
 
-    <label class="mb-4 inline-block text-sm">
-      <span class="text-[var(--color-ink-muted)]">Status</span>
-      <select
-        class="ml-2 rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1"
-        :value="props.filters.status ?? ''"
-        @change="filterByStatus(($event.target as HTMLSelectElement).value)"
-      >
-        <option value="">All</option>
-        <option v-for="status in options.statuses" :key="status" :value="status">
-          {{ status }}
-        </option>
-      </select>
-    </label>
-
-    <div class="overflow-x-auto rounded-lg border border-[var(--color-border-subtle)]">
-      <table class="w-full text-sm">
-        <thead class="bg-[var(--color-surface-raised)] text-left">
-          <tr>
-            <th class="px-4 py-2 font-medium">Question</th>
-            <th class="px-4 py-2 font-medium">Type</th>
-            <th class="px-4 py-2 font-medium">Organ</th>
-            <th class="px-4 py-2 font-medium">Status</th>
-            <th class="px-4 py-2 font-medium"><span class="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="question in questions.data"
-            :key="question.id"
-            class="border-t border-[var(--color-border-subtle)]"
-          >
-            <td class="max-w-md px-4 py-2">
-              <p class="truncate">{{ question.question }}</p>
-              <p v-if="question.generatedByAi" class="text-xs text-[var(--color-ink-muted)]">
-                AI generated
-              </p>
-            </td>
-            <td class="px-4 py-2 text-[var(--color-ink-muted)]">{{ question.typeLabel }}</td>
-            <td class="px-4 py-2 text-[var(--color-ink-muted)]">
-              {{ question.organ?.name ?? '—' }}
-            </td>
-            <td class="px-4 py-2">
-              <StatusBadge :status="question.status" :label="question.statusLabel" />
-            </td>
-            <td class="px-4 py-2 text-right">
-              <Link :href="`/admin/questions/${question.id}/edit`" class="text-xs underline">
-                Edit
-              </Link>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="mb-5 max-w-60">
+      <UiSelect
+        id="question-status-filter"
+        v-model="statusFilter"
+        :label="t('admin.common.status')"
+        :options="statusOptions"
+      />
     </div>
 
-    <p v-if="questions.data.length === 0" class="mt-4 text-sm text-[var(--color-ink-muted)]">
-      No questions match.
-    </p>
+    <AdminTable :label="t('admin.questions.title')" :is-empty="questions.data.length === 0">
+      <thead>
+        <tr>
+          <th scope="col">{{ t('admin.questions.question') }}</th>
+          <th scope="col">{{ t('admin.common.type') }}</th>
+          <th scope="col">{{ t('admin.common.organ') }}</th>
+          <th scope="col">{{ t('admin.common.status') }}</th>
+          <th scope="col">
+            <span class="sr-only">{{ t('admin.common.actions') }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="question in questions.data" :key="question.id">
+          <td class="max-w-md">
+            <p class="truncate text-[var(--color-ink)]">
+              {{ question.localizedQuestion ?? question.question }}
+            </p>
+            <UiBadge
+              v-if="question.generatedByAi"
+              tone="info"
+              size="sm"
+              icon="sparkles"
+              class="mt-1"
+            >
+              {{ t('admin.common.ai_generated') }}
+            </UiBadge>
+          </td>
+          <td>{{ question.typeLabel }}</td>
+          <td>{{ question.organ?.name ?? t('admin.dash') }}</td>
+          <td><StatusBadge :status="question.status" :label="question.statusLabel" /></td>
+          <td>
+            <div class="flex justify-end">
+              <UiButton
+                :href="`/admin/questions/${question.id}/edit`"
+                variant="ghost"
+                size="sm"
+                icon="edit"
+              >
+                {{ t('admin.common.edit') }}
+              </UiButton>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <template #empty>
+        <UiEmptyState compact icon="filter" :title="t('admin.questions.empty_title')" />
+      </template>
+    </AdminTable>
+
+    <AdminPagination :page="questions" />
   </AdminPage>
 </template>

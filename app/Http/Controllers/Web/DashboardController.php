@@ -6,10 +6,14 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Progress\ProgressRequest;
+use App\Http\Resources\Assessment\AssessmentHistoryResource;
+use App\Http\Resources\Progress\DashboardInsightsResource;
 use App\Http\Resources\Progress\ProgressSummaryResource;
+use App\Services\Assessment\AssessmentSessionService;
 use App\Services\Progress\ProgressService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,7 +37,13 @@ use Inertia\Response;
  */
 final class DashboardController extends Controller
 {
-    public function __construct(private readonly ProgressService $progress) {}
+    /** Rows on the dashboard's "Recent exams" card (handover 18). */
+    private const RECENT_EXAMS = 3;
+
+    public function __construct(
+        private readonly ProgressService $progress,
+        private readonly AssessmentSessionService $sessions,
+    ) {}
 
     public function __invoke(ProgressRequest $request): Response
     {
@@ -43,7 +53,22 @@ final class DashboardController extends Controller
                     $request->student(),
                     CarbonImmutable::now(),
                     $request->currentOrganSlug(),
+                    App::getLocale(),
                 )
+            )),
+
+            // Deferred (handover 18): the charts, weak spots, badge catalogue
+            // and deck load in a second request while the hero and KPI row
+            // paint from `progress`, so the page never waits on the heaviest
+            // reads. The page shows skeletons until it arrives.
+            'insights' => Inertia::defer(fn (): array => self::payload(new DashboardInsightsResource(
+                $this->progress->insightsFor($request->student(), CarbonImmutable::now())
+            ))),
+
+            // The last three assessment sessions, in the C2 history shape.
+            // One small indexed read, so it paints with the page.
+            'recentExams' => fn (): array => self::payload(AssessmentHistoryResource::collection(
+                $this->sessions->history($request->student(), self::RECENT_EXAMS),
             )),
         ]);
     }

@@ -17,10 +17,17 @@ use App\Contracts\RetrievedChunk;
  */
 final readonly class TutorReply
 {
+    /** A language model wrote the answer. */
+    public const SOURCE_AI = 'ai';
+
+    /** Composed from curated data because no model is configured (handover 18 §2.4). */
+    public const SOURCE_OFFLINE = 'offline';
+
     /**
      * @param  list<string>  $followUpQuestions
      * @param  list<RetrievedChunk>  $sources
      * @param  string|null  $sourceNote  null once sources are cited
+     * @param  string  $source  self::SOURCE_AI or self::SOURCE_OFFLINE
      */
     public function __construct(
         public string $answer,
@@ -28,5 +35,6 @@ final readonly class TutorReply
         public array $sources,
         public ?string $sourceNote,
         public int $conversationId,
+        public string $source = self::SOURCE_AI,
     ) {}
 }

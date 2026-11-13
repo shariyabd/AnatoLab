@@ -100,3 +100,33 @@ export interface AttemptVerdict {
   readonly explanation: string | null
   readonly masteryDelta: number | null
 }
+
+/**
+ * One student's record on one organ's quiz. Mirrors `QuizStatResource`.
+ * Counts of recorded verdicts only; nothing here names a question or answer.
+ */
+export interface QuizStatDto {
+  readonly answered: number
+  readonly correct: number
+  /** Percent correct over every graded answer on this organ; null before the first. */
+  readonly accuracy: number | null
+  /** Best submitted organ-scoped exam, as a percent; null before the first. */
+  readonly bestExamPercent: number | null
+  /** The better of the two, which the picker shows as "your best". */
+  readonly bestAccuracy: number | null
+}
+
+/**
+ * One answered question in the end-of-round review. Built client-side from the
+ * server's verdicts, so it only exists after each answer was graded.
+ */
+export interface QuizReviewItem {
+  readonly question: QuizQuestion
+  readonly wasCorrect: boolean
+  /** What the student answered, in words; null when nothing readable was sent. */
+  readonly yourAnswer: string | null
+  /** The right answer, in words, when the verdict names one (MCQ and spatial). */
+  readonly correctAnswer: string | null
+  readonly explanation: string | null
+  readonly hintUsed: boolean
+}

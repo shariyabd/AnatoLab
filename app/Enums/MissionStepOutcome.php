@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * How one mission step went.
  *
@@ -20,6 +22,8 @@ namespace App\Enums;
  */
 enum MissionStepOutcome: string
 {
+    use TranslatesLabel;
+
     case Correct = 'correct';
     case CorrectAfterHint = 'correct_after_hint';
     case Wrong = 'wrong';
@@ -28,15 +32,6 @@ enum MissionStepOutcome: string
     public function isCorrect(): bool
     {
         return $this !== self::Wrong;
-    }
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Correct => 'Correct',
-            self::CorrectAfterHint => 'Correct, after a hint',
-            self::Wrong => 'Not this one',
-        };
     }
 
     /**

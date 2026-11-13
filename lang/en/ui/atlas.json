@@ -1,0 +1,111 @@
+{
+  "head_title": "Body atlas",
+  "eyebrow": "Body atlas",
+  "title": "The whole body, layer by layer",
+  "lead": "Every organ in its true place. Turn the body, peel back the skin, switch layers on and off, and pick any part to learn what it does.",
+  "empty": {
+    "title": "The atlas is still empty",
+    "description": "No organ has been placed in the body yet. The organ library has everything that is published so far.",
+    "action": "Open the organ library"
+  },
+  "stage": {
+    "label": "Body atlas",
+    "canvas_label": "Interactive 3D model of the human body",
+    "count": "{count} organ|{count} organs",
+    "hint": "Drag to turn · scroll to zoom · click a part",
+    "failed_layers": "{count} layer could not load|{count} layers could not load"
+  },
+  "panels": {
+    "label": "Atlas panels",
+    "aside_label": "Systems, layers and organs",
+    "card_label": "Selected organ",
+    "systems": "Systems",
+    "layers": "Layers",
+    "organs": "Organs"
+  },
+  "loading": {
+    "title": "Assembling the body",
+    "caption": "Loading part {current} of {total}",
+    "progress_label": "Loading the atlas"
+  },
+  "controls": {
+    "toolbar_label": "Atlas view controls",
+    "xray": "X-ray view",
+    "xray_short": "X-ray",
+    "body_opacity": "Skin opacity",
+    "body_opacity_value": "Skin opacity · {percent}",
+    "auto_rotate": "Auto-rotate",
+    "reset_view": "Reset view",
+    "fullscreen": "Full screen",
+    "exit_fullscreen": "Exit full screen"
+  },
+  "sex": {
+    "label": "Body",
+    "male": "Male",
+    "female": "Female",
+    "note": "The female reproductive organs are illustrative models placed in the same pelvis, so one set is shown at a time."
+  },
+  "layers": {
+    "heading": "Layers",
+    "names": {
+      "skin": "Skin",
+      "skeleton": "Skeleton",
+      "muscles": "Muscles",
+      "arteries": "Arteries",
+      "veins": "Veins",
+      "nerves": "Nerves",
+      "lymphatic": "Lymphatics",
+      "organs": "Organs"
+    },
+    "loading": "Loading…",
+    "failed": "Could not load",
+    "size": "{size} MB",
+    "show": "Show {layer}",
+    "hide": "Hide {layer}",
+    "lazy_note": "Heavier layers download the first time you switch them on."
+  },
+  "systems": {
+    "heading": "Body systems",
+    "count": "{count} organ|{count} organs",
+    "show": "Show {system}",
+    "hide": "Hide {system}",
+    "isolate": "Isolate {system}",
+    "stop_isolating": "Stop isolating {system}"
+  },
+  "organs": {
+    "heading": "Organs",
+    "search_label": "Search organs",
+    "search_placeholder": "Search organs…",
+    "clear_search": "Clear search",
+    "no_match": "No organ matches “{query}”.",
+    "match_count": "{count} match|{count} matches",
+    "show": "Show {name}",
+    "hide": "Hide {name}",
+    "unavailable": "Unavailable",
+    "coming_soon": "Coming soon"
+  },
+  "card": {
+    "empty_title": "Choose a part of the body",
+    "empty_description": "Click an organ inside the body, or pick one from the list, to see what it does.",
+    "close": "Clear selection",
+    "key_facts": "Key facts",
+    "structures": "{count} labelled structure to explore|{count} labelled structures to explore",
+    "explore": "Explore in 3D",
+    "living": "See it live",
+    "practice": "Practice quiz",
+    "model_failed": "This part could not load in the atlas. It may still open in the organ viewer.",
+    "illustrative": "Illustrative model",
+    "illustrative_note": "Shown with a simplified model, not a scan of a real body.",
+    "coming_soon_title": "Coming soon",
+    "coming_soon": "This organ is already in the body. Its page in the organ library is still being written."
+  },
+  "practice": {
+    "not_enough": "There are not enough questions for this organ yet.",
+    "failed": "The practice quiz could not start. Please try again.",
+    "offline": "You appear to be offline. Check your connection and try again."
+  },
+  "fallback": {
+    "title": "3D is not available on this device",
+    "description": "Your browser could not start 3D rendering. Every organ in the atlas is listed below instead."
+  }
+}

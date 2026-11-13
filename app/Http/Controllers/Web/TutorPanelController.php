@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Anatomy\OrganSummaryResource;
 use App\Services\Anatomy\AnatomyService;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,7 +36,7 @@ final class TutorPanelController extends Controller
             // otherwise serialise a JsonResource through its HTTP response and
             // hand the page `{ data: [...] }`, which every consumer would then
             // have to unwrap. The Resource still does the shaping.
-            'organs' => OrganSummaryResource::collection($this->anatomy->listPublishedOrgans())
+            'organs' => OrganSummaryResource::collection($this->anatomy->listPublishedOrgans(App::getLocale()))
                 ->resolve(),
         ]);
     }

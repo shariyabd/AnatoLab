@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Color, PerspectiveCamera, Vector3 } from 'three'
+import { Color, Mesh, PerspectiveCamera, Plane, Vector3 } from 'three'
 import { HotspotLayer, snapAllToSurface } from './HotspotLayer'
 import { HOTSPOT_SURFACE_OFFSET } from './constants'
 import { normaliseIntoFitCube } from './AssetManager'
@@ -75,7 +75,9 @@ describe('snapAllToSurface', () => {
 
   it('offsets the marker off the surface along the normal', () => {
     const organ = createNormalisedSphere()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
 
     const result = snapAllToSurface([structure], organ).get(structure.id)!
     const surface = result.position.clone().addScaledVector(result.normal, -HOTSPOT_SURFACE_OFFSET)
@@ -136,6 +138,19 @@ describe('HotspotLayer', () => {
     expect(onIndexSelect).toHaveBeenCalledOnce()
   })
 
+  it('takes the accessible name of its list from the host, before and after it is built', () => {
+    // The library never localises; a Bangla page passes its own wording.
+    layer.setIndexLabel('এই মডেলের অংশগুলো')
+    layer.mountIndex(container)
+    layer.attach([createStructure()], createNormalisedSphere())
+
+    const list = container.querySelector('.hotspot-index')
+    expect(list?.getAttribute('aria-label')).toBe('এই মডেলের অংশগুলো')
+
+    layer.setIndexLabel('Structures in this model')
+    expect(list?.getAttribute('aria-label')).toBe('Structures in this model')
+  })
+
   it('reflects selection in the accessible list', () => {
     layer.mountIndex(container)
     const structure = createStructure()
@@ -148,8 +163,14 @@ describe('HotspotLayer', () => {
 
   it('fades a marker on the far side and keeps the near one bright', () => {
     const organ = createNormalisedSphere()
-    const front = createStructure({ id: 'front', anchorPosition: [0, 0, FIXTURE_RADIUS] })
-    const back = createStructure({ id: 'back', anchorPosition: [0, 0, -FIXTURE_RADIUS] })
+    const front = createStructure({
+      id: 'front',
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    const back = createStructure({
+      id: 'back',
+      anchorPosition: [0, 0, -FIXTURE_RADIUS],
+    })
     layer.attach([front, back], organ)
 
     layer.update(createCamera())
@@ -165,7 +186,9 @@ describe('HotspotLayer', () => {
 
   it('picks the marker under the pointer', () => {
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
     layer.update(camera)
 
@@ -177,7 +200,9 @@ describe('HotspotLayer', () => {
 
   it('returns nothing when the pointer is outside the pick radius', () => {
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
     layer.update(camera)
 
@@ -188,7 +213,10 @@ describe('HotspotLayer', () => {
   it('will not pick a marker the facing test has faded out', () => {
     // Clicking through the organ to its far side is never what the student meant.
     const camera = createCamera()
-    const back = createStructure({ id: 'back', anchorPosition: [0, 0, -FIXTURE_RADIUS] })
+    const back = createStructure({
+      id: 'back',
+      anchorPosition: [0, 0, -FIXTURE_RADIUS],
+    })
     layer.attach([back], createNormalisedSphere())
     layer.update(camera)
 
@@ -199,7 +227,9 @@ describe('HotspotLayer', () => {
 
   it('picks nothing at all in author mode', () => {
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
     layer.update(camera)
     const screen = layer.screenPosition(structure.id, camera, 800, 600)!
@@ -211,19 +241,25 @@ describe('HotspotLayer', () => {
 
   it('flashes green for correct and red for wrong', () => {
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
 
     layer.flash(structure.id, true)
     layer.update(camera)
     const correct = (
-      layer.group.children[1] as never as { material: { color: { getHex(): number } } }
+      layer.group.children[1] as never as {
+        material: { color: { getHex(): number } }
+      }
     ).material.color.getHex()
 
     layer.flash(structure.id, false)
     layer.update(camera)
     const wrong = (
-      layer.group.children[1] as never as { material: { color: { getHex(): number } } }
+      layer.group.children[1] as never as {
+        material: { color: { getHex(): number } }
+      }
     ).material.color.getHex()
 
     expect(correct).toBe(0x35c46a)
@@ -241,21 +277,33 @@ describe('HotspotLayer', () => {
 
   it('dims every marker but the isolated one', () => {
     const camera = createCamera()
-    const solo = createStructure({ id: 'solo', anchorPosition: [0, 0, FIXTURE_RADIUS] })
-    const other = createStructure({ id: 'other', anchorPosition: [0, FIXTURE_RADIUS, 0] })
+    const solo = createStructure({
+      id: 'solo',
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    const other = createStructure({
+      id: 'other',
+      anchorPosition: [0, FIXTURE_RADIUS, 0],
+    })
     layer.attach([solo, other], createNormalisedSphere())
 
     layer.setSolo('solo')
     layer.update(camera)
 
     const opacityOf = (index: number) =>
-      (layer.group.children[index] as never as { material: { opacity: number } }).material.opacity
+      (
+        layer.group.children[index] as never as {
+          material: { opacity: number }
+        }
+      ).material.opacity
 
     expect(opacityOf(1)).toBeGreaterThan(opacityOf(3))
   })
 
   it('holds a marker the same size on screen as the camera dollies', () => {
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
 
     const near = createCamera()
@@ -277,7 +325,9 @@ describe('HotspotLayer', () => {
     // structure: a marker has to be legible on pale lung and dark liver alike,
     // and it has to say which of two states it is in.
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
 
     layer.update(camera)
@@ -307,7 +357,9 @@ describe('HotspotLayer', () => {
     // The halo is what makes an orange dot readable on orange tissue. Tinting it
     // with the state colour would remove its only reason to exist.
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
 
     layer.update(camera)
@@ -327,7 +379,9 @@ describe('HotspotLayer', () => {
     // which spends the whole render-on-demand budget on decoration
     // (docs/architecture.md §15.1).
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
     layer.update(camera)
     const resting = dotOf(layer).scale.x
@@ -350,7 +404,9 @@ describe('HotspotLayer', () => {
     layer = new HotspotLayer({ reducedMotion: true })
 
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
     layer.update(camera)
     const resting = dotOf(layer).scale.x
@@ -366,7 +422,9 @@ describe('HotspotLayer', () => {
 
   it('restarts the ease only when a marker was not already active', async () => {
     const camera = createCamera()
-    const structure = createStructure({ anchorPosition: [0, 0, FIXTURE_RADIUS] })
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
     layer.attach([structure], createNormalisedSphere())
 
     layer.setSelected(structure.id)
@@ -393,5 +451,144 @@ describe('HotspotLayer', () => {
 
     expect(spy).toHaveBeenCalledOnce()
     expect(layer.group.children).toHaveLength(0)
+  })
+})
+
+describe('HotspotLayer — wave 10', () => {
+  let layer: HotspotLayer
+
+  beforeEach(() => {
+    stubCanvasContext()
+    layer = new HotspotLayer()
+  })
+
+  afterEach(() => {
+    layer.dispose()
+    restoreCanvasContext()
+  })
+
+  /** The selection ring is parented to the selected dot, not to the group. */
+  function pulseOf(): Mesh | undefined {
+    return (dotOf(layer) as unknown as Mesh).children[0] as Mesh | undefined
+  }
+
+  it('rings the selected dot once, then stops', async () => {
+    const camera = createCamera()
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    layer.attach([structure], createNormalisedSphere())
+
+    layer.setSelected(structure.id)
+    layer.update(camera)
+
+    const pulse = pulseOf()
+    expect(pulse).toBeDefined()
+    expect(pulse!.visible).toBe(true)
+    // Group children stay one halo and one dot per structure.
+    expect(layer.group.children).toHaveLength(2)
+
+    await sleep(470)
+    layer.update(camera)
+
+    expect(pulseOf()).toBeUndefined()
+    expect(layer.isAnimating).toBe(false)
+  })
+
+  it('does not ring again for a structure that is already selected', () => {
+    const camera = createCamera()
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    layer.attach([structure], createNormalisedSphere())
+    layer.setSelected(structure.id)
+    layer.update(camera)
+    const scale = pulseOf()!.scale.x
+
+    layer.setSelected(structure.id)
+    layer.update(camera)
+
+    expect(pulseOf()!.scale.x).toBeGreaterThanOrEqual(scale)
+  })
+
+  it('has no ring under reduced motion', () => {
+    layer.dispose()
+    layer = new HotspotLayer({ reducedMotion: true })
+    const camera = createCamera()
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    layer.attach([structure], createNormalisedSphere())
+
+    layer.setSelected(structure.id)
+    layer.update(camera)
+
+    expect(pulseOf()).toBeUndefined()
+    expect(layer.isAnimating).toBe(false)
+  })
+
+  it('hides a marker and makes it unpickable until it is shown again', () => {
+    const camera = createCamera()
+    const structure = createStructure({
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    layer.attach([structure], createNormalisedSphere())
+    layer.update(camera)
+    const at = layer.screenPosition(structure.id, camera, 800, 600)!
+
+    layer.setHidden(structure.id, true)
+
+    expect(layer.hiddenIds).toEqual([structure.id])
+    expect(layer.pick(at.x, at.y, camera, 800, 600)).toBeNull()
+    expect(layer.screenPosition(structure.id, camera, 800, 600)!.visible).toBe(false)
+
+    layer.setHidden(structure.id, false)
+    layer.update(camera)
+
+    expect(layer.pick(at.x, at.y, camera, 800, 600)?.id).toBe(structure.id)
+  })
+
+  it('hides markers on the clipped side of a section plane', () => {
+    const camera = createCamera()
+    const front = createStructure({
+      id: 'front',
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    const top = createStructure({
+      id: 'top',
+      anchorPosition: [0, FIXTURE_RADIUS, 0],
+    })
+    layer.attach([front, top], createNormalisedSphere())
+
+    // Keeps z <= 0: the front marker is on the removed side.
+    layer.setClipPlane(new Plane(new Vector3(0, 0, -1), 0))
+    layer.update(camera)
+
+    expect(dotOf(layer, 0).material.opacity).toBe(0)
+    expect(dotOf(layer, 1).material.opacity).toBeGreaterThan(0)
+  })
+
+  it('reports every marker to a screen-state visitor without allocating a result', () => {
+    const camera = createCamera()
+    const front = createStructure({
+      id: 'front',
+      anchorPosition: [0, 0, FIXTURE_RADIUS],
+    })
+    const back = createStructure({
+      id: 'back',
+      anchorPosition: [0, 0, -FIXTURE_RADIUS],
+    })
+    layer.attach([front, back], createNormalisedSphere())
+    layer.update(camera)
+
+    const seen: [number, number][] = []
+    layer.forEachScreenState(camera, 800, 600, (index, x, _y, opacity) => {
+      seen.push([index, opacity])
+      expect(x).toBeCloseTo(400, 0)
+    })
+
+    expect(seen.map(([index]) => index)).toEqual([0, 1])
+    expect(seen[0]![1]).toBeGreaterThan(0.9)
+    expect(seen[1]![1]).toBeLessThan(0.35)
   })
 })

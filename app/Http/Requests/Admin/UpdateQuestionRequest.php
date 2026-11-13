@@ -32,7 +32,16 @@ final class UpdateQuestionRequest extends AdminRequest
             'organ_id' => ['required', 'integer', 'exists:organs,id'],
             'lesson_id' => ['nullable', 'integer', 'exists:lessons,id'],
             ...StoreQuestionRequest::sharedRules(),
+            ...TranslationRules::for(Question::class, withOptions: true),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [...parent::attributes(), ...TranslationRules::attributes(Question::class, withOptions: true)];
     }
 
     public function withValidator(Validator $validator): void

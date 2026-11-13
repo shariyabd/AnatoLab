@@ -42,6 +42,7 @@ export type LearningEventType =
   | 'ai_question_asked'
   | 'simulation_started'
   | 'simulation_completed'
+  | 'flashcard_reviewed'
 
 /** What a client event may be about. Mirrors RecordEventsRequest. */
 export type EventContextType = 'organ' | 'structure' | 'lesson'
@@ -126,4 +127,67 @@ export interface ProgressDto {
   readonly gamification: GamificationDto
   readonly recentActivity: readonly ActivityEntryDto[]
   readonly recommendation: RecommendationDto | null
+}
+
+/**
+ * One badge in the catalogue, earned or locked (handover 18).
+ *
+ * Progress is "current of target" — never the criteria JSON the server
+ * evaluates. `progress` is null for a badge whose rule cannot be evaluated.
+ */
+export interface AchievementStatusDto extends AchievementDto {
+  readonly earned: boolean
+  readonly earnedAt: string | null
+  readonly progress: {
+    readonly current: number
+    readonly target: number
+    readonly percent: number
+  } | null
+}
+
+/** One day of the activity heatmap. */
+export interface ActivityDayDto {
+  readonly date: string
+  readonly count: number
+}
+
+/** One day of the accuracy trend. Counts only — never which answers. */
+export interface AccuracyDayDto {
+  readonly date: string
+  readonly attempts: number
+  readonly correct: number
+}
+
+/** One of the student's weakest structures, with its action links. */
+export interface WeakStructureDto {
+  readonly id: string
+  readonly name: string
+  readonly organSlug: string
+  readonly organName: string
+  /** 0–100. */
+  readonly score: number
+  readonly attempts: number
+  readonly correctAttempts: number
+  readonly inDeck: boolean
+  readonly exploreHref: string
+  readonly tutorHref: string
+}
+
+/** Mirrors App\Http\Resources\Flashcards\FlashcardStatsResource. */
+export interface DeckStatsDto {
+  readonly due: number
+  readonly total: number
+  readonly reviewedToday: number
+  readonly nextDueAt: string | null
+}
+
+/** The dashboard's deferred tier. Mirrors DashboardInsightsResource. */
+export interface DashboardInsightsDto {
+  /** Monday-aligned, oldest first, ending today. */
+  readonly activity: readonly ActivityDayDto[]
+  /** Oldest first, ending today. */
+  readonly accuracy: readonly AccuracyDayDto[]
+  readonly weakStructures: readonly WeakStructureDto[]
+  readonly achievements: readonly AchievementStatusDto[]
+  readonly flashcards: DeckStatsDto
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
+import { useI18n } from '@/i18n'
 import type { UpcomingOrganCard } from '@/types/explore'
 
 /**
@@ -18,6 +19,8 @@ import type { UpcomingOrganCard } from '@/types/explore'
 defineProps<{
   organ: UpcomingOrganCard
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -25,7 +28,7 @@ defineProps<{
     class="rounded-card bg-[var(--color-surface)] p-5 shadow-card"
     aria-labelledby="coming-soon-heading"
   >
-    <SectionLabel tag="p">Coming soon</SectionLabel>
+    <SectionLabel tag="p">{{ t('explore.coming_soon.label') }}</SectionLabel>
 
     <h2 id="coming-soon-heading" class="mt-2 font-display text-2xl leading-tight">
       {{ organ.name }}
@@ -49,8 +52,7 @@ defineProps<{
     <p
       class="mt-4 border-t border-[var(--color-hairline)] pt-4 text-ui text-[var(--color-ink-soft)]"
     >
-      This organ is part of the atlas, but its 3D model has not been added yet. Pick a published
-      organ from the library to keep exploring.
+      {{ t('explore.coming_soon.body') }}
     </p>
   </section>
 </template>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * Two roles, one users table.
  *
@@ -14,16 +16,10 @@ namespace App\Enums;
  */
 enum UserRole: string
 {
+    use TranslatesLabel;
+
     case Student = 'student';
     case Admin = 'admin';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Student => 'Student',
-            self::Admin => 'Administrator',
-        };
-    }
 
     /**
      * @return list<string>

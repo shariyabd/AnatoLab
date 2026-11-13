@@ -21,6 +21,12 @@ final readonly class AIResponse
      * @param  int  $completionTokens  0 when the provider does not report usage
      * @param  bool  $truncated  true when the provider stopped at a token limit
      *                           rather than finishing its answer
+     * @param  bool  $offline  true when no language model produced this text —
+     *                         the provider is the offline (null) implementation.
+     *                         Callers compose a grounded answer from curated
+     *                         data instead of showing the placeholder
+     *                         (docs/handovers/18-showcase-program.md §2.4).
+     *                         Additive: every real provider leaves it false.
      */
     public function __construct(
         public string $content,
@@ -28,6 +34,7 @@ final readonly class AIResponse
         public int $promptTokens = 0,
         public int $completionTokens = 0,
         public bool $truncated = false,
+        public bool $offline = false,
     ) {}
 
     public function totalTokens(): int

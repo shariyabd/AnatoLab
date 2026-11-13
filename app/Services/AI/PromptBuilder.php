@@ -39,6 +39,8 @@ final class PromptBuilder
      * @param  list<string>  $curatedNotes  published metadata from Handover 03
      * @param  list<RetrievedChunk>  $sources  empty until Handover 11
      * @param  list<array{role: string, content: string}>  $history  earlier turns, oldest first
+     * @param  QuizQuestionContext|null  $quiz  the quiz question a hint is for —
+     *                                          stem and option labels only, by type
      * @return list<array{role: string, content: string}>
      */
     public function messages(
@@ -48,15 +50,38 @@ final class PromptBuilder
         array $curatedNotes = [],
         array $sources = [],
         array $history = [],
+        ?QuizQuestionContext $quiz = null,
+        string $locale = 'en',
     ): array {
-        return [...$history, [
-            'role' => 'user',
-            'content' => $this->userTurn($context, $task, $question, $curatedNotes, $sources),
-        ]];
+        $turn = $this->userTurn($context, $task, $question, $curatedNotes, $sources, $quiz, $locale);
+
+        if (Phrasebook::isBangla($locale)) {
+            // Repeated at the end of the turn, where it is read last: history
+            // in the other language must not pull the reply back into it.
+            $turn .= "\n\n".self::BANGLA_REMINDER;
+        }
+
+        return [...$history, ['role' => 'user', 'content' => $turn]];
     }
 
-    public function systemPrompt(LearningContext $context, TutorTask $task): string
+    /**
+     * The explicit language instruction for a Bangla reply (handover 19).
+     * English-named so tests and the English prompt can reference it.
+     */
+    public const BANGLA_INSTRUCTION = 'Answer in Bangla (standard Bangladeshi Bangla, প্রমিত চলিত ভাষা), whatever '
+        .'language the question, the notes or earlier turns are in. Address the student as আপনি. Use the Bangla '
+        .'scientific term a Bangladeshi secondary-school textbook uses, and the first time you use one, give the '
+        .'English or Latin term once in parentheses — for example মহাধমনি (Aorta). Write numbers with Bangla digits. '
+        .'The follow-up questions are in Bangla too; the FOLLOW-UP: marker itself stays exactly as written.';
+
+    private const BANGLA_REMINDER = 'উত্তরটি বাংলায় দিন (Answer in Bangla).';
+
+    public function systemPrompt(LearningContext $context, TutorTask $task, string $locale = 'en'): string
     {
+        if (Phrasebook::isBangla($locale)) {
+            return $this->banglaSystemPrompt($context, $task);
+        }
+
         $level = EducationLevel::tryFrom($context->educationLevel) ?? EducationLevel::HighSchool;
         $maxWords = (int) config('ai.limits.max_response_words', 220);
 
@@ -70,7 +95,8 @@ final class PromptBuilder
             'If you are not confident, say so. Never invent a fact, a figure, or a citation.',
             'Prefer the supplied sources and curated notes over your own recall, and say which you used.',
             "Write for a {$level->label()} reader: {$this->readingGuidance($level)}",
-            "Keep the answer under {$maxWords} words. Short paragraphs, no headings, no markdown tables.",
+            "Keep the answer under {$maxWords} words. Short paragraphs, no headings, no markdown tables. "
+                .'You may use light Markdown: **bold** for key terms and short "- " bullet lists.',
             $this->taskInstruction($task),
             sprintf(
                 'End your reply with a single final line in exactly this form, offering two or three short questions '
@@ -88,10 +114,10 @@ final class PromptBuilder
      *
      * @return array<string, mixed>
      */
-    public function chatOptions(LearningContext $context, TutorTask $task): array
+    public function chatOptions(LearningContext $context, TutorTask $task, string $locale = 'en'): array
     {
         return [
-            'system' => $this->systemPrompt($context, $task),
+            'system' => $this->systemPrompt($context, $task, $locale),
             'max_tokens' => (int) config('ai.tutor.max_tokens', 700),
             'temperature' => (float) config('ai.tutor.temperature', 0.3),
         ];
@@ -154,6 +180,8 @@ final class PromptBuilder
         string $question,
         array $curatedNotes,
         array $sources,
+        ?QuizQuestionContext $quiz = null,
+        string $locale = 'en',
     ): string {
         // The block layout follows PRD §39 so that what the model receives is
         // legible next to the specification it came from.
@@ -194,7 +222,22 @@ final class PromptBuilder
                 .'above and from well-established anatomy, and tell the student that is what you did.'
             : 'Relevant educational sources:'."\n".$this->formatSources($sources);
 
-        $blocks[] = 'Student question:'."\n".($question === '' ? $this->impliedQuestion($context, $task) : $question);
+        if ($quiz instanceof QuizQuestionContext) {
+            // What the student's screen shows, and nothing more: the stem and
+            // the option labels. Which option is right is not known to this
+            // class and so cannot be sent (invariant 4).
+            $quizBlock = 'Quiz question the student is working on (do not answer it, and do not say which '
+                .'option is right):'."\n".$quiz->stem;
+
+            if ($quiz->optionLabels !== []) {
+                $quizBlock .= "\n".'Options shown to the student:'."\n"
+                    .implode("\n", array_map(static fn (string $label): string => "- {$label}", $quiz->optionLabels));
+            }
+
+            $blocks[] = $quizBlock;
+        }
+
+        $blocks[] = 'Student question:'."\n".($question === '' ? $this->impliedQuestion($context, $task, $locale) : $question);
 
         return implode("\n\n", $blocks);
     }
@@ -210,8 +253,18 @@ final class PromptBuilder
         ));
     }
 
-    private function impliedQuestion(LearningContext $context, TutorTask $task): string
+    private function impliedQuestion(LearningContext $context, TutorTask $task, string $locale = 'en'): string
     {
+        if (Phrasebook::isBangla($locale)) {
+            $subject = $context->structureName ?? $context->organName ?? 'এই অংশটি';
+
+            return match ($task) {
+                TutorTask::Explain => "{$subject} ব্যাখ্যা করুন: এটি কী, কী কাজ করে, আর কেন গুরুত্বপূর্ণ।",
+                TutorTask::Hint => "উত্তর না বলে {$subject} সম্পর্কে একটি ইঙ্গিত দিন।",
+                TutorTask::Ask => "{$subject} সম্পর্কে জানার মতো কিছু বলুন।",
+            };
+        }
+
         $subject = $context->structureName ?? $context->organName ?? 'this structure';
 
         return match ($task) {
@@ -219,6 +272,48 @@ final class PromptBuilder
             TutorTask::Hint => "Give me a hint about {$subject} without telling me the answer.",
             TutorTask::Ask => "Tell me something worth knowing about {$subject}.",
         };
+    }
+
+    /**
+     * The same rules as systemPrompt(), written in Bangla, with the explicit
+     * language instruction on top. The follow-up marker is kept in its
+     * machine-readable English form, because splitFollowUps() parses it.
+     */
+    private function banglaSystemPrompt(LearningContext $context, TutorTask $task): string
+    {
+        $level = EducationLevel::tryFrom($context->educationLevel) ?? EducationLevel::HighSchool;
+        $maxWords = (int) config('ai.limits.max_response_words', 220);
+
+        $reading = match ($level) {
+            EducationLevel::MiddleSchool => 'সহজ দৈনন্দিন শব্দ, ছোট বাক্য আর একটি বাস্তব উদাহরণ ব্যবহার করুন; প্রতিটি শারীরস্থানিক শব্দ প্রথমবার ব্যবহারের সময় বুঝিয়ে দিন।',
+            EducationLevel::HighSchool => 'মাধ্যমিক জীববিজ্ঞানের প্রচলিত পরিভাষা ব্যবহার করুন, প্রথমবার সংক্ষেপে বুঝিয়ে দিন, আর শুধু তথ্য না বলে প্রক্রিয়াটি ব্যাখ্যা করুন।',
+            EducationLevel::Advanced => 'সুনির্দিষ্ট শারীরস্থানিক ও শারীরতাত্ত্বিক পরিভাষা ব্যবহার করুন, প্রয়োজনে Terminologia Anatomica নামসহ, প্রক্রিয়াটি সরল না করে।',
+        };
+
+        $taskRule = match ($task) {
+            TutorTask::Ask => 'নির্বাচিত অংশটিকে কেন্দ্র করে শিক্ষার্থীর প্রশ্নের সরাসরি উত্তর দিন। আগে উত্তর, তারপর কারণ।',
+            TutorTask::Explain => 'নির্বাচিত অংশটি ব্যাখ্যা করুন: এটি কী, কী কাজ করে, আর চারপাশের অঙ্গের সঙ্গে এর সম্পর্ক কী। এখানে আলাদা কোনো প্রশ্ন নেই — ব্যাখ্যাটি নিজেই সাজান।',
+            TutorTask::Hint => 'একটিমাত্র ইঙ্গিত দিয়ে থামুন। কোথায় তাকাতে হবে বা কোন নীতি খাটে, তা দেখিয়ে দিন। উত্তর বলবেন না, শিক্ষার্থীর কোনো কথা ঠিক বা ভুল বলে নিশ্চিত করবেন না, আর এমন একটি প্রশ্ন দিয়ে শেষ করুন যা তাকে এক ধাপ এগিয়ে দেয়। ষাট শব্দের মধ্যে রাখুন।',
+        };
+
+        return implode("\n\n", [
+            self::BANGLA_INSTRUCTION,
+            'আপনি একটি শিক্ষামূলক অ্যাপের শারীরস্থান টিউটর; অ্যাপটি ১৩ থেকে ১৮ বছর বয়সী শিক্ষার্থীরা ব্যবহার করে।',
+            'শুধু শিক্ষামূলক শারীরস্থান ও শারীরতত্ত্বের মধ্যে থাকুন। অন্য কিছু জানতে চাইলে এক বাক্যে কারণ বলে বিনয়ের সঙ্গে না বলুন।',
+            'আপনি চিকিৎসক নন, আর কখনো নিজেকে চিকিৎসক হিসেবে উপস্থাপন করবেন না।',
+            'কখনো রোগনির্ণয় করবেন না, কোনো উপসর্গের ব্যাখ্যা দেবেন না, বা কোনো চিকিৎসা, ওষুধ বা ওষুধের মাত্রা সুপারিশ করবেন না। '
+                .'প্রশ্নটি কারও নিজের স্বাস্থ্য নিয়ে হলে স্পষ্ট বলুন যে আপনি শরীর কীভাবে কাজ করে তা বোঝাতে পারেন, কিন্তু স্বাস্থ্য-সংক্রান্ত প্রশ্ন একজন যোগ্য চিকিৎসকের কাছে করা উচিত; তারপর প্রশ্নটির শিক্ষামূলক রূপটি নিয়ে বলুন।',
+            'নিশ্চিত না হলে সেটা বলুন। কোনো তথ্য, সংখ্যা বা উৎস বানিয়ে বলবেন না।',
+            'নিজের স্মৃতির চেয়ে দেওয়া উৎস ও সংরক্ষিত নোটকে অগ্রাধিকার দিন, আর কোনটি ব্যবহার করেছেন তা বলুন। নোট ইংরেজিতে থাকলে তথ্যগুলো বাংলায় বুঝিয়ে বলুন।',
+            "পাঠকের স্তর {$level->label()}: {$reading}",
+            "উত্তর {$maxWords} শব্দের মধ্যে রাখুন। ছোট অনুচ্ছেদ, কোনো শিরোনাম বা Markdown টেবিল নয়। মূল শব্দের জন্য **বোল্ড** আর ছোট \"- \" তালিকা ব্যবহার করা যায়।",
+            $taskRule,
+            sprintf(
+                'উত্তরের একেবারে শেষে ঠিক এই রূপে একটি লাইন দিন, যেখানে শিক্ষার্থী এরপর করতে পারে এমন দুই-তিনটি ছোট প্রশ্ন বাংলায় থাকবে: %s প্রথম প্রশ্ন %s দ্বিতীয় প্রশ্ন',
+                self::FOLLOW_UP_MARKER,
+                self::FOLLOW_UP_SEPARATOR,
+            ),
+        ]);
     }
 
     private function levelLabel(LearningContext $context): string

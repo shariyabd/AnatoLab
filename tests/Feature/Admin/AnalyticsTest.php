@@ -105,6 +105,45 @@ it('averages mastery per organ and reports the learner count with it', function 
     expect($mastery)->toBe([['organ' => 'Heart', 'mastery' => 0.7, 'learners' => 2]]);
 });
 
+it('names each organ in the reader\'s language, falling back to the base name', function (): void {
+    $heart = Organ::factory()->create(['name' => 'Heart']);
+    $heart->setTranslation('bn', 'name', 'হৃৎপিণ্ড');
+    $lung = Organ::factory()->create(['name' => 'Lungs']);
+
+    foreach ([$heart, $lung] as $organ) {
+        LearningMastery::factory()->for(User::factory())->create([
+            'topic_type' => TopicType::Organ,
+            'topic_id' => $organ->getKey(),
+            'mastery_score' => 0.5,
+        ]);
+    }
+
+    $names = collect($this->analytics->overview($this->since, $this->until, 'bn')->masteryByOrgan)
+        ->pluck('organ')
+        ->sort()
+        ->values()
+        ->all();
+
+    expect($names)->toBe(['Lungs', 'হৃৎপিণ্ড']);
+});
+
+it('passes the request locale from the analytics page', function (): void {
+    $heart = Organ::factory()->create(['name' => 'Heart']);
+    $heart->setTranslation('bn', 'name', 'হৃৎপিণ্ড');
+    LearningMastery::factory()->for(User::factory())->create([
+        'topic_type' => TopicType::Organ,
+        'topic_id' => $heart->getKey(),
+        'mastery_score' => 0.5,
+    ]);
+
+    $this->admin->forceFill(['locale' => 'bn'])->save();
+
+    $this->actingAs($this->admin)
+        ->get('/admin/analytics')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('overview.masteryByOrgan.0.organ', 'হৃৎপিণ্ড'));
+});
+
 it('skips a mastery row whose organ no longer exists', function (): void {
     // `topic_id` carries no foreign key by design; the log outlives its subject.
     LearningMastery::factory()->for(User::factory())->create([

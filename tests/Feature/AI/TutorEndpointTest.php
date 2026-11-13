@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Contracts\AIProviderInterface;
 use App\Enums\EducationLevel;
 use App\Models\AnatomicalStructure;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\Organ;
 use App\Models\User;
+use Tests\Support\RecordingProvider;
 
 /*
 | POST /api/v1/ai/tutor/{ask,explain,hint} — docs/architecture.md §8.2.
@@ -38,6 +40,11 @@ beforeEach(function (): void {
 it('answers a question using the selected structure as context', function (): void {
     // PRD §9.3 and acceptance criterion 1: select the left ventricle, ask why
     // the wall is thicker, get an answer that demonstrably used the selection.
+    // A recording provider stands in for a real model, so the prompt itself is
+    // assertable (AI_PROVIDER=null answers offline instead — see OfflineTutorTest).
+    $provider = RecordingProvider::answering('The wall is thicker because it pumps to the whole body.');
+    app()->instance(AIProviderInterface::class, $provider);
+
     $response = $this->postJson('/api/v1/ai/tutor/ask', [
         'question' => 'Why is its wall thicker?',
         'organSlug' => 'heart',
@@ -46,20 +53,35 @@ it('answers a question using the selected structure as context', function (): vo
 
     $response->assertOk()
         ->assertJsonStructure(['data' => [
-            'answer', 'followUpQuestions', 'sources', 'sourceNote', 'conversationId',
-        ]]);
+            'answer', 'followUpQuestions', 'sources', 'sourceNote', 'conversationId', 'source',
+        ]])
+        ->assertJsonPath('data.source', 'ai')
+        ->assertJsonPath('data.answer', 'The wall is thicker because it pumps to the whole body.');
 
-    $answer = $response->json('data.answer');
-
-    expect($answer)
+    expect($provider->prompt())
         ->toContain('Left ventricle')
         ->toContain('Ventriculus sinister')
         ->toContain('Why is its wall thicker?')
         // The student's own level reached the prompt (PRD §39).
         ->toContain('High school')
-        // The curated metadata Handover 03 published is the grounding until
-        // Handover 11 lands retrieval (docs/architecture.md §8.2).
+        // The curated metadata Handover 03 published is the grounding
+        // (docs/architecture.md §8.2).
         ->toContain('Pumps oxygenated blood into the aorta.');
+});
+
+it('answers offline from the curated notes when no model is configured', function (): void {
+    $response = $this->postJson('/api/v1/ai/tutor/ask', [
+        'question' => 'Why is its wall thicker?',
+        'organSlug' => 'heart',
+        'structureId' => $this->structure->getKey(),
+    ])->assertOk();
+
+    expect($response->json('data.source'))->toBe('offline')
+        ->and($response->json('data.answer'))
+        ->toContain('**Left ventricle**')
+        ->toContain('Ventriculus sinister')
+        ->toContain('Pumps oxygenated blood into the aorta.')
+        ->not->toContain('placeholder');
 });
 
 it('ships an empty sources array and says which grounding it used instead', function (): void {

@@ -1,6 +1,19 @@
 @import 'tailwindcss';
 
 /*
+ | Runtime output, not markup. The repo has no .gitignore for Tailwind's
+ | automatic source detection to honour, so without these it scans (and in dev
+ | watches) session and cache files — every request then triggers a reload.
+ */
+@source not '../../storage';
+@source not '../../vendor';
+@source not '../../bootstrap/cache';
+@source not '../../database';
+@source not '../../scripts/qa/out';
+@source not '../../public/build';
+@source not '../../test-results';
+
+/*
  | The atelier palette, type scale, radii, shadows and self-hosted faces
  | (handover 15 Phase 0). It is the source of truth for every visual value in
  | the application; the block below holds only what it does not define.
@@ -8,39 +21,40 @@
 @import './theme.css';
 
 /*
- | What is left of the pre-atelier palette.
+ | What is left of the pre-atelier palette — remapped warm (handover 18, C7).
  |
- | --color-surface, --color-ink, --color-ink-muted, --color-accent and
- | --color-accent-ink moved to theme.css, which redefines them warm. The five
- | below stayed because the atelier table names no replacement for them, and
- | inventing one would be a wider change than Phase 0 is allowed to make.
+ | These names are read by every page the atelier restyle never reached
+ | (~250 call sites across Lessons, Quiz, Missions, Dashboard, Admin…). They
+ | are kept, not renamed, so nothing breaks; what changed is that each one now
+ | resolves to its atelier equivalent, which is how every existing page adopts
+ | the warm palette without a single template edit.
  |
- | Contrast is a measured property of these numbers, not a matter of taste, so
- | the ratio each one has to clear is recorded next to it. Every value was
- | checked against WCAG 2.2 with the browser doing the oklch → sRGB conversion,
- | in both themes (PRD §31, handover 14's accessibility audit). The ratios were
- | measured against the previous --color-surface; the warm grounds in theme.css
- | are within 1% of its luminance, so none of them moves a threshold.
+ | Aliases rather than copied values, so theme.css stays the one place a
+ | colour is written down and the contrast test there covers these too:
+ |
+ |   border-subtle  → hairline         decorative rules, 1.21:1 (never a control edge)
+ |   border-strong  → hairline-strong  control boundary, 3.19:1 on paper (SC 1.4.11)
+ |   danger         → danger-ink       5.72:1 on danger-soft, 6.13:1 on paper
+ |   success        → success-ink      4.74:1 on success-soft, 4.99:1 on paper
+ |
+ | --color-surface-sunken was never defined anywhere and four call sites read
+ | it; it is aliased here so they stop falling through to transparent.
  */
 @theme {
-  --color-surface-raised: oklch(100% 0 0);
+  --color-surface-raised: var(--color-surface);
+  --color-surface-sunken: var(--color-surface-sunk);
+  --color-border-subtle: var(--color-hairline);
+  --color-border-strong: var(--color-hairline-strong);
+  --color-danger: var(--color-danger-ink);
+  --color-success: var(--color-success-ink);
+  --color-warning: var(--color-warning-ink);
+  --color-info: var(--color-info-ink);
 
-  /* Decorative separators only — cards, dividers, table rules. */
-  --color-border-subtle: oklch(91% 0.006 265);
-
-  /*
-   | The boundary of an interactive control, where the border is the only thing
-   | saying where the control begins. SC 1.4.11 asks 3:1 for that; this is
-   | 3.56:1 on the page and 3.65:1 on a raised surface. --color-hairline-strong
-   | in theme.css is the warm equivalent that replaces it as the shell is
-   | restyled.
-   */
-  --color-border-strong: oklch(62% 0.02 265);
-
-  --color-danger: oklch(56% 0.19 25); /* 5.00:1 */
-
-  /* Was 62%: 3.33:1, and it is used at text-sm. Now 4.97:1. */
-  --color-success: oklch(52% 0.14 155);
+  /* Motion — one curve and three durations, shared by every Ui primitive. */
+  --ease-atelier: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
 }
 
 @layer base {
@@ -49,9 +63,15 @@
   }
 
   body {
-    background-color: var(--color-surface);
+    background-color: var(--color-paper);
     color: var(--color-ink);
+    font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
   }
 
   /*
@@ -178,9 +198,120 @@
     @apply text-[var(--color-ink-muted)];
   }
 
+  /*
+   | accent-strong + on-accent, not accent + accent-ink: the latter pair
+   | measures 1.52:1 and was one of the audit's contrast failures.
+   */
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50
-           focus:rounded-md focus:bg-[var(--color-accent)] focus:px-4 focus:py-2
-           focus:text-[var(--color-accent-ink)];
+           focus:rounded-md focus:bg-[var(--color-accent-strong)] focus:px-4 focus:py-2
+           focus:text-[var(--color-on-accent)];
+  }
+
+  /*
+   | Global atelier utilities (handover 18, C7). For pages that are not yet
+   | composed from Components/Ui — a class they can adopt in one edit.
+   */
+  .atelier-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .atelier-card-interactive {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-base) var(--ease-atelier),
+      box-shadow var(--duration-base) var(--ease-atelier),
+      border-color var(--duration-base) var(--ease-atelier);
+  }
+
+  .atelier-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--color-hairline-strong);
+  }
+
+  .atelier-eyebrow {
+    @apply text-label uppercase text-[var(--color-ink-soft)];
+  }
+
+  .atelier-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  /* The shell's page transition and any section that wants to arrive softly. */
+  .atelier-fade-in {
+    animation: atelier-fade-in var(--duration-slow) var(--ease-atelier) both;
+  }
+
+  .atelier-rise-in {
+    animation: atelier-rise-in var(--duration-slow) var(--ease-atelier) both;
+  }
+
+  /* A soft paper-toned shimmer for UiSkeleton. */
+  .atelier-shimmer {
+    background: linear-gradient(
+      100deg,
+      var(--color-surface-sunk) 30%,
+      var(--color-paper) 50%,
+      var(--color-surface-sunk) 70%
+    );
+    background-size: 300% 100%;
+    animation: atelier-shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes atelier-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes atelier-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atelier-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes atelier-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atelier-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
   }
 }

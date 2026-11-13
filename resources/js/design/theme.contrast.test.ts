@@ -72,3 +72,38 @@ describe('atelier token inventory', () => {
     }
   })
 })
+
+describe('primary button (handover 18, C7)', () => {
+  /*
+   | Pinned by name, not only through the pairing table: the audit found ~10
+   | accent buttons failing because they put white on --color-accent. If the
+   | pairing ever falls out of palette.ts this still catches the regression.
+   */
+  it('keeps white on --color-accent failing, which is why accent-strong exists', () => {
+    const ratio = contrastRatioOf(token('color-on-accent'), token('color-accent'))
+
+    expect(ratio as number).toBeLessThan(4.5)
+  })
+
+  it.each(['color-accent-strong', 'color-accent-deep'])(
+    'gives the white label at least 4.5:1 on --%s',
+    (fill) => {
+      expect(token('color-on-accent').toLowerCase()).toBe('#ffffff')
+
+      const ratio = contrastRatioOf(token('color-on-accent'), token(fill))
+
+      expect(ratio as number).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+
+  it('keeps accent-strong recognisably the coral: darker, red-dominant, red > green > blue', () => {
+    const channels = (name: string): number[] =>
+      [1, 3, 5].map((i) => Number.parseInt(token(name).slice(i, i + 2), 16))
+    const [ar = 0] = channels('color-accent')
+    const [sr = 0, sg = 0, sb = 0] = channels('color-accent-strong')
+
+    expect(sr).toBeLessThan(ar)
+    expect(sr).toBeGreaterThan(sg)
+    expect(sg).toBeGreaterThan(sb)
+  })
+})

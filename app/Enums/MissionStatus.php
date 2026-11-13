@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * Whether a mission is visible to students.
  *
@@ -15,16 +17,10 @@ namespace App\Enums;
  */
 enum MissionStatus: string
 {
+    use TranslatesLabel;
+
     case Draft = 'draft';
     case Published = 'published';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Draft => 'Draft',
-            self::Published => 'Published',
-        };
-    }
 
     /**
      * @return list<string>

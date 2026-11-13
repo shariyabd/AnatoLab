@@ -36,6 +36,15 @@ final class UpdateLessonRequest extends AdminRequest
                 Rule::unique('lessons', 'slug')->ignore($lesson instanceof Lesson ? $lesson->getKey() : null),
             ],
             ...StoreLessonRequest::sharedRules(),
+            ...TranslationRules::for(Lesson::class),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [...parent::attributes(), ...TranslationRules::attributes(Lesson::class)];
     }
 }

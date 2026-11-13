@@ -4,6 +4,11 @@ import { useMission } from './useMission'
 import { createOrgan, createStructure } from '@/anatomy/testing/fixtures'
 import type { MissionDto } from '@/types/missions'
 
+// Real catalogs for useI18n (handover 19).
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: (await import('@/Components/Lessons/testing/i18nPage')).useTestPage,
+}))
+
 /**
  * The run, without a page around it.
  *

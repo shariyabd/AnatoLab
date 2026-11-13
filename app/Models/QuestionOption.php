@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,8 @@ class QuestionOption extends Model
     /** @use HasFactory<\Database\Factories\QuestionOptionFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -40,6 +43,19 @@ class QuestionOption extends Model
         'value',
         'is_correct',
     ];
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * `value` is an identifier and `is_correct` an answer key; neither is translatable.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['label'];
+    }
 
     /**
      * @return array<string, string>

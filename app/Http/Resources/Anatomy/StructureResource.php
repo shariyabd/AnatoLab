@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Anatomy;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\AnatomicalStructure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,19 +26,23 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class StructureResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->id,
             'slug' => $this->slug,
-            'name' => $this->name,
+            'name' => $this->translated('name'),
             'taTerm' => $this->ta_term,
             'scientificName' => $this->scientific_name,
-            'description' => $this->description,
-            'function' => $this->function,
+            'description' => $this->translated('description'),
+            'function' => $this->translated('function'),
             'difficulty' => $this->difficulty,
             'anchorPosition' => self::toVec3($this->anchor_position),
             'modelObjectName' => $this->model_object_name,

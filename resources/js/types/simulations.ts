@@ -93,6 +93,11 @@ export interface SimulationDto {
   readonly organ: OrganDto
   readonly actions: readonly SimulationActionDto[]
   readonly readouts: readonly SimulationReadout[]
+  /**
+   * State key → the label a student reads, in the request's locale. Lets the
+   * event log name states from earlier visits. Labels only, never conditions.
+   */
+  readonly states?: Readonly<Record<string, string>>
   readonly notice: string
 }
 

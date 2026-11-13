@@ -9,7 +9,10 @@ use App\Exceptions\AIProviderException;
 use App\Models\Simulation;
 use App\Models\User;
 use App\Services\AI\AITutorService;
+use App\Services\AI\TutorReply;
 use App\Services\AI\TutorRequestData;
+use App\Support\I18n\Locale;
+use App\Support\I18n\Phrase;
 
 /**
  * Curated prose where an author wrote some, the tutor where nobody did.
@@ -40,6 +43,7 @@ final class SimulationExplainer
 
     /**
      * @param  int|null  $conversationId  the run's existing tutor thread, if it has one
+     * @param  string  $locale  the language of the fallback summary and of the tutor's caption
      */
     public function explain(
         User $user,
@@ -47,6 +51,7 @@ final class SimulationExplainer
         SimulationConfiguration $configuration,
         SimulationStep $step,
         ?int $conversationId = null,
+        string $locale = 'en',
     ): SimulationExplanation {
         $curated = $this->curated($configuration, $step);
 
@@ -59,13 +64,13 @@ final class SimulationExplainer
         // load must never reach an LLM.
         if ($step->sequence === 0) {
             return new SimulationExplanation(
-                $this->deterministicSummary($configuration, $step),
+                $this->deterministicSummary($configuration, $step, $locale),
                 SimulationStep::SOURCE_FALLBACK,
                 $conversationId,
             );
         }
 
-        return $this->generated($user, $simulation, $configuration, $step, $conversationId);
+        return $this->generated($user, $simulation, $configuration, $step, $conversationId, $locale);
     }
 
     /**
@@ -118,15 +123,27 @@ final class SimulationExplainer
         SimulationConfiguration $configuration,
         SimulationStep $step,
         ?int $conversationId,
+        string $locale,
     ): SimulationExplanation {
         try {
             $reply = $this->tutor->respond($user, new TutorRequestData(
                 task: TutorTask::Explain,
-                question: $this->question($simulation, $configuration, $step),
+                question: $this->question($simulation, $configuration, $step, $locale),
                 organSlug: $simulation->organ->slug,
                 structureId: $this->focusedStructureId($step),
                 conversationId: $conversationId,
             ));
+
+            // No model configured (AI_PROVIDER=null): the offline composer
+            // answers structure questions from course notes, not a caption of
+            // this run, so the run's own numbers say it better.
+            if ($reply->source === TutorReply::SOURCE_OFFLINE) {
+                return new SimulationExplanation(
+                    $this->deterministicSummary($configuration, $step, $locale),
+                    SimulationStep::SOURCE_FALLBACK,
+                    $reply->conversationId,
+                );
+            }
 
             return new SimulationExplanation(
                 $reply->answer,
@@ -139,7 +156,7 @@ final class SimulationExplainer
             // be reporting something they cannot act on (PRD §40); the numbers
             // and the outcome labels say the same thing in fewer words.
             return new SimulationExplanation(
-                $this->deterministicSummary($configuration, $step),
+                $this->deterministicSummary($configuration, $step, $locale),
                 SimulationStep::SOURCE_FALLBACK,
                 $conversationId,
             );
@@ -150,47 +167,90 @@ final class SimulationExplainer
         Simulation $simulation,
         SimulationConfiguration $configuration,
         SimulationStep $step,
+        string $locale,
     ): string {
-        $organ = $simulation->organ->name;
+        // The instruction to the tutor stays in English; only the facts in it
+        // (the organ, the action and the readings) are in the student's
+        // language, and the last line asks for the answer in that language.
+        $organ = (string) $simulation->organ->translated('name', $locale);
         $change = $step->actionLabel ?? 'a change';
-        $readings = $this->readings($configuration, $step);
+        $readings = $this->readings($configuration, $step, $locale);
         $outcomes = $this->outcomeLabels($step);
 
         $observed = $outcomes === ''
             ? 'The model reports no threshold crossed.'
             : "The model reports: {$outcomes}.";
 
-        return "In an educational simulation of the {$organ}, this change was applied: {$change}. "
+        $question = "In an educational simulation of the {$organ}, this change was applied: {$change}. "
             ."The simulated readings are now {$readings}. {$observed} "
             .'Explain in a short paragraph what that change means for how this organ works, '
             .'and why the readings moved the way they did. '
             .'This is a simplified teaching model of body mechanics, not a person: '
             .'do not diagnose, do not describe symptoms in a reader, and do not suggest treatment.';
+
+        if ($locale === Locale::Bn->value) {
+            $question .= ' Answer in standard Bangladeshi Bangla, as a secondary-school science teacher '
+                .'would write it, with the English scientific term in brackets the first time it appears.';
+        }
+
+        return $question;
     }
 
     /**
      * What a student is told when there is no author and no model: the run's
      * own numbers, which are the reliable part in any case.
+     *
+     * Sentences from lang/<locale>/simulation.php; numbers in the locale's
+     * digits (App\Support\I18n\Phrase).
      */
     private function deterministicSummary(
         SimulationConfiguration $configuration,
         SimulationStep $step,
+        string $locale = 'en',
     ): string {
-        $readings = $this->readings($configuration, $step);
-        $outcomes = $this->outcomeLabels($step);
+        $english = $locale === Locale::En->value;
+        $readings = $this->readings($configuration, $step, $locale);
 
-        $summary = "{$step->state->label}. The simulated readings are {$readings}.";
+        // The state label is usually the most severe outcome's own label, so
+        // it is not repeated in the list that follows it.
+        $outcomes = implode('; ', array_values(array_filter(
+            array_map(
+                static fn (SimulationThreshold $threshold): string => $english ? lcfirst($threshold->label) : $threshold->label,
+                $step->fired,
+            ),
+            static fn (string $label): bool => mb_strtolower($label) !== mb_strtolower($step->state->label),
+        )));
 
-        return $outcomes === ''
-            ? $summary
-            : "{$summary} At this point the model shows: {$outcomes}.";
+        $state = rtrim($step->state->label, '.।');
+
+        $sentences = [
+            $step->actionLabel === null
+                ? Phrase::get('simulation.summary.readings', ['state' => $state, 'readings' => $readings], $locale)
+                : Phrase::get('simulation.summary.readings_after_change', [
+                    'state' => $state,
+                    'change' => $english
+                        ? lcfirst(rtrim($step->actionLabel, '.'))
+                        : rtrim($step->actionLabel, '.।'),
+                    'readings' => $readings,
+                ], $locale),
+        ];
+
+        if ($outcomes !== '') {
+            $sentences[] = Phrase::get('simulation.summary.also_shows', ['outcomes' => $outcomes], $locale);
+        }
+
+        if ($step->sequence > 0) {
+            $sentences[] = Phrase::get('simulation.summary.compare', [], $locale);
+        }
+
+        return implode(' ', $sentences);
     }
 
     /**
      * "cardiac output 0.75, systemic oxygenation 0.98" — labels, not keys, and
      * in the configuration's declared order so two runs read identically.
      */
-    private function readings(SimulationConfiguration $configuration, SimulationStep $step): string
+    private function readings(SimulationConfiguration $configuration, SimulationStep $step, string $locale = 'en'): string
     {
         $parts = [];
 
@@ -201,12 +261,15 @@ final class SimulationExplainer
                 continue;
             }
 
-            $reading = strtolower($variable->label).' '.self::trim((float) $value, $variable->precision);
+            $label = $locale === Locale::En->value ? strtolower($variable->label) : $variable->label;
+            $reading = $label.' '.Phrase::digits(self::trim((float) $value, $variable->precision), $locale);
 
             $parts[] = $variable->unit === null ? $reading : "{$reading} {$variable->unit}";
         }
 
-        return $parts === [] ? 'unchanged' : implode(', ', $parts);
+        return $parts === []
+            ? Phrase::get('simulation.summary.unchanged', [], $locale)
+            : implode(', ', $parts);
     }
 
     /**

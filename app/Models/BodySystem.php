@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,6 +28,8 @@ class BodySystem extends Model
     /** @use HasFactory<\Database\Factories\BodySystemFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -39,6 +42,17 @@ class BodySystem extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['name', 'description'];
     }
 
     /**

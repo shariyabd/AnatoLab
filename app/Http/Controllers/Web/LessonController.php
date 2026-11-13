@@ -13,6 +13,7 @@ use App\Http\Resources\Lessons\LessonSummaryResource;
 use App\Services\Lessons\LessonService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -40,10 +41,11 @@ final class LessonController extends Controller
     {
         $student = $request->student();
         $filters = $request->filters();
+        $locale = App::getLocale();
 
         return Inertia::render('Lessons/Index', [
-            'lessons' => function () use ($student, $filters): array {
-                $lessons = $this->lessons->listPublished($filters);
+            'lessons' => function () use ($student, $filters, $locale): array {
+                $lessons = $this->lessons->listPublished($filters, $locale);
 
                 return self::payload(LessonSummaryResource::forStudent(
                     $lessons,
@@ -58,7 +60,7 @@ final class LessonController extends Controller
             // Closure, so a partial reload asking only for `lessons` does not
             // re-derive the picker's options on every filter change.
             'filterOptions' => fn (): array => [
-                ...$this->lessons->filterOptions(),
+                ...$this->lessons->filterOptions($locale),
                 'difficulties' => DifficultyPreference::values(),
             ],
         ]);
@@ -67,7 +69,8 @@ final class LessonController extends Controller
     public function show(LessonShowRequest $request, string $lesson): Response
     {
         $student = $request->student();
-        $found = $this->lessons->findPublishedBySlug($lesson);
+        $locale = App::getLocale();
+        $found = $this->lessons->findPublishedBySlug($lesson, $locale);
 
         if ($found === null) {
             throw new NotFoundHttpException('No published lesson matches that slug.');
@@ -75,8 +78,21 @@ final class LessonController extends Controller
 
         return Inertia::render('Lessons/Show', [
             'lesson' => fn (): array => self::payload(
-                new LessonResource($found, $this->lessons->progressFor($student, $found)),
+                new LessonResource(
+                    $found,
+                    $this->lessons->progressFor($student, $found),
+                    $this->lessons->checkpointsFor($found, $locale),
+                ),
             ),
+            // What the completion screen suggests next, as a library card.
+            'nextLesson' => function () use ($student, $found, $locale): ?array {
+                $next = $this->lessons->nextLessonFor($student, $found, $locale);
+
+                return $next === null
+                    ? null
+                    : self::payload(new LessonSummaryResource($next, $this->lessons->progressFor($student, $next)));
+            },
+            'xpReward' => $this->lessons->completionXp(),
         ]);
     }
 

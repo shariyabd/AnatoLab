@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\QuestionStatus;
 use App\Enums\QuestionType;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +51,8 @@ class Question extends Model
     /** @use HasFactory<\Database\Factories\QuestionFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -65,6 +68,19 @@ class Question extends Model
         'status',
         'generated_by_ai',
     ];
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * The short-answer rubric is not a translation row: a Bangla rubric sits beside the English one as `metadata.rubric_bn` (and a Bangla hint as `metadata.hint_bn`), because it is an answer key and must stay server-side with the rest of `metadata`.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['question', 'explanation'];
+    }
 
     /**
      * @return array<string, string>

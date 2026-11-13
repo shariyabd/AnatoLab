@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * How a question is answered, and therefore how it is graded.
  *
@@ -14,6 +16,8 @@ namespace App\Enums;
  */
 enum QuestionType: string
 {
+    use TranslatesLabel;
+
     /** Pick one of several written options. */
     case Mcq = 'mcq';
 
@@ -22,15 +26,6 @@ enum QuestionType: string
 
     /** Free text, graded against the rubric in `questions.metadata`. */
     case ShortAnswer = 'short_answer';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Mcq => 'Multiple choice',
-            self::Spatial => 'Find it on the model',
-            self::ShortAnswer => 'Short answer',
-        };
-    }
 
     /**
      * @return list<string>

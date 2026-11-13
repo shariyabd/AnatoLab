@@ -6,8 +6,13 @@ namespace App\Http\Resources\Lessons;
 
 use App\Enums\LessonStepType;
 use App\Http\Resources\Anatomy\OrganResource;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Models\Question;
+use App\Models\QuestionOption;
+use App\Services\Lessons\LessonSteps;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,22 +24,33 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * documented and this lane was told to copy
  * (resources/js/Components/Anatomy/ViewerStage.vue).
  *
- * Steps are read back through LessonStepType and anything unrecognised is
- * dropped. `content` is a JSON column an admin tool will eventually write
- * (F13), and the page renders each step by looking its type up in a component
- * map — a type with no component would render nothing, silently, in the middle
- * of a lesson. Dropping it here at least makes the step count honest.
+ * Steps are numbered by App\Services\Lessons\LessonSteps, the same numbering
+ * the knowledge-check endpoint grades against, and anything unrecognised is
+ * dropped there.
  *
- * A `knowledge_check` step's payload carries a reference and a prompt and
- * never an answer: F07 owns the question and its grading, this lane owns only
- * where the question sits in the sequence (docs/handovers/06-lessons.md).
+ * **A knowledge-check payload is rebuilt, never passed through.** Every other
+ * step's payload goes out as authored; a knowledge check's goes out as
+ * `{prompt, reference, options: [{id, label}]}` and nothing else, so an answer
+ * an author (or an admin tool) wrote into the JSON cannot ride along
+ * (invariant 4). The options come from the graded question LessonService bound
+ * to the step, as ids and labels only — not `value`, not `is_correct`. A check
+ * with no graded question behind it ships an empty option list and the page
+ * renders it as an ungraded self-check.
  *
  * @mixin Lesson
  */
 final class LessonResource extends JsonResource
 {
-    public function __construct(Lesson $lesson, private readonly ?LessonProgress $progress = null)
-    {
+    use TranslatesContent;
+
+    /**
+     * @param  array<int, Question>  $checkpoints  graded questions keyed by step index (LessonService::checkpointsFor)
+     */
+    public function __construct(
+        Lesson $lesson,
+        private readonly ?LessonProgress $progress = null,
+        private readonly array $checkpoints = [],
+    ) {
         parent::__construct($lesson);
     }
 
@@ -43,14 +59,16 @@ final class LessonResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $steps = self::steps($this->resource);
+        TranslationPreloader::load(self::locale(), $this->resource, $this->checkpoints);
+
+        $steps = self::steps($this->resource, $this->checkpoints, self::locale());
 
         return [
             'id' => (string) $this->id,
             'slug' => $this->slug,
-            'title' => $this->title,
-            'description' => $this->description,
-            'objective' => $this->objective,
+            'title' => $this->translated('title'),
+            'description' => $this->translated('description'),
+            'objective' => $this->translated('objective'),
             'difficulty' => $this->difficulty->value,
             'estimatedMinutes' => $this->estimated_minutes,
             'stepCount' => count($steps),
@@ -64,50 +82,26 @@ final class LessonResource extends JsonResource
      * The lesson's steps, in order, each tagged with its own index.
      *
      * The index is emitted rather than left to the client's array position so
-     * `POST /lessons/{lesson}/progress` sends back a number the server
-     * authored. It is also what makes dropping an unreadable step safe: the
-     * remaining indices stay contiguous, so a percentage computed from them
-     * still means what it says.
+     * `POST /lessons/{lesson}/progress` and `.../steps/{step}/check` send back
+     * a number the server authored.
      *
+     * @param  array<int, Question>  $checkpoints
      * @return list<array<string, mixed>>
      */
-    public static function steps(Lesson $lesson): array
+    public static function steps(Lesson $lesson, array $checkpoints = [], string $locale = 'en'): array
     {
-        $raw = $lesson->content['steps'] ?? null;
-
-        if (! is_array($raw)) {
-            return [];
-        }
-
-        $steps = [];
-
-        foreach ($raw as $step) {
-            if (! is_array($step)) {
-                continue;
-            }
-
-            $type = is_string($step['type'] ?? null) ? LessonStepType::tryFrom($step['type']) : null;
-
-            if ($type === null) {
-                continue;
-            }
-
-            $payload = $step['payload'] ?? [];
-
-            $steps[] = [
-                'index' => count($steps),
-                'type' => $type->value,
-                'label' => $type->label(),
-                'title' => is_string($step['title'] ?? null) ? $step['title'] : $type->label(),
-                // Passed through as authored. Step payloads are written in the
-                // shape the client consumes (see LessonSeeder), so there is no
-                // per-type transform here to drift out of sync with the six
-                // step components.
-                'payload' => is_array($payload) ? $payload : [],
-            ];
-        }
-
-        return $steps;
+        return array_map(
+            static fn (array $step): array => [
+                'index' => $step['index'],
+                'type' => $step['type']->value,
+                'label' => $step['type']->label(),
+                'title' => $step['title'],
+                'payload' => $step['type'] === LessonStepType::KnowledgeCheck
+                    ? self::knowledgeCheckPayload($step['payload'], $checkpoints[$step['index']] ?? null)
+                    : $step['payload'],
+            ],
+            LessonSteps::of($lesson, $locale),
+        );
     }
 
     /**
@@ -119,6 +113,35 @@ final class LessonResource extends JsonResource
      */
     public static function countSteps(Lesson $lesson): int
     {
-        return count(self::steps($lesson));
+        return count(LessonSteps::of($lesson));
+    }
+
+    /**
+     * A knowledge check as the browser may see it: the question and the
+     * choices, with no way to tell which choice is right.
+     *
+     * @param  array<array-key, mixed>  $authored
+     * @return array{prompt: string, reference: string, options: list<array{id: string, label: string}>}
+     */
+    private static function knowledgeCheckPayload(array $authored, ?Question $question): array
+    {
+        $options = $question === null
+            ? []
+            : $question->options
+                // Authored order often puts the right answer first; a stable
+                // hash order keeps the list fixed across reloads without that tell.
+                ->sortBy(static fn (QuestionOption $option): int => crc32($question->getKey().':'.$option->getKey()))
+                ->map(static fn (QuestionOption $option): array => [
+                    'id' => (string) $option->getKey(),
+                    'label' => (string) $option->translated('label'),
+                ])
+                ->values()
+                ->all();
+
+        return [
+            'prompt' => is_string($authored['prompt'] ?? null) ? $authored['prompt'] : '',
+            'reference' => is_string($authored['reference'] ?? null) ? $authored['reference'] : '',
+            'options' => $options,
+        ];
     }
 }

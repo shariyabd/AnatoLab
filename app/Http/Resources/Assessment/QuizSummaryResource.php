@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Assessment;
 
 use App\Http\Resources\Anatomy\OrganSummaryResource;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Services\Assessment\QuizSummary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,6 +26,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class QuizSummaryResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */

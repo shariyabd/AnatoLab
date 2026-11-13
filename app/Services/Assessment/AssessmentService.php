@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Services\Assessment;
 
+use App\Enums\AssessmentMode;
+use App\Enums\AssessmentStatus;
 use App\Enums\QuestionStatus;
 use App\Enums\QuestionType;
+use App\Exceptions\Assessment\QuestionInOpenExamException;
 use App\Jobs\RecalculateMastery;
 use App\Models\AnatomicalStructure;
+use App\Models\AssessmentSession;
 use App\Models\Attempt;
 use App\Models\Organ;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
 use App\Services\Anatomy\AnatomyService;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -55,7 +60,7 @@ final class AssessmentService
      *
      * @return Collection<int, QuizSummary>
      */
-    public function listQuizzes(): Collection
+    public function listQuizzes(string $locale = 'en'): Collection
     {
         /** @var Collection<int|string, int> $counts */
         $counts = $this->answerableQuestions()->pluck('organ_id')->countBy();
@@ -67,11 +72,15 @@ final class AssessmentService
             return $empty;
         }
 
-        return Organ::query()
+        $organs = Organ::query()
             ->published()
             ->whereIn('id', $counts->keys()->all())
             ->orderBy('name')
-            ->get()
+            ->get();
+
+        TranslationPreloader::load($locale, $organs);
+
+        return $organs
             ->map(static fn (Organ $organ): QuizSummary => new QuizSummary(
                 organ: $organ,
                 questionCount: (int) $counts->get((int) $organ->getKey(), 0),
@@ -87,9 +96,9 @@ final class AssessmentService
      * distinguishing them, for the same reason `AnatomyService` does: a draft
      * organ's existence is not something a URL guess should confirm.
      */
-    public function findPublishedQuiz(string $organSlug): ?Quiz
+    public function findPublishedQuiz(string $organSlug, string $locale = 'en'): ?Quiz
     {
-        $organ = $this->anatomy->findPublishedOrganBySlug($organSlug);
+        $organ = $this->anatomy->findPublishedOrganBySlug($organSlug, $locale);
 
         if ($organ === null) {
             return null;
@@ -109,6 +118,9 @@ final class AssessmentService
             return null;
         }
 
+        // Questions and options in the requested locale, one query.
+        TranslationPreloader::load($locale, $questions);
+
         return new Quiz($organ, $questions);
     }
 
@@ -119,16 +131,34 @@ final class AssessmentService
      * response reveals the correct structure so the viewer can flash it green
      * (docs/architecture.md §9), and that reveal is only safe while every
      * request for it costs a recorded attempt.
+     *
+     * Assessment sessions (handover 18, C2) write through here too, passing
+     * the session so the attempt row carries `assessment_session_id`. An exam
+     * submit grades a whole paper at once and passes `$recalculateMastery =
+     * false`, dispatching the job once itself afterwards: the job rebuilds all
+     * of a student's mastery, so forty dispatches would be forty identical
+     * recalculations.
      */
-    public function recordAttempt(User $student, Question $question, AttemptData $data): AttemptResult
-    {
+    public function recordAttempt(
+        User $student,
+        Question $question,
+        AttemptData $data,
+        ?AssessmentSession $session = null,
+        bool $recalculateMastery = true,
+    ): AttemptResult {
+        // Grading reveals the answer key, so a question that sits in one of the
+        // student's open exams is graded only by that exam, at submit.
+        if ($this->inOpenExam($student, (int) $question->getKey(), $session)) {
+            throw new QuestionInOpenExamException;
+        }
+
         // Resolved through the question, not trusted from the payload: an id
         // naming another question's option or another organ's structure is
         // simply not an answer to this question, and must not be stored as one.
         $option = $this->resolveOption($question, $data->selectedOptionId);
         $structure = $this->resolveStructure($question, $data->selectedStructureId);
 
-        $isCorrect = $this->isCorrect($question, $option, $structure, $data->answerText);
+        $isCorrect = $this->isCorrect($question, $option, $structure, $data->answerText, $data->locale);
 
         $attempt = $question->attempts()->make([
             'selected_structure_id' => $structure?->getKey(),
@@ -143,12 +173,21 @@ final class AssessmentService
         // array could reach them (App\Models\Attempt).
         $attempt->user_id = (int) $student->getKey();
         $attempt->is_correct = $isCorrect;
+
+        if ($session !== null) {
+            // Not fillable either: the session is the caller's, resolved and
+            // ownership-checked by AssessmentSessionService.
+            $attempt->setAttribute('assessment_session_id', (int) $session->getKey());
+        }
+
         $attempt->save();
 
-        RecalculateMastery::dispatch(
-            userId: (int) $student->getKey(),
-            attemptId: (int) $attempt->getKey(),
-        );
+        if ($recalculateMastery) {
+            RecalculateMastery::dispatch(
+                userId: (int) $student->getKey(),
+                attemptId: (int) $attempt->getKey(),
+            );
+        }
 
         return new AttemptResult(
             attemptId: (int) $attempt->getKey(),
@@ -159,8 +198,95 @@ final class AssessmentService
             correctOptionId: $question->type === QuestionType::Mcq
                 ? $this->correctOptionId($question)
                 : null,
-            explanation: $question->explanation,
+            explanation: self::text($question->translated('explanation', $data->locale)),
         );
+    }
+
+    /**
+     * Grade a selection without writing an attempt.
+     *
+     * For a re-answer to a question whose key the student has already seen
+     * (a lesson knowledge check tried twice): the verdict is still decided
+     * here, but nothing is recorded, so repeating it earns neither XP nor mastery.
+     */
+    public function gradeWithoutRecording(User $student, Question $question, AttemptData $data): bool
+    {
+        if ($this->inOpenExam($student, (int) $question->getKey())) {
+            throw new QuestionInOpenExamException;
+        }
+
+        return $this->isCorrect(
+            $question,
+            $this->resolveOption($question, $data->selectedOptionId),
+            $this->resolveStructure($question, $data->selectedStructureId),
+            $data->answerText,
+            $data->locale,
+        );
+    }
+
+    /** Whether the student has an ungated attempt (quiz or lesson) at this question. */
+    public function hasFreeAttempt(User $student, Question $question): bool
+    {
+        return Attempt::query()
+            ->forUser($student)
+            ->where('question_id', $question->getKey())
+            ->whereNull('assessment_session_id')
+            ->exists();
+    }
+
+    /**
+     * Whether the question is in one of the student's exams that is still open.
+     *
+     * Open means in progress and not past its deadline (plus the grace the
+     * session service allows). An exam still waiting for Begin has no deadline
+     * yet but already lists its questions, so it counts for a day after it was
+     * created; after that an abandoned consent screen stops blocking practice.
+     * `$except` is the exam being graded, which may of course grade itself.
+     */
+    public function inOpenExam(User $student, int $questionId, ?AssessmentSession $except = null): bool
+    {
+        return $this->openExams($student, $except)
+            ->whereHas('answers', static fn (Builder $slots) => $slots->where('question_id', $questionId))
+            ->exists();
+    }
+
+    /**
+     * Ids of every question sitting in one of the student's open exams.
+     *
+     * A new session must not reuse them: practice grades instantly and an exam
+     * grades at submit, and either would be refused by inOpenExam() — two open
+     * papers sharing a question could then never both be finished.
+     *
+     * @return list<int>
+     */
+    public function openExamQuestionIds(User $student): array
+    {
+        return $this->openExams($student)
+            ->with('answers:id,assessment_session_id,question_id')
+            ->get(['id'])
+            ->flatMap(static fn (AssessmentSession $exam) => $exam->answers->pluck('question_id'))
+            ->map(static fn (mixed $id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** @return Builder<AssessmentSession> */
+    private function openExams(User $student, ?AssessmentSession $except = null): Builder
+    {
+        $now = now();
+
+        return AssessmentSession::query()
+            ->where('user_id', $student->getKey())
+            ->where('mode', AssessmentMode::Exam)
+            ->where('status', AssessmentStatus::InProgress)
+            ->when($except !== null, static fn (Builder $query) => $query->whereKeyNot($except?->getKey()))
+            ->where(static function (Builder $query) use ($now): void {
+                $query->where('expires_at', '>', $now->copy()->subSeconds(AssessmentSessionService::EXPIRY_GRACE_SECONDS))
+                    ->orWhere(static function (Builder $waiting) use ($now): void {
+                        $waiting->whereNull('expires_at')->where('started_at', '>', $now->copy()->subDay());
+                    });
+            });
     }
 
     /**
@@ -228,6 +354,19 @@ final class AssessmentService
      */
     private function answerableQuestions(): Builder
     {
+        return $this->answerableQuestionsQuery();
+    }
+
+    /**
+     * The servable-question query, for the assessment-session selector.
+     *
+     * Public so session selection draws from exactly the pool the quiz does —
+     * "servable" is defined once, here.
+     *
+     * @return Builder<Question>
+     */
+    public function answerableQuestionsQuery(): Builder
+    {
         return Question::query()
             ->published()
             ->where(function (Builder $query): void {
@@ -239,19 +378,122 @@ final class AssessmentService
             });
     }
 
+    /**
+     * The same answer with every id that does not belong to this question dropped.
+     *
+     * Exam mode stores an answer before grading it; storing an id that names
+     * another question's option or another organ's structure would be storing
+     * something that is not an answer (the same rule recordAttempt() applies).
+     */
+    public function normaliseSelection(Question $question, AttemptData $data): AttemptData
+    {
+        return new AttemptData(
+            questionId: (int) $question->getKey(),
+            selectedStructureId: $this->resolveStructure($question, $data->selectedStructureId)?->getKey(),
+            selectedOptionId: $this->resolveOption($question, $data->selectedOptionId)?->getKey(),
+            answerText: $data->answerText,
+            timeSpentMs: $data->timeSpentMs,
+            hintUsed: $data->hintUsed,
+            locale: $data->locale,
+        );
+    }
+
+    /**
+     * The right answer, in words, for a verdict already recorded.
+     *
+     * Only ever shown after an attempt has been graded — practice feedback
+     * and the post-submit review (handover 18, C2: `correctLabel`). Lives
+     * here because this class owns the answer key.
+     */
+    public function correctAnswerLabel(Question $question, string $locale = 'en'): string
+    {
+        return match ($question->type) {
+            QuestionType::Mcq => self::text($question->options->first(
+                static fn (QuestionOption $option): bool => $option->is_correct,
+            )?->translated('label', $locale)) ?? '',
+            QuestionType::Spatial => self::text($question->correctStructure?->translated('name', $locale)) ?? '',
+            QuestionType::ShortAnswer => self::firstRubricPhrase($question, $locale),
+        };
+    }
+
+    /**
+     * What the student answered, in words; null when they answered nothing.
+     *
+     * `$structures` (keyed by id) lets a caller grading a whole paper look the
+     * picked structures up once, with their translations, instead of once per
+     * spatial answer.
+     *
+     * @param  Collection<int, AnatomicalStructure>|null  $structures
+     */
+    public function answerLabel(
+        Question $question,
+        ?int $selectedOptionId,
+        ?int $selectedStructureId,
+        ?string $answerText,
+        string $locale = 'en',
+        ?Collection $structures = null,
+    ): ?string {
+        return match ($question->type) {
+            QuestionType::Mcq => self::text($this->resolveOption($question, $selectedOptionId)?->translated('label', $locale)),
+            QuestionType::Spatial => $selectedStructureId === null
+                ? null
+                : self::text(
+                    ($structures?->get($selectedStructureId) ?? AnatomicalStructure::query()->find($selectedStructureId))
+                        ?->translated('name', $locale),
+                ),
+            QuestionType::ShortAnswer => $answerText === null || trim($answerText) === ''
+                ? null
+                : $answerText,
+        };
+    }
+
+    /**
+     * The first accepted phrase, from the locale's rubric when it has one
+     * (`metadata.rubric_bn`), else the English rubric — ShortAnswerGrader's
+     * own fallback, so the label shown is one the grader accepts.
+     */
+    private static function firstRubricPhrase(Question $question, string $locale = 'en'): string
+    {
+        $rubric = ShortAnswerGrader::rubricFor($question, $locale);
+
+        if ($rubric === null) {
+            return '';
+        }
+
+        foreach (['accepted', 'required'] as $key) {
+            $phrases = $rubric[$key] ?? null;
+
+            if (is_array($phrases)) {
+                foreach ($phrases as $phrase) {
+                    if (is_string($phrase) && trim($phrase) !== '') {
+                        return trim($phrase);
+                    }
+                }
+            }
+        }
+
+        return '';
+    }
+
     private function isCorrect(
         Question $question,
         ?QuestionOption $option,
         ?AnatomicalStructure $structure,
         string $answerText,
+        string $locale = 'en',
     ): bool {
         return match ($question->type) {
             QuestionType::Spatial => $structure !== null
                 && $question->correct_structure_id !== null
                 && (int) $structure->getKey() === $question->correct_structure_id,
             QuestionType::Mcq => $option !== null && $option->is_correct,
-            QuestionType::ShortAnswer => $this->shortAnswers->grade($question, $answerText),
+            QuestionType::ShortAnswer => $this->shortAnswers->grade($question, $answerText, $locale),
         };
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return is_string($value) ? $value : null;
     }
 
     private function correctOptionId(Question $question): ?int

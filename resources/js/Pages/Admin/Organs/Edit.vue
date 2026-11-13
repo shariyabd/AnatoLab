@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import AdminPage from '@/Components/Admin/AdminPage.vue'
-import type { AdminOrgan, OrganOption } from '@/types/admin'
+import TranslationTabs from '@/Components/Admin/TranslationTabs.vue'
+import { seedTranslations } from '@/Components/Admin/translations'
+import { UiButton, UiCard, UiInput, UiSelect, UiTextarea, type UiOption } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
+import type { AdminOrgan, ContentTranslation, OrganOption } from '@/types/admin'
 
 /**
  * Create and edit an organ. One component for both, because the fields are
@@ -9,6 +14,9 @@ import type { AdminOrgan, OrganOption } from '@/types/admin'
  *
  * `status` is absent by design — publishing has its own route and its own
  * policy ability.
+ *
+ * The Bangla tab (handover 19, C4) edits the organ's translated text fields;
+ * English stays the base columns this form has always written.
  */
 const props = defineProps<{
   organ: AdminOrgan | null
@@ -17,7 +25,10 @@ const props = defineProps<{
     modelFormats: string[]
     statuses: string[]
   }
+  translations?: ContentTranslation[]
 }>()
+
+const { t } = useI18n()
 
 const form = useForm({
   body_system_id: props.organ?.bodySystemId ?? '',
@@ -29,7 +40,19 @@ const form = useForm({
   model_format: props.organ?.modelFormat ?? props.options.modelFormats[0] ?? 'glb',
   thumbnail_path: props.organ?.thumbnailPath ?? '',
   accent_color: props.organ?.accentColor ?? '#e11d48',
+  translations: seedTranslations(props.translations),
 })
+
+/** What the Bangla tab shows as "English" — live, as typed here. */
+const sources = computed(() => ({ name: form.name, description: form.description }))
+
+const systemOptions = computed<UiOption[]>(() =>
+  props.options.bodySystems.map((system) => ({ value: system.id, label: system.name })),
+)
+
+const formatOptions = computed<UiOption[]>(() =>
+  props.options.modelFormats.map((format) => ({ value: format, label: format })),
+)
 
 function submit(): void {
   if (props.organ === null) {
@@ -42,126 +65,123 @@ function submit(): void {
 </script>
 
 <template>
-  <AdminPage :title="organ === null ? 'New organ' : `Edit ${organ.name}`">
-    <form
-      class="max-w-2xl space-y-4 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] p-4"
-      @submit.prevent="submit"
-    >
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Body system</span>
-        <select
-          v-model="form.body_system_id"
-          required
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
+  <AdminPage
+    :title="
+      organ === null
+        ? t('admin.organs.new_title')
+        : t('admin.organs.edit_title', { name: organ.localizedName ?? organ.name })
+    "
+  >
+    <template v-if="organ !== null" #actions>
+      <UiButton :href="`/admin/organs/${organ.slug}/author`" variant="secondary" icon="crosshair">
+        {{ t('admin.organs.author_hotspots') }}
+      </UiButton>
+    </template>
+
+    <UiCard padding="lg" class="max-w-3xl">
+      <form class="space-y-5" novalidate @submit.prevent="submit">
+        <TranslationTabs
+          :translations="translations ?? []"
+          :values="form.translations"
+          :errors="form.errors"
+          :sources="sources"
+          id-prefix="organ"
         >
-          <option value="" disabled>Choose…</option>
-          <option v-for="system in options.bodySystems" :key="system.id" :value="system.id">
-            {{ system.name }}
-          </option>
-        </select>
-      </label>
-      <p v-if="form.errors.body_system_id" class="text-xs text-rose-500">
-        {{ form.errors.body_system_id }}
-      </p>
-
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Name</span>
-        <input
-          v-model="form.name"
-          type="text"
-          required
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-        />
-      </label>
-      <p v-if="form.errors.name" class="text-xs text-rose-500">{{ form.errors.name }}</p>
-
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Slug</span>
-        <input
-          v-model="form.slug"
-          type="text"
-          required
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5 font-mono text-xs"
-        />
-      </label>
-      <p v-if="form.errors.slug" class="text-xs text-rose-500">{{ form.errors.slug }}</p>
-
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Scientific name</span>
-        <input
-          v-model="form.scientific_name"
-          type="text"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-        />
-      </label>
-
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Description</span>
-        <textarea
-          v-model="form.description"
-          rows="3"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-        />
-      </label>
-
-      <div class="grid gap-4 sm:grid-cols-2">
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Model path</span>
-          <input
-            v-model="form.model_path"
-            type="text"
+          <UiSelect
+            id="organ-body-system"
+            v-model="form.body_system_id"
+            :label="t('admin.organs.body_system')"
+            :placeholder="t('admin.common.choose')"
+            :options="systemOptions"
             required
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5 font-mono text-xs"
+            :error="form.errors.body_system_id ?? null"
           />
-        </label>
 
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Model format</span>
-          <select
-            v-model="form.model_format"
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-          >
-            <option v-for="format in options.modelFormats" :key="format" :value="format">
-              {{ format }}
-            </option>
-          </select>
-        </label>
-      </div>
-      <p v-if="form.errors.model_path" class="text-xs text-rose-500">
-        {{ form.errors.model_path }}
-      </p>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <UiInput
+              id="organ-name"
+              v-model="form.name"
+              :label="t('admin.common.name')"
+              required
+              :error="form.errors.name ?? null"
+            />
+            <UiInput
+              id="organ-slug"
+              v-model="form.slug"
+              :label="t('admin.common.slug')"
+              required
+              class="font-mono"
+              :error="form.errors.slug ?? null"
+            />
+          </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Thumbnail path</span>
-          <input
-            v-model="form.thumbnail_path"
-            type="text"
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5 font-mono text-xs"
+          <UiInput
+            id="organ-scientific-name"
+            v-model="form.scientific_name"
+            :label="t('admin.organs.scientific_name')"
+            :error="form.errors.scientific_name ?? null"
           />
-        </label>
 
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Accent colour</span>
-          <input
-            v-model="form.accent_color"
-            type="text"
-            required
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5 font-mono text-xs"
+          <UiTextarea
+            id="organ-description"
+            v-model="form.description"
+            :label="t('admin.common.description')"
+            :rows="3"
+            :error="form.errors.description ?? null"
           />
-        </label>
-      </div>
-      <p v-if="form.errors.accent_color" class="text-xs text-rose-500">
-        {{ form.errors.accent_color }}
-      </p>
 
-      <button
-        type="submit"
-        :disabled="form.processing"
-        class="rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
-        {{ organ === null ? 'Create as draft' : 'Save' }}
-      </button>
-    </form>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <UiInput
+              id="organ-model-path"
+              v-model="form.model_path"
+              :label="t('admin.organs.model_path')"
+              required
+              class="font-mono"
+              :error="form.errors.model_path ?? null"
+            />
+            <UiSelect
+              id="organ-model-format"
+              v-model="form.model_format"
+              :label="t('admin.organs.model_format')"
+              :options="formatOptions"
+              :error="form.errors.model_format ?? null"
+            />
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <UiInput
+              id="organ-thumbnail-path"
+              v-model="form.thumbnail_path"
+              :label="t('admin.organs.thumbnail_path')"
+              class="font-mono"
+              :error="form.errors.thumbnail_path ?? null"
+            />
+            <UiInput
+              id="organ-accent-color"
+              v-model="form.accent_color"
+              :label="t('admin.organs.accent_colour')"
+              required
+              class="font-mono"
+              :error="form.errors.accent_color ?? null"
+            >
+              <template #trailing>
+                <span
+                  class="mr-1.5 size-6 rounded-full border border-[var(--color-hairline)]"
+                  :style="{ backgroundColor: form.accent_color }"
+                  aria-hidden="true"
+                />
+              </template>
+            </UiInput>
+          </div>
+        </TranslationTabs>
+
+        <div class="flex flex-wrap items-center gap-3 border-t border-[var(--color-hairline)] pt-5">
+          <UiButton type="submit" icon="check" :loading="form.processing">
+            {{ organ === null ? t('admin.common.create_draft') : t('admin.common.save') }}
+          </UiButton>
+          <UiButton href="/admin/organs" variant="ghost">{{ t('admin.common.cancel') }}</UiButton>
+        </div>
+      </form>
+    </UiCard>
   </AdminPage>
 </template>

@@ -52,6 +52,23 @@ export const ATELIER_COLOR_GROUPS: readonly ColorGroup[] = [
       { name: 'color-accent', role: 'Primary CTA fill, active row border' },
       { name: 'color-accent-soft', role: 'Active nav pill, active library row fill' },
       { name: 'color-accent-ink', role: 'Text and icons on an accent-soft ground' },
+      { name: 'color-accent-strong', role: 'Filled primary button under a white label' },
+      { name: 'color-accent-deep', role: 'That button’s hover and pressed state' },
+      { name: 'color-on-accent', role: 'Label on an accent-strong or accent-deep fill' },
+    ],
+  },
+  {
+    title: 'Status',
+    note: 'An ink on its own soft ground: badges, feedback, callouts. Never colour alone.',
+    tokens: [
+      { name: 'color-success-ink', role: 'Correct, passed, complete' },
+      { name: 'color-success-soft', role: 'Its tint' },
+      { name: 'color-warning-ink', role: 'Caution, due, flagged' },
+      { name: 'color-warning-soft', role: 'Its tint' },
+      { name: 'color-danger-ink', role: 'Wrong, failed, destructive' },
+      { name: 'color-danger-soft', role: 'Its tint' },
+      { name: 'color-info-ink', role: 'Neutral information' },
+      { name: 'color-info-soft', role: 'Its tint' },
     ],
   },
   {
@@ -237,6 +254,49 @@ export const ATELIER_CONTRAST_PAIRINGS: readonly ContrastPairing[] = [
     threshold: AA_TEXT,
     usage: 'The label on a filled accent CTA',
   },
+  /*
+   | Handover 18 (C7): the white-label primary button every UiButton renders.
+   | This is the pairing the ~10 accent-button failures in the audit lacked.
+   */
+  {
+    foreground: 'color-on-accent',
+    background: 'color-accent-strong',
+    threshold: AA_TEXT,
+    usage: 'The white label on a primary button',
+  },
+  {
+    foreground: 'color-on-accent',
+    background: 'color-accent-deep',
+    threshold: AA_TEXT,
+    usage: 'The same label while hovered or pressed',
+  },
+  ...(
+    [
+      ['success', 'A correct / passed badge'],
+      ['warning', 'A caution badge'],
+      ['danger', 'A wrong / failed badge'],
+      ['info', 'An information badge'],
+    ] as const
+  ).flatMap(([tone, usage]): ContrastPairing[] => [
+    {
+      foreground: `color-${tone}-ink`,
+      background: `color-${tone}-soft`,
+      threshold: AA_TEXT,
+      usage,
+    },
+    {
+      foreground: `color-${tone}-ink`,
+      background: 'color-surface',
+      threshold: AA_TEXT,
+      usage: `Bare ${tone} text on a card`,
+    },
+    {
+      foreground: `color-${tone}-ink`,
+      background: 'color-paper',
+      threshold: AA_TEXT,
+      usage: `Bare ${tone} text on paper`,
+    },
+  ]),
   /*
    | SC 1.4.11, non-text. --color-hairline is a decorative rule at 1.21:1 and is
    | deliberately absent: a control whose only visible boundary is a hairline

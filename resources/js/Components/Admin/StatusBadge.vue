@@ -1,33 +1,33 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { UiBadge, type UiTone } from '@/Components/Ui'
 
 /**
- * A publication-state pill.
+ * A publication-state pill, on the shared status tokens (UiBadge tones).
  *
  * `tone` is derived from the status value rather than passed in, so every
- * listing colours "draft" the same way without each page deciding.
+ * listing colours "draft" the same way without each page deciding. The label
+ * always carries the state in words; the colour is never the only signal.
  */
 const props = defineProps<{ status: string; label?: string }>()
 
-const tone = computed(() => {
+const tone = computed<UiTone>(() => {
   switch (props.status) {
     case 'published':
     case 'indexed':
-      return 'bg-emerald-500/15 text-emerald-700'
+      return 'success'
     case 'review':
     case 'processing':
     case 'pending':
-      return 'bg-amber-500/15 text-amber-700'
+      return 'warning'
     case 'failed':
-      return 'bg-rose-500/15 text-rose-700'
+      return 'danger'
     default:
-      return 'bg-[var(--color-surface-sunken)] text-[var(--color-ink-muted)]'
+      return 'neutral'
   }
 })
 </script>
 
 <template>
-  <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium" :class="tone">
-    {{ label ?? status }}
-  </span>
+  <UiBadge :tone="tone" size="sm" dot>{{ label ?? status }}</UiBadge>
 </template>

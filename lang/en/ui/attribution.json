@@ -1,0 +1,22 @@
+{
+  "meta_title": "Attribution and licences",
+  "eyebrow": "Credits",
+  "title": "Attribution and licences",
+  "lead": "Every model, illustration and dependency AnatoLab ships is recorded below, with where it came from and what may legally be done with it.",
+  "rendered_from": "Rendered from the asset register",
+  "updated": "Updated {date}",
+  "models": "{count} model|{count} models",
+  "cleared": "Cleared for redistribution",
+  "gate": {
+    "title": "Asset licensing is unresolved",
+    "no_models": "No 3D asset in this build has been cleared for public redistribution yet, so this build ships no organ models at all and the viewer falls back to its text description of each structure.",
+    "evaluation": "No 3D asset in this build has been cleared for public redistribution yet, so this build ships its models for evaluation only, pending the licence sign-off recorded below.",
+    "original": "Everything else — the lessons, the questions, the missions, the simulations and the knowledge base — is original material written for this project. The register's sign-off section records what has to be true before any asset ships."
+  },
+  "bp3d": {
+    "title": "Whole-body models: BodyParts3D",
+    "body": "The full body, its layers and the organs added in 2026 are built from BodyParts3D by the Database Center for Life Science (DBCLS). The source states its licence in two forms, so both credits are given here exactly as written. The share-alike terms apply to these model files only, never to AnatoLab’s own code.",
+    "illustrative": "Condition visuals are illustrative, generated from the healthy models — no real patient imagery."
+  },
+  "register_language": "The asset register below is a legal record, so it is kept in its original English."
+}

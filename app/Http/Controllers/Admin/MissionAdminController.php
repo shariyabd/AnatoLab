@@ -11,10 +11,11 @@ use App\Http\Requests\Admin\StoreMissionRequest;
 use App\Http\Requests\Admin\UpdateMissionRequest;
 use App\Http\Resources\Admin\AdminMissionResource;
 use App\Models\Mission;
-use App\Models\Organ;
+use App\Services\Admin\AdminLookupService;
 use App\Services\Assessment\MissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -33,7 +34,10 @@ use InvalidArgumentException;
  */
 final class MissionAdminController extends Controller
 {
-    public function __construct(private readonly MissionService $missions) {}
+    public function __construct(
+        private readonly MissionService $missions,
+        private readonly AdminLookupService $lookups,
+    ) {}
 
     public function index(): Response
     {
@@ -60,7 +64,7 @@ final class MissionAdminController extends Controller
 
         return redirect()
             ->route('admin.missions.edit', $mission)
-            ->with('success', "“{$mission->title}” created as a draft.");
+            ->with('success', __('admin.flash.mission.created', ['name' => $mission->translated('title')]));
     }
 
     public function edit(Mission $mission): Response
@@ -68,7 +72,8 @@ final class MissionAdminController extends Controller
         Gate::authorize('update', $mission);
 
         return Inertia::render('Admin/Missions/Edit', [
-            'mission' => new AdminMissionResource($mission->loadMissing('organ')),
+            // resolve(): unwrapped, the shape the editor reads (see QuestionAdminController::edit).
+            'mission' => (new AdminMissionResource($mission->loadMissing('organ')))->resolve(),
             'options' => $this->formOptions(),
         ]);
     }
@@ -77,7 +82,7 @@ final class MissionAdminController extends Controller
     {
         $this->missions->update($mission, $request->validated());
 
-        return back()->with('success', 'Saved.');
+        return back()->with('success', __('admin.flash.saved'));
     }
 
     /**
@@ -101,24 +106,28 @@ final class MissionAdminController extends Controller
 
         try {
             $this->missions->setStatus($mission, $status);
-        } catch (InvalidArgumentException $exception) {
-            throw ValidationException::withMessages(['configuration' => $exception->getMessage()]);
+        } catch (InvalidArgumentException) {
+            // The service's message is for logs; the admin reads it in their language.
+            throw ValidationException::withMessages(['configuration' => __('admin.validation.mission_unresolvable')]);
         }
 
-        return back()->with('success', $status === MissionStatus::Published
-            ? "“{$mission->title}” is now available to students."
-            : "“{$mission->title}” is back to draft.");
+        return back()->with('success', __(
+            $status === MissionStatus::Published ? 'admin.flash.mission.published' : 'admin.flash.mission.unpublished',
+            ['name' => $mission->translated('title')],
+        ));
     }
 
     public function destroy(Mission $mission): RedirectResponse
     {
         Gate::authorize('delete', $mission);
 
+        $name = $mission->translated('title');
+
         $this->missions->delete($mission);
 
         return redirect()
             ->route('admin.missions.index')
-            ->with('success', "“{$mission->title}” deleted.");
+            ->with('success', __('admin.flash.mission.deleted', ['name' => $name]));
     }
 
     /**
@@ -127,15 +136,11 @@ final class MissionAdminController extends Controller
     private function formOptions(): array
     {
         return [
-            'organs' => Organ::query()
-                ->orderBy('name')
-                ->get(['id', 'name'])
-                ->map(static fn (Organ $organ): array => [
-                    'id' => (string) $organ->id,
-                    'name' => $organ->name,
-                ])
-                ->all(),
-            'types' => MissionType::values(),
+            'organs' => $this->lookups->organOptions(App::getLocale()),
+            'types' => array_map(
+                static fn (MissionType $case): array => ['value' => $case->value, 'label' => $case->label()],
+                MissionType::cases(),
+            ),
             'statuses' => MissionStatus::values(),
         ];
     }

@@ -36,6 +36,7 @@ import {
 } from 'three'
 import { FIT_SIZE } from './constants'
 import { disposeObject3D } from './dispose'
+import { applyTissueMaterials, isTissueMaterial } from './tissue'
 
 /** How many organs stay resident. Matches the audited limit. */
 const CACHE_LIMIT = 3
@@ -89,6 +90,13 @@ export interface AssetManagerOptions {
   readonly renderer?: WebGLRenderer
   /** Test seam; see `ModelLoader`. */
   readonly createLoader?: () => ModelLoader
+  /**
+   * Give untextured pipeline organs (BodyParts3D, handover 19) a per-structure
+   * tissue material instead of their flat per-system colour — see tissue.ts.
+   * Off by default: the atlas and the Living Body draw organs at body scale
+   * and own their look; the organ viewer turns it on.
+   */
+  readonly tissueMaterials?: boolean
 }
 
 /** A model that has been loaded, normalised, and conditioned. */
@@ -232,6 +240,7 @@ export class AnatomyAssetManager {
     })
 
     normaliseIntoFitCube(scene)
+    if (this.#options.tissueMaterials === true) applyTissueMaterials(scene)
     this.#conditionMaterials(scene)
 
     return {
@@ -369,6 +378,9 @@ function conditionOnce(
  * replacement for it.
  */
 function conditionMaterial(material: Material, anisotropy: number): Material {
+  // A tissue material already carries its own finish per tissue kind.
+  if (isTissueMaterial(material)) return material
+
   const conditioned = toPhysical(material)
 
   for (const value of Object.values(conditioned)) {

@@ -107,6 +107,12 @@ test.describe('WCAG 2.2', () => {
     for (const path of ['/', '/login', '/register', '/attribution']) {
       await page.goto(path)
 
+      // There is no SSR: `goto` resolves on the load event, but Inertia
+      // resolves the page component with a dynamic import after that, so for a
+      // moment #app is empty and a Tab lands on <body> — and stays there once
+      // the page mounts. Wait for the layout to exist before pressing Tab.
+      await page.locator('#main-content').waitFor()
+
       await page.keyboard.press('Tab')
 
       const skip = page.getByRole('link', { name: 'Skip to main content' })
@@ -173,10 +179,13 @@ test.describe('WCAG 2.2', () => {
     const seconds = (value: string): number[] =>
       value.split(',').map((part) => Number.parseFloat(part.trim()))
 
-    const durations = await page.getByRole('link', { name: 'Get started' }).evaluate((el) => {
-      const style = getComputedStyle(el)
-      return { transition: style.transitionDuration, animation: style.animationDuration }
-    })
+    const durations = await page
+      .getByRole('link', { name: 'Start learning free' })
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el)
+        return { transition: style.transitionDuration, animation: style.animationDuration }
+      })
 
     for (const value of [...seconds(durations.transition), ...seconds(durations.animation)]) {
       expect(value).toBeLessThan(0.001)
@@ -295,7 +304,7 @@ async function signInForExplore(page: Page): Promise<void> {
   await page.goto('/register')
   await page.getByLabel('Name').fill('Accessibility Test User')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery')
+  await page.getByLabel(/^Password\b/).fill('correct-horse-battery')
   await page.getByLabel('Confirm password').fill('correct-horse-battery')
   await page.getByRole('button', { name: /register|create/i }).click()
 

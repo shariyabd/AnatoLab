@@ -11,6 +11,7 @@
  */
 
 import { ref, shallowRef } from 'vue'
+import { useTutorI18n } from '@/composables/useTutorI18n'
 
 export interface StructureOption {
   readonly id: string
@@ -25,6 +26,7 @@ interface OrganPayload {
 }
 
 export function useTutorSubject() {
+  const { t } = useTutorI18n()
   const structures = shallowRef<readonly StructureOption[]>([])
   const isLoading = ref(false)
   const error = ref<string | null>(null)
@@ -40,7 +42,7 @@ export function useTutorSubject() {
       })
 
       if (!response.ok) {
-        error.value = 'That organ could not be loaded.'
+        error.value = t('tutor.context.organ_load_failed')
         return
       }
 
@@ -50,7 +52,7 @@ export function useTutorSubject() {
         name: structure.name,
       }))
     } catch {
-      error.value = 'That organ could not be loaded.'
+      error.value = t('tutor.context.organ_load_failed')
     } finally {
       isLoading.value = false
     }

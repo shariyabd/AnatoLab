@@ -1,0 +1,73 @@
+{
+  "skip_to_content": "মূল বিষয়বস্তুতে যান",
+  "home_label": "AnatoLab হোম",
+  "tagline": "শারীরস্থান, তিন মাত্রায়",
+  "open_navigation": "নেভিগেশন খুলুন",
+  "close_navigation": "নেভিগেশন বন্ধ করুন",
+  "navigation": "নেভিগেশন",
+  "main_label": "প্রধান",
+  "more": "আরও",
+  "due": "বাকি",
+  "log_in": "লগ ইন",
+  "register": "নিবন্ধন",
+  "footer": {
+    "about": "— একটি ইন্টারঅ্যাকটিভ ত্রিমাত্রিক শারীরস্থান শেখার প্ল্যাটফর্ম।",
+    "attribution": "স্বীকৃতি ও লাইসেন্স"
+  },
+  "nav": {
+    "living": "জীবন্ত দেহ",
+    "dashboard": "ড্যাশবোর্ড",
+    "explore": "অন্বেষণ",
+    "atlas": "দেহ অ্যাটলাস",
+    "lessons": "পাঠ",
+    "quizzes": "অনুশীলন",
+    "exams": "পরীক্ষা",
+    "review": "পুনরালোচনা",
+    "missions": "মিশন",
+    "simulations": "সিমুলেশন",
+    "tutor": "টিউটর",
+    "admin": "অ্যাডমিন"
+  },
+  "sections": {
+    "learn": "শিখুন",
+    "admin": "অ্যাডমিন"
+  },
+  "search": {
+    "button": "খুঁজুন",
+    "prompt": "অঙ্গ, গঠন খুঁজুন…",
+    "dialog_label": "AnatoLab-এ খুঁজুন",
+    "input_label": "অঙ্গ, গঠন, পাঠ ও পৃষ্ঠা খুঁজুন",
+    "placeholder": "অঙ্গ, গঠন, পাঠ খুঁজুন…",
+    "results": "ফলাফল",
+    "go_to": "যেখানে যাবেন",
+    "no_match": "“{query}”-এর সঙ্গে কিছুই মেলেনি। কোনো অঙ্গ বা গঠনের নাম লিখে দেখুন।",
+    "unavailable": "এই মুহূর্তে অনুসন্ধান চালু নেই। একটু পরে আবার চেষ্টা করুন।",
+    "result_count": "{count}টি ফলাফল|{count}টি ফলাফল",
+    "hint_navigate": "সরান",
+    "hint_open": "খুলুন",
+    "hint_close": "বন্ধ করুন",
+    "key_escape": "Esc",
+    "groups": {
+      "organ": "অঙ্গ",
+      "structure": "গঠন",
+      "lesson": "পাঠ",
+      "quiz": "কুইজ"
+    }
+  },
+  "sound": {
+    "label": "শব্দ প্রভাব",
+    "turn_on": "শব্দ প্রভাব চালু করুন",
+    "turn_off": "শব্দ প্রভাব বন্ধ করুন"
+  },
+  "account": {
+    "menu_label": "অ্যাকাউন্ট",
+    "menu_for": "{name}-এর অ্যাকাউন্ট মেনু",
+    "level_xp": "স্তর {level} · {xp} XP",
+    "log_out": "লগ আউট"
+  },
+  "language": {
+    "label": "ভাষা",
+    "switch_to": "{language}-এ বদলান",
+    "switching": "ভাষা বদলানো হচ্ছে…"
+  }
+}

@@ -1,62 +1,109 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { ref } from 'vue'
+import { Head } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
+import { UiButton, UiCard, UiEmptyState, UiPageHeader } from '@/Components/Ui'
 import type { SimulationCard } from '@/types/simulations'
+import { useI18n } from '@/i18n'
 
 /**
- * The simulation picker (PRD §14).
+ * The simulation picker (PRD §14), restyled in handover 18.
  *
  * Every card is a published simulation. Nothing here parses a configuration —
  * `SimulationSummaryResource` does not send one — so one malformed simulation
- * breaks its own run and not this list.
+ * breaks its own run and not this list. The organ thumbnail is the file that
+ * ships under public/images/organs; a missing one falls back to the organ's
+ * accent colour.
  */
 defineProps<{
   simulations: SimulationCard[]
 }>()
+
+const { t } = useI18n()
+
+const failed = ref<ReadonlySet<string>>(new Set())
+
+function onImageError(slug: string): void {
+  failed.value = new Set([...failed.value, slug])
+}
 </script>
 
 <template>
-  <Head title="Simulations" />
+  <Head :title="t('simulations.head_title')" />
 
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-xl font-semibold tracking-tight">What happens if…</h1>
-      <p class="mt-1 max-w-2xl text-sm text-[var(--color-ink-muted)]">
-        Change one thing about how the body works and watch what follows. Every result is worked out
-        from the simulation’s own rules, the same way every time — these are simplified teaching
-        models, not medical tools.
-      </p>
-    </div>
+  <UiPageHeader
+    :eyebrow="t('simulations.index.eyebrow')"
+    :title="t('simulations.index.title')"
+    :lead="t('simulations.index.lead')"
+  />
 
-    <ul v-if="simulations.length > 0" class="grid gap-3 sm:grid-cols-2">
-      <li v-for="simulation in simulations" :key="simulation.slug">
-        <Link
-          :href="`/simulations/${simulation.slug}`"
-          class="block h-full rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] p-4 transition-colors hover:border-[var(--color-accent)]"
+  <ul v-if="simulations.length > 0" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <li v-for="simulation in simulations" :key="simulation.slug">
+      <UiCard :href="`/simulations/${simulation.slug}`" padding="none" class="group h-full">
+        <div
+          class="relative flex h-40 items-center justify-center overflow-hidden rounded-t-card bg-[var(--color-surface-sunk)]"
         >
+          <div
+            class="absolute inset-0 opacity-60"
+            :style="{
+              background: `radial-gradient(circle at 50% 60%, color-mix(in srgb, ${simulation.organ.accentColor} 22%, transparent), transparent 70%)`,
+            }"
+            aria-hidden="true"
+          />
+          <img
+            v-if="!failed.has(simulation.organ.slug)"
+            :src="`/images/organs/${simulation.organ.slug}.webp`"
+            alt=""
+            class="relative h-32 w-32 object-contain transition-transform duration-[var(--duration-slow)] ease-[var(--ease-atelier)] group-hover:scale-105 motion-reduce:transform-none"
+            loading="lazy"
+            decoding="async"
+            @error="onImageError(simulation.organ.slug)"
+          />
           <span
-            class="block h-1 w-10 rounded-full"
+            v-else
+            class="relative size-16 rounded-full"
             :style="{ backgroundColor: simulation.organ.accentColor }"
             aria-hidden="true"
           />
+        </div>
 
-          <span class="mt-3 block text-sm font-semibold">{{ simulation.title }}</span>
-
-          <span class="mt-0.5 block text-xs text-[var(--color-ink-muted)]">
+        <div class="p-5 sm:p-6">
+          <SectionLabel :dot-color="simulation.organ.accentColor">
             {{ simulation.organ.name }}
-          </span>
-
-          <span
+          </SectionLabel>
+          <h2 class="mt-2 font-display text-[1.3125rem] leading-snug font-semibold">
+            {{ simulation.title }}
+          </h2>
+          <p
             v-if="simulation.description"
-            class="mt-2 block text-xs leading-relaxed text-[var(--color-ink-muted)]"
+            class="mt-2 text-ui leading-relaxed text-[var(--color-ink-soft)]"
           >
             {{ simulation.description }}
-          </span>
-        </Link>
-      </li>
-    </ul>
+          </p>
+          <p
+            class="mt-4 inline-flex items-center gap-1.5 text-ui font-medium text-[var(--color-accent-ink)]"
+          >
+            {{ t('simulations.index.run') }}
+            <Icon
+              name="arrow-right"
+              class="size-4 transition-transform duration-[var(--duration-quick)] group-hover:translate-x-0.5 motion-reduce:transform-none"
+            />
+          </p>
+        </div>
+      </UiCard>
+    </li>
+  </ul>
 
-    <p v-else class="text-sm text-[var(--color-ink-muted)]">
-      No simulations have been published yet.
-    </p>
-  </div>
+  <UiCard v-else>
+    <UiEmptyState
+      icon="activity"
+      :title="t('simulations.index.empty_title')"
+      :description="t('simulations.index.empty_body')"
+    >
+      <template #actions>
+        <UiButton href="/explore" icon="cube">{{ t('simulations.index.explore') }}</UiButton>
+      </template>
+    </UiEmptyState>
+  </UiCard>
 </template>

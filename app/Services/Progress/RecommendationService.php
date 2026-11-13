@@ -13,6 +13,8 @@ use App\Models\LessonProgress;
 use App\Models\Organ;
 use App\Models\Question;
 use App\Models\User;
+use App\Support\I18n\Phrase;
+use App\Support\I18n\TranslationPreloader;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -37,8 +39,8 @@ use Illuminate\Support\Collection;
  * sentences live on App\Enums\MasteryFactor so that adding a term to the
  * formula does not compile until somebody has written the sentence for it.
  *
- * Takes the User and the current organ as arguments; reads no request state
- * (invariant 1).
+ * Takes the User, the current organ and the locale as arguments; reads no
+ * request state (invariant 1). The sentences live in lang/<locale>/progress.php.
  */
 final class RecommendationService
 {
@@ -46,9 +48,14 @@ final class RecommendationService
 
     /**
      * @param  string|null  $currentOrganSlug  what the student is looking at, if anything
+     * @param  string  $locale  the language the title and reason are written in (handover 19)
      */
-    public function recommend(User $student, CarbonImmutable $asOf, ?string $currentOrganSlug = null): ?Recommendation
-    {
+    public function recommend(
+        User $student,
+        CarbonImmutable $asOf,
+        ?string $currentOrganSlug = null,
+        string $locale = 'en',
+    ): ?Recommendation {
         $organs = Organ::query()->published()->orderBy('name')->get();
 
         if ($organs->isEmpty()) {
@@ -102,6 +109,10 @@ final class RecommendationService
 
         $lesson = $lessons[$organId] ?? null;
 
+        // The organ and lesson names in the student's language, one query.
+        TranslationPreloader::load($locale, $organ, $lesson);
+        $organName = (string) $organ->translated('name', $locale);
+
         // One read, two uses: the sentence and the badge next to it describe
         // the same weakness and must never disagree.
         $row = $this->masteryRow($student, $organId);
@@ -116,11 +127,11 @@ final class RecommendationService
                 ? $lesson->slug
                 : $organ->slug,
             title: $activity === RecommendedActivity::Lesson && $lesson instanceof Lesson
-                ? $lesson->title
-                : "{$organ->name} quiz",
+                ? (string) $lesson->translated('title', $locale)
+                : Phrase::get('progress.recommendation.quiz_title', ['organ' => $organName], $locale),
             reason: $breakdown === null
-                ? $this->openingReason($organ->name)
-                : $breakdown->weakestFactor()->reason(),
+                ? $this->openingReason($organName, $locale)
+                : $breakdown->weakestFactor()->reason($locale),
             weakestFactor: $breakdown?->weakestFactor(),
             score: $score,
         );
@@ -133,10 +144,9 @@ final class RecommendationService
      * the template says the one true thing instead of picking arbitrarily
      * between four sentences that would all be guesses.
      */
-    private function openingReason(string $organName): string
+    private function openingReason(string $organName, string $locale): string
     {
-        return "You have not answered anything on the {$organName} yet — this is the "
-            .'quickest way to find out where you stand.';
+        return Phrase::get('progress.recommendation.opening_reason', ['organ' => $organName], $locale);
     }
 
     private function masteryRow(User $student, int $organId): ?LearningMastery

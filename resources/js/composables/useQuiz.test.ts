@@ -4,6 +4,11 @@ import { useQuiz } from './useQuiz'
 import type { AttemptVerdict, QuizDto, QuizQuestion } from '@/types/quiz'
 import { createOrgan, createStructure } from '@/anatomy/testing/fixtures'
 
+// Real catalogs for useI18n (handover 19).
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: (await import('@/Components/Lessons/testing/i18nPage')).useTestPage,
+}))
+
 /**
  * The round's own rules, independent of any component.
  *
@@ -67,9 +72,8 @@ function respondWith(verdict: AttemptVerdict, status = 200): ReturnType<typeof v
 }
 
 /**
- * `onScopeDispose` needs an effect scope, and running each round inside one
- * also proves the dwell timer is cleaned up rather than leaking into the next
- * test's fake clock.
+ * Each round runs inside an effect scope, as it does inside a component, and
+ * the fake clock proves nothing moves on by itself.
  */
 function inScope<T>(build: () => T): { value: T; stop: () => void } {
   const scope = effectScope()
@@ -187,48 +191,105 @@ describe('answering', () => {
   })
 })
 
-describe('dwell', () => {
-  it('moves on after 1.2s when the answer was right', async () => {
-    respondWith(verdictOf({ isCorrect: true }))
-    const { value: round, stop } = inScope(() => useQuiz(quizOf([SPATIAL, MCQ])))
-
-    await round.answer({ structureId: '7' })
-
-    vi.advanceTimersByTime(1_199)
-    expect(round.index.value).toBe(0)
-
-    vi.advanceTimersByTime(1)
-    expect(round.index.value).toBe(1)
-    expect(round.phase.value).toBe('answering')
-    expect(round.verdict.value).toBeNull()
-
-    stop()
-  })
-
-  it('holds for 2.4s when it was wrong, because there is more to read', async () => {
+describe('moving on', () => {
+  it('stays on a graded question until the student continues', async () => {
+    // Handover 18: no auto-advance. The verdict and explanation stay on screen
+    // for as long as the student wants to read them.
     respondWith(verdictOf({ isCorrect: false, correctStructureId: '42' }))
     const { value: round, stop } = inScope(() => useQuiz(quizOf([SPATIAL, MCQ])))
 
     await round.answer({ structureId: '7' })
+    vi.advanceTimersByTime(60_000)
 
-    vi.advanceTimersByTime(1_200)
     expect(round.index.value).toBe(0)
+    expect(round.phase.value).toBe('revealing')
+    expect(round.canContinue.value).toBe(true)
 
-    vi.advanceTimersByTime(1_200)
+    round.advance()
+
     expect(round.index.value).toBe(1)
+    expect(round.phase.value).toBe('answering')
+    expect(round.verdict.value).toBeNull()
+    expect(round.canContinue.value).toBe(false)
 
     stop()
   })
 
-  it('finishes the round after the last question', async () => {
+  it('ignores continue before the verdict has arrived', () => {
+    const { value: round, stop } = inScope(() => useQuiz(quizOf([SPATIAL, MCQ])))
+
+    round.advance()
+
+    expect(round.index.value).toBe(0)
+    expect(round.phase.value).toBe('answering')
+
+    stop()
+  })
+
+  it('finishes the round when the student continues past the last question', async () => {
     respondWith(verdictOf({ isCorrect: true }))
     const { value: round, stop } = inScope(() => useQuiz(quizOf([SPATIAL])))
 
     await round.answer({ structureId: '7' })
-    vi.advanceTimersByTime(1_200)
+    expect(round.phase.value).toBe('revealing')
+
+    round.advance()
 
     expect(round.phase.value).toBe('finished')
     expect(round.current.value).toBeNull()
+
+    stop()
+  })
+})
+
+describe('the end-of-round review', () => {
+  it('keeps each answer in words, with the right answer read off the verdict', async () => {
+    const fetchMock = respondWith(
+      verdictOf({
+        isCorrect: false,
+        correctOptionId: '11',
+        explanation: 'Via the pulmonary veins.',
+      }),
+    )
+    const { value: round, stop } = inScope(() => useQuiz(quizOf([MCQ])))
+
+    await round.answer({ optionId: '10' })
+
+    expect(round.history.value).toEqual([
+      {
+        question: MCQ,
+        wasCorrect: false,
+        yourAnswer: 'The right atrium',
+        correctAnswer: 'The left atrium',
+        explanation: 'Via the pulmonary veins.',
+        hintUsed: false,
+      },
+    ])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    stop()
+  })
+
+  it('names a spatial answer by structure and clears the review on restart', async () => {
+    respondWith(verdictOf({ isCorrect: true, correctStructureId: 'str_1' }))
+    const organ = createOrgan({
+      structures: [createStructure({ id: 'str_1', name: 'Left ventricle' })],
+    })
+    const { value: round, stop } = inScope(() => useQuiz({ ...quizOf([SPATIAL]), organ }))
+
+    round.showHint()
+    await round.answer({ structureId: 'str_1' })
+
+    expect(round.history.value[0]).toMatchObject({
+      yourAnswer: 'Left ventricle',
+      correctAnswer: 'Left ventricle',
+      hintUsed: true,
+    })
+
+    round.advance()
+    round.restart()
+
+    expect(round.history.value).toEqual([])
 
     stop()
   })

@@ -20,6 +20,7 @@ final readonly class KnowledgeDocumentData
      * @param  string  $source  how the material would be cited in full
      * @param  int|null  $organId  retrieval default inherited by every chunk (PRD §28)
      * @param  string|null  $contentType  e.g. `definition`, `function`, `clinical`
+     * @param  string|null  $locale  the language the text is written in; null reads as English
      */
     public function __construct(
         public string $title,
@@ -29,6 +30,7 @@ final readonly class KnowledgeDocumentData
         public ?int $structureId = null,
         public string $educationLevel = 'high_school',
         public ?string $contentType = null,
+        public ?string $locale = null,
     ) {}
 
     /**

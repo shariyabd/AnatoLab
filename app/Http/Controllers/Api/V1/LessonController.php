@@ -5,16 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lessons\KnowledgeCheckRequest;
 use App\Http\Requests\Lessons\LessonCompleteRequest;
 use App\Http\Requests\Lessons\LessonIndexRequest;
 use App\Http\Requests\Lessons\LessonProgressRequest;
 use App\Http\Requests\Lessons\LessonShowRequest;
+use App\Http\Resources\Lessons\KnowledgeCheckResultResource;
 use App\Http\Resources\Lessons\LessonProgressResource;
 use App\Http\Resources\Lessons\LessonResource;
 use App\Http\Resources\Lessons\LessonSummaryResource;
 use App\Models\Lesson;
+use App\Services\Lessons\InvalidKnowledgeCheckOption;
+use App\Services\Lessons\KnowledgeCheckUnavailable;
 use App\Services\Lessons\LessonService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\App;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -41,7 +47,7 @@ final class LessonController extends Controller
     public function index(LessonIndexRequest $request): AnonymousResourceCollection
     {
         $student = $request->student();
-        $lessons = $this->lessons->listPublished($request->filters());
+        $lessons = $this->lessons->listPublished($request->filters(), App::getLocale());
 
         return LessonSummaryResource::forStudent(
             $lessons,
@@ -54,7 +60,39 @@ final class LessonController extends Controller
         $student = $request->student();
         $found = $this->resolve($lesson);
 
-        return new LessonResource($found, $this->lessons->progressFor($student, $found));
+        return new LessonResource(
+            $found,
+            $this->lessons->progressFor($student, $found),
+            $this->lessons->checkpointsFor($found, App::getLocale()),
+        );
+    }
+
+    /**
+     * Grade one knowledge-check answer.
+     *
+     * The two service exceptions map onto the two ways a request can be wrong:
+     * a step that is not a graded check is a 404 (the same answer an unknown
+     * lesson gets), an option from another question is a 422 on `option`.
+     */
+    public function check(KnowledgeCheckRequest $request, string $lesson, string $step): KnowledgeCheckResultResource
+    {
+        $student = $request->student();
+
+        try {
+            $result = $this->lessons->checkKnowledge(
+                $student,
+                $this->resolve($lesson),
+                (int) $step,
+                $request->optionId(),
+                App::getLocale(),
+            );
+        } catch (KnowledgeCheckUnavailable) {
+            throw new NotFoundHttpException('That step is not a graded knowledge check.');
+        } catch (InvalidKnowledgeCheckOption $invalid) {
+            throw ValidationException::withMessages(['option' => $invalid->getMessage()]);
+        }
+
+        return new KnowledgeCheckResultResource($result);
     }
 
     public function complete(LessonCompleteRequest $request, string $lesson): LessonProgressResource
@@ -85,7 +123,7 @@ final class LessonController extends Controller
      */
     private function resolve(string $slug): Lesson
     {
-        $found = $this->lessons->findPublishedBySlug($slug);
+        $found = $this->lessons->findPublishedBySlug($slug, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published lesson matches that slug.');

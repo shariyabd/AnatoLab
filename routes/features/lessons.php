@@ -59,4 +59,12 @@ Route::prefix('api/v1/lessons')
         Route::post('/{lesson}/complete', [LessonApiController::class, 'complete'])
             ->where('lesson', '[a-z0-9-]+')
             ->name('complete');
+
+        /*
+        | One knowledge-check answer, graded server-side (handover 18,
+        | W2-PAGES-B). `{step}` is the index LessonResource emitted.
+        */
+        Route::post('/{lesson}/steps/{step}/check', [LessonApiController::class, 'check'])
+            ->where(['lesson' => '[a-z0-9-]+', 'step' => '[0-9]{1,4}'])
+            ->name('steps.check');
     });

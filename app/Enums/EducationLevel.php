@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * Reading level for lesson copy and AI tutor answers (PRD §11).
  *
@@ -13,18 +15,11 @@ namespace App\Enums;
  */
 enum EducationLevel: string
 {
+    use TranslatesLabel;
+
     case MiddleSchool = 'middle_school';
     case HighSchool = 'high_school';
     case Advanced = 'advanced';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::MiddleSchool => 'Middle school',
-            self::HighSchool => 'High school',
-            self::Advanced => 'Advanced',
-        };
-    }
 
     /**
      * @return list<string>

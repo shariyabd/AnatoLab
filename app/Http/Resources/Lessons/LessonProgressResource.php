@@ -29,6 +29,9 @@ final class LessonProgressResource extends JsonResource
             'status' => $this->status->value,
             'progressPercent' => $this->progress_percent,
             'completedAt' => $this->completed_at?->toIso8601String(),
+            // When the student last moved through this lesson, so the library
+            // can offer "continue where you left off" on the right one.
+            'updatedAt' => $this->updated_at?->toIso8601String(),
         ];
     }
 }

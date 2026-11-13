@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Explore;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Organ;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -31,21 +32,25 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class UpcomingOrganResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->id,
             'slug' => $this->slug,
-            'name' => $this->name,
+            'name' => $this->translated('name'),
             'scientificName' => $this->scientific_name,
-            'description' => $this->description,
+            'description' => $this->translated('description'),
             'accentColor' => $this->accent_color,
             'bodySystem' => $this->whenLoaded('bodySystem', fn (): array => [
                 'slug' => $this->bodySystem->slug,
-                'name' => $this->bodySystem->name,
+                'name' => $this->bodySystem->translated('name'),
             ]),
         ];
     }

@@ -1,8 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StepRenderer from './StepRenderer.vue'
 import { createStructure } from '@/anatomy/testing/fixtures'
 import type { LessonStep, LessonStepType, StructureDto } from '@/types/lessons'
+
+// Real catalogs for useI18n (handover 19).
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: (await import('@/Components/Lessons/testing/i18nPage')).useTestPage,
+}))
 
 /**
  * Step rendering is data-driven (docs/handovers/06-lessons.md).
@@ -55,7 +60,7 @@ const STEPS: Record<LessonStepType, LessonStep> = {
     type: 'knowledge_check',
     label: 'Knowledge check',
     title: 'Check yourself',
-    payload: { prompt: 'Which chamber feeds the aorta?', reference: 'demo.aorta' },
+    payload: { prompt: 'Which chamber feeds the aorta?', reference: 'demo.aorta', options: [] },
   },
   reflection: {
     index: 5,
@@ -155,7 +160,7 @@ describe('steps that drive the viewer', () => {
   })
 })
 
-describe('the knowledge-check seat', () => {
+describe('the knowledge-check step', () => {
   it('shows the prompt and its reference, and holds nothing else', () => {
     // F07 owns the question and its grading; this lane owns its placement
     // (invariant 4). The component can only render what the server sends, so
@@ -167,6 +172,6 @@ describe('the knowledge-check seat', () => {
 
     expect(page.text()).toContain('Which chamber feeds the aorta?')
     expect(page.html()).toContain('demo.aorta')
-    expect(Object.keys(STEPS.knowledge_check.payload)).toEqual(['prompt', 'reference'])
+    expect(Object.keys(STEPS.knowledge_check.payload)).toEqual(['prompt', 'reference', 'options'])
   })
 })

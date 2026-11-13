@@ -139,6 +139,12 @@ final class AiServiceProvider extends ServiceProvider
         RateLimiter::for('ai-hint', fn (Request $request): Limit => Limit::perMinute(
             (int) config('ai.limits.hint_per_minute', 30)
         )->by(self::limiterKey($request, 'hint')));
+
+        // Each practice request writes up to 15 questions into the admin review
+        // queue, so it gets an hourly cap on top of the tutor budgets.
+        RateLimiter::for('ai-practice', fn (Request $request): Limit => Limit::perHour(
+            (int) config('ai.limits.practice_per_hour', 30)
+        )->by(self::limiterKey($request, 'practice')));
     }
 
     private static function limiterKey(Request $request, string $bucket): string

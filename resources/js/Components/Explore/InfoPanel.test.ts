@@ -1,53 +1,111 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import InfoPanel from './InfoPanel.vue'
 import { createOrgan, createStructure } from '@/anatomy/testing/fixtures'
-import type { OrganEditorial } from '@/types/explore'
+import type { OrganEditorial, OrganPathways } from '@/types/explore'
 
 /**
- * The panel's two contracts: it offers no action the platform cannot honour,
- * and it is finished ahead of the data it is waiting for (handover 15 Phase 5).
+ * The organ overview's contracts: it offers no action the platform cannot
+ * honour, and every block of editorial copy renders the moment it exists and
+ * not before (handover 15 Phase 5, handover 18).
  */
-const Link = defineComponent({
-  props: { href: { type: String, required: true } },
-  render(this: { href: string; $slots: { default?: () => unknown } }) {
-    return h('a', { href: this.href }, this.$slots.default?.() as never)
-  },
-})
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: await import('@/Components/Explore/testing/i18nPage').then(
+    ({ testPage }) =>
+      () =>
+        testPage,
+  ),
+  Link: defineComponent({
+    props: { href: { type: String, required: true } },
+    render(this: { href: string; $slots: { default?: () => unknown } }) {
+      return h('a', { href: this.href }, this.$slots.default?.() as never)
+    },
+  }),
+}))
 
 const HEART = createOrgan({ structures: [createStructure()] })
 
-function mountPanel(props: Record<string, unknown> = {}) {
-  return mount(InfoPanel, {
-    props: {
-      organ: HEART,
-      structure: null,
-      detail: null,
-      detailFailed: false,
-      selectableIds: [],
-      ...props,
+const PATHWAYS: OrganPathways = {
+  firstLesson: { slug: 'blood-flow', title: 'Blood flow', estimatedMinutes: 12 },
+  lessonCount: 3,
+  missions: [
+    {
+      slug: 'four-chambers',
+      title: 'Four chambers',
+      type: 'identify',
+      typeLabel: 'Find them all',
+      stepCount: 4,
     },
-    global: { stubs: { Link } },
-  })
+  ],
+}
+
+function mountPanel(props: Record<string, unknown> = {}) {
+  return mount(InfoPanel, { props: { organ: HEART, ...props } })
 }
 
 function buttonLabelled(wrapper: ReturnType<typeof mountPanel>, label: string) {
   return wrapper.findAll('button').find((candidate) => candidate.text().includes(label))
 }
 
-describe('the action row', () => {
-  it('links to this organ’s lessons, which is a filter the server supports', () => {
-    const link = mountPanel().get('a')
+function hrefs(wrapper: ReturnType<typeof mountPanel>): string[] {
+  return wrapper.findAll('a').map((link) => link.attributes('href') ?? '')
+}
 
-    expect(link.attributes('href')).toBe(`/lessons?organ=${HEART.slug}`)
+describe('the header', () => {
+  it('names the organ with its system dot label, display name and portrait', () => {
+    const wrapper = mountPanel({ thumbnailUrl: '/images/organs/heart.webp' })
+
+    expect(wrapper.text()).toContain('The Heart')
+    expect(wrapper.get('h2').text()).toBe('Heart')
+    expect(wrapper.get('img').attributes('src')).toBe('/images/organs/heart.webp')
   })
 
-  it('offers no Quiz or Compare, because neither has anything behind it', () => {
-    const text = mountPanel().text()
+  it('drops a portrait that fails to load rather than show a broken image', async () => {
+    const wrapper = mountPanel({ thumbnailUrl: '/images/organs/heart.webp' })
 
-    expect(text).not.toContain('Quiz')
-    expect(text).not.toContain('Compare')
+    await wrapper.get('img').trigger('error')
+
+    expect(wrapper.find('img').exists()).toBe(false)
+  })
+})
+
+describe('the calls to action', () => {
+  it('starts the organ’s first lesson', () => {
+    expect(hrefs(mountPanel({ pathways: PATHWAYS }))).toContain('/lessons/blood-flow')
+  })
+
+  it('offers no Start lesson when the organ has no lesson', () => {
+    const wrapper = mountPanel({ pathways: { firstLesson: null, lessonCount: 0, missions: [] } })
+
+    expect(wrapper.text()).not.toContain('Start lesson')
+  })
+
+  it('links the organ’s missions and only when it has some', () => {
+    expect(hrefs(mountPanel({ pathways: PATHWAYS }))).toContain('/missions/four-chambers')
+    expect(mountPanel().text()).not.toContain('Missions')
+  })
+
+  it('opens the Body Atlas only for organs the atlas can place', () => {
+    expect(hrefs(mountPanel({ inAtlas: true }))).toContain(`/atlas?organ=${HEART.slug}`)
+    expect(mountPanel({ inAtlas: false }).text()).not.toContain('Body Atlas')
+  })
+
+  it('emits Quiz me and Flashcards for the page to run', async () => {
+    const wrapper = mountPanel()
+
+    await buttonLabelled(wrapper, 'Quiz me')?.trigger('click')
+    await buttonLabelled(wrapper, 'Flashcards')?.trigger('click')
+
+    expect(wrapper.emitted('quiz')).toHaveLength(1)
+    expect(wrapper.emitted('flashcards')).toHaveLength(1)
+  })
+
+  it('hides Quiz me and Flashcards once the page learns they are unavailable', () => {
+    const text = mountPanel({ quizAvailable: false, flashcardsAvailable: false }).text()
+
+    expect(text).not.toContain('Quiz me')
+    expect(text).not.toContain('Flashcards')
   })
 
   it('offers the guided tour when there are structures to choreograph', async () => {
@@ -58,13 +116,12 @@ describe('the action row', () => {
     expect(wrapper.emitted('play-tour')).toHaveLength(1)
   })
 
-  it('takes the guided tour away when the organ has no structures', () => {
-    // The same test the viewer applies before reporting `animation` degraded:
-    // no step list means no choreography, and a play button that does nothing
-    // is worse than no play button.
-    const wrapper = mountPanel({ organ: createOrgan({ structures: [] }) })
+  it('takes the tour, quiz and flashcards away when the organ has no structures', () => {
+    const text = mountPanel({ organ: createOrgan({ structures: [] }) }).text()
 
-    expect(buttonLabelled(wrapper, 'Guided tour')).toBeUndefined()
+    expect(text).not.toContain('Guided tour')
+    expect(text).not.toContain('Quiz me')
+    expect(text).not.toContain('Flashcards')
   })
 })
 
@@ -79,13 +136,7 @@ describe('the editorial blocks', () => {
     didYouKnow: 'It beats around 100,000 times a day.',
   }
 
-  it('renders nothing for them until the columns exist', () => {
-    /*
-     | `organs` carries no tagline, key_facts, medical_importance or
-     | did_you_know, and handover 15 may not migrate a table F03 owns. Every
-     | block is guarded rather than stubbed with invented copy, so the panel
-     | shows less rather than showing something untrue.
-     */
+  it('renders nothing for them when the organ has no copy', () => {
     const text = mountPanel().text()
 
     expect(text).not.toContain('Key facts')
@@ -93,7 +144,7 @@ describe('the editorial blocks', () => {
     expect(text).not.toContain('Did you know')
   })
 
-  it('renders all of them the moment the data arrives', () => {
+  it('renders all of them when the copy exists', () => {
     const text = mountPanel({ editorial: EDITORIAL }).text()
 
     expect(text).toContain('The tireless pump')
@@ -106,29 +157,28 @@ describe('the editorial blocks', () => {
     expect(text).toContain('100,000 times a day')
   })
 
+  it('renders one key-fact row per fact, label beside value', () => {
+    const rows = mountPanel({ editorial: EDITORIAL }).findAll('dl > div')
+
+    expect(rows).toHaveLength(2)
+    expect(rows[0]?.get('dt').text()).toBe('Weight')
+    expect(rows[0]?.get('dd').text()).toBe('250–350 g')
+  })
+
   it('falls back to the scientific name while there is no tagline', () => {
     expect(mountPanel().text()).toContain(HEART.scientificName ?? '')
   })
 })
 
-describe('the selected structure', () => {
-  it('explains a structure without waiting for the detail request', () => {
-    const structure = createStructure({
-      name: 'Left ventricle',
-      description: 'The thickest chamber.',
-      function: 'Pumps blood into the aorta.',
-    })
+describe('states', () => {
+  it('shows a skeleton while the organ is being switched', () => {
+    const wrapper = mountPanel({ loading: true })
 
-    const text = mountPanel({ structure }).text()
-
-    expect(text).toContain('Left ventricle')
-    expect(text).toContain('The thickest chamber.')
-    expect(text).toContain('Pumps blood into the aorta.')
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Quiz me')
   })
 
-  it('says a failed detail request cost the links and nothing else', () => {
-    const wrapper = mountPanel({ structure: createStructure(), detailFailed: true })
-
-    expect(wrapper.text()).toContain('Related structures could not be loaded.')
+  it('says what to do when there is no organ on stage', () => {
+    expect(mountPanel({ organ: null }).text()).toContain('No organ on the stage')
   })
 })

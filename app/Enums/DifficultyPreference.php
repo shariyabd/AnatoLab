@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * How hard the student wants questions and missions to be.
  *
@@ -13,14 +15,11 @@ namespace App\Enums;
  */
 enum DifficultyPreference: string
 {
+    use TranslatesLabel;
+
     case Beginner = 'beginner';
     case Intermediate = 'intermediate';
     case Advanced = 'advanced';
-
-    public function label(): string
-    {
-        return ucfirst($this->value);
-    }
 
     /**
      * @return list<string>

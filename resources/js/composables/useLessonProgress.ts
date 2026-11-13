@@ -1,5 +1,33 @@
-import { ref, shallowRef } from 'vue'
-import type { LessonProgressDto } from '@/types/lessons'
+import { ref, shallowRef, type InjectionKey } from 'vue'
+import type {
+  KnowledgeCheckAnswer,
+  KnowledgeCheckVerdict,
+  LessonProgressDto,
+} from '@/types/lessons'
+
+/**
+ * What a knowledge-check step needs from the page: a way to send an answer,
+ * and the answers already given, so leaving a step and coming back does not
+ * forget the verdict. Provided by Pages/Lessons/Show.vue, injected by
+ * Components/Lessons/Steps/KnowledgeCheckStep.vue — the step table gives every
+ * step the same two props, so this travels by injection instead.
+ */
+export interface KnowledgeCheckBridge {
+  readonly answers: Readonly<{ value: Readonly<Record<number, KnowledgeCheckAnswer>> }>
+  check(stepIndex: number, optionId: string): Promise<KnowledgeCheckVerdict>
+}
+
+export const KNOWLEDGE_CHECK_KEY: InjectionKey<KnowledgeCheckBridge> = Symbol('knowledge-check')
+
+/**
+ * Thrown by `checkKnowledge`. `key` is an i18n key (lang/<locale>/ui/lessons.json)
+ * for a sentence a student can act on; the component that shows it calls `t()`.
+ */
+export class KnowledgeCheckError extends Error {
+  constructor(readonly key: string) {
+    super(key)
+  }
+}
 
 /**
  * The lesson page's only route to the server.
@@ -76,8 +104,63 @@ export function useLessonProgress(slug: string) {
     void post(`/api/v1/lessons/${encodeURIComponent(slug)}/progress`, { stepIndex })
   }
 
-  async function complete(): Promise<void> {
+  /** Resolves true once the server has the lesson recorded as completed. */
+  async function complete(): Promise<boolean> {
     await post(`/api/v1/lessons/${encodeURIComponent(slug)}/complete`, {})
+
+    return progress.value?.status === 'completed'
+  }
+
+  /** Knowledge-check answers already graded this visit, by step index. */
+  const answers = shallowRef<Readonly<Record<number, KnowledgeCheckAnswer>>>({})
+
+  /**
+   * Send one knowledge-check answer and wait for the server's verdict.
+   *
+   * The client sends the option id and nothing else; whether it was right is
+   * decided server-side from the question's own key (invariant 4). Unlike the
+   * progress writes this one *does* surface failure — the student is waiting
+   * on the answer — as a KnowledgeCheckError with a readable message.
+   */
+  async function checkKnowledge(
+    stepIndex: number,
+    optionId: string,
+  ): Promise<KnowledgeCheckVerdict> {
+    let response: Response
+
+    try {
+      response = await fetch(
+        `/api/v1/lessons/${encodeURIComponent(slug)}/steps/${String(stepIndex)}/check`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': csrfToken(),
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({ option: Number(optionId) }),
+        },
+      )
+    } catch {
+      throw new KnowledgeCheckError('lessons.check.error_network')
+    }
+
+    if (!response.ok) {
+      throw new KnowledgeCheckError(
+        response.status === 419 || response.status === 401
+          ? 'lessons.check.error_session'
+          : response.status === 429
+            ? 'lessons.check.error_rate'
+            : 'lessons.check.error_generic',
+      )
+    }
+
+    const payload = (await response.json()) as { data: KnowledgeCheckVerdict }
+    answers.value = { ...answers.value, [stepIndex]: { optionId, verdict: payload.data } }
+
+    return payload.data
   }
 
   /** Seeds the high-water mark from the row the page was rendered with. */
@@ -89,5 +172,5 @@ export function useLessonProgress(slug: string) {
     highWaterMark = Math.round((existing.progressPercent / 100) * stepCount) - 1
   }
 
-  return { progress, isSaving, failed, reachStep, complete, prime }
+  return { progress, isSaving, failed, reachStep, complete, prime, answers, checkKnowledge }
 }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Icon from '@/Components/Atelier/Icon.vue'
+import { useI18n } from '@/i18n'
 import type { LessonStep, ObjectivePayload, StructureDto } from '@/types/lessons'
 
 /**
@@ -11,26 +13,32 @@ import type { LessonStep, ObjectivePayload, StructureDto } from '@/types/lessons
 const props = defineProps<{ step: LessonStep; structures: readonly StructureDto[] }>()
 
 const payload = props.step.payload as ObjectivePayload
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <div class="space-y-4">
-    <p class="text-sm leading-relaxed">{{ payload.body }}</p>
+  <div class="space-y-5">
+    <p class="font-body text-[1.0625rem] leading-relaxed text-[var(--color-ink)]">
+      {{ payload.body }}
+    </p>
 
-    <div v-if="payload.outcomes.length > 0">
-      <h3
-        class="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]"
-      >
-        By the end you will be able to
-      </h3>
+    <div
+      v-if="payload.outcomes.length > 0"
+      class="rounded-tile bg-[var(--color-surface-sunk)] px-5 py-4"
+    >
+      <h3 class="atelier-eyebrow mb-3">{{ t('lessons.steps.outcomes_heading') }}</h3>
 
-      <ul class="space-y-1.5">
+      <ul class="space-y-2.5">
         <li
           v-for="(outcome, index) in payload.outcomes"
           :key="index"
-          class="flex gap-2 text-sm leading-relaxed"
+          class="flex gap-3 text-ui leading-relaxed text-[var(--color-ink)]"
         >
-          <span aria-hidden="true" class="select-none text-[var(--color-ink-muted)]">—</span>
+          <Icon
+            name="check-circle"
+            class="mt-0.5 size-4.5 shrink-0 text-[var(--color-accent-strong)]"
+          />
           <span>{{ outcome }}</span>
         </li>
       </ul>

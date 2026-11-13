@@ -1,0 +1,103 @@
+{
+  "head_title": "Lessons",
+  "show_head_title": "{title} · Lessons",
+  "difficulty": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "meta": {
+    "minutes": "{count} min|{count} min",
+    "steps": "{count} step|{count} steps",
+    "completed": "Completed"
+  },
+  "index": {
+    "eyebrow": "Guided lessons",
+    "title": "Lessons",
+    "lead": "Short, step-by-step lessons on the 3D model — explore, read, try it, then check yourself.",
+    "completed_ring": "Lessons completed",
+    "completed_caption": "completed",
+    "resume_label": "Continue where you left off",
+    "resume_percent": "{percent}% through",
+    "continue": "Continue",
+    "filter_region": "Filter lessons",
+    "filter_system": "Body system",
+    "filter_difficulty": "Difficulty",
+    "filter_progress": "Your progress",
+    "all_systems": "All systems",
+    "any_level": "Any level",
+    "status_all": "All",
+    "status_in_progress": "In progress",
+    "status_not_started": "Not started",
+    "status_completed": "Done",
+    "clear_filters": "Clear filters",
+    "loading": "Loading lessons…",
+    "load_failed_title": "The lessons could not be loaded",
+    "load_failed_body": "Something went wrong fetching that list. Check your connection and try again.",
+    "try_again": "Try again",
+    "other_group": "Other lessons",
+    "group_count": "{count} lesson|{count} lessons",
+    "empty_filtered_title": "No lessons match those filters",
+    "empty_filtered_body": "Try another body system or level, or clear the filters.",
+    "empty_title": "No lessons yet",
+    "empty_body": "No lessons have been published yet. Check back soon."
+  },
+  "card": {
+    "not_started": "Not started",
+    "completed": "Completed",
+    "percent_through": "{percent}% through",
+    "progress_label": "Progress through {title}: {status}"
+  },
+  "show": {
+    "all_lessons": "All lessons",
+    "steps_nav": "Lesson steps",
+    "progress_label": "Progress through {title}",
+    "progress_bar_default": "Lesson progress",
+    "step_prefix": "Step {number}:",
+    "model_region": "3D model",
+    "looking_at": "Looking at the",
+    "choose_structure": "{organ} — choose a structure in the step to bring it into view.",
+    "step_of": "Step {number} of {total} · {label}",
+    "no_steps": "This lesson has no steps yet.",
+    "lesson_nav": "Lesson navigation",
+    "previous": "Previous",
+    "next": "Next",
+    "mark_complete": "Mark as complete",
+    "completed": "Completed",
+    "keyboard_hint": "Use ← and → to move between steps",
+    "finished": "Finished — your progress is saved.",
+    "save_failed": "Your progress could not be saved just now. The lesson still works; try again when you are back online.",
+    "unknown_step": "This step cannot be shown in this version of the app."
+  },
+  "complete": {
+    "title": "Lesson complete",
+    "description": "You finished “{title}”.",
+    "xp": "+{xp} XP",
+    "body": "{count} step done. Your mastery of the {organ} updates in a moment.|{count} steps done. Your mastery of the {organ} updates in a moment.",
+    "up_next": "Up next",
+    "review": "Review this lesson",
+    "start_next": "Start next lesson",
+    "back_to_lessons": "Back to lessons"
+  },
+  "steps": {
+    "outcomes_heading": "By the end you will be able to",
+    "no_structures_exploration": "This step has no structures to find on the model.",
+    "no_structures_activity": "This activity has no structures to walk through.",
+    "seen": "Seen",
+    "reflection_private": "This one is for you — nothing here is marked or stored."
+  },
+  "check": {
+    "submit": "Check answer",
+    "server_note": "Checked and recorded on the server — it counts towards your mastery.",
+    "correct": "Correct",
+    "not_quite": "Not quite",
+    "the_answer_is": "The answer is:",
+    "icon_correct": "Correct answer",
+    "icon_yours": "Your answer",
+    "self_check": "A self-check: answer it in your head, then carry on. Everything you need is in the steps before this one.",
+    "error_network": "We could not send that answer. Check your connection and try again.",
+    "error_session": "Your session expired. Reload the page to keep going.",
+    "error_rate": "That is a lot of answers very quickly — give it a moment and try again.",
+    "error_generic": "That answer could not be checked just now. Try again in a moment."
+  }
+}

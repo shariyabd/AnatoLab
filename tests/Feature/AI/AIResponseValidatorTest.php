@@ -135,3 +135,14 @@ it('offers the student something to do next in the fallback', function (): void 
         ->not->toContain('error')
         ->not->toContain('provider');
 });
+
+it('keeps line breaks and bullets when trimming an over-long Markdown answer', function (): void {
+    config(['ai.limits.max_response_words' => 15]);
+
+    $answer = "**Left ventricle** pumps blood.\n\n- It has a thick wall.\n- It feeds the aorta. It is strong and very busy all day.";
+
+    $result = $this->validator->validate($answer, $this->context);
+
+    expect($result->trimmed)->toBeTrue()
+        ->and($result->answer)->toBe("**Left ventricle** pumps blood.\n\n- It has a thick wall.\n- It feeds the aorta.");
+});

@@ -1,0 +1,547 @@
+{
+  "page": {
+    "head_title": "Living body",
+    "eyebrow": "Living body",
+    "title": "A body at work, right now",
+    "lead": "Watch a person breathe, beat and digest in real time. Change what they are doing, peel back the layers and click any organ to hear its story.",
+    "stage_label": "Living body stage",
+    "canvas_label": "Interactive 3D living body",
+    "hint": "Drag to turn · scroll to zoom · click an organ",
+    "hint_touch": "Drag to turn · pinch to zoom · tap an organ",
+    "illustrative_note": "Female reproductive organs, lung lobes and the nerve and lymph networks are illustrative models.",
+    "attribution": "Body models: BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP)."
+  },
+  "scenario": {
+    "label": "What the body is doing",
+    "rest": "Rest",
+    "walk": "Walk",
+    "run": "Run",
+    "eat": "Eat",
+    "sleep": "Sleep",
+    "smoking": "Smoking",
+    "stress": "Stress",
+    "dehydrated": "Dehydrated"
+  },
+  "scenario_hint": {
+    "rest": "Sitting quietly. The heart and lungs do only what the body needs to stay warm and alert.",
+    "walk": "A brisk walk. Leg muscles need more oxygen, so the heart and breathing speed up a little.",
+    "run": "Running hard. Muscles demand up to four times more blood, the body heats up and starts to sweat.",
+    "eat": "A meal of rice and dal. Watch it travel through the gut and see blood glucose and insulin rise.",
+    "sleep": "Deep sleep. The heart slows, breathing becomes regular and the kidneys make less urine.",
+    "smoking": "Smoking a cigarette. Nicotine raises heart rate and blood pressure; smoke irritates the airways.",
+    "stress": "Worried before an exam. Nerves and adrenaline prepare the body for fight or flight.",
+    "dehydrated": "Not enough water. Blood volume falls, the heart beats faster and the kidneys save water."
+  },
+  "controls": {
+    "play": "Play",
+    "pause": "Pause",
+    "speed": "Speed",
+    "speed_value": "{speed}×",
+    "speed_slower": "Slower",
+    "speed_faster": "Faster",
+    "reset_view": "Reset view",
+    "empty_bladder": "Empty the bladder",
+    "low_power": "Low-power mode",
+    "low_power_hint": "Fewer particles and 30 frames a second. Easier on batteries and older devices.",
+    "xray": "X-ray view",
+    "xray_hint": "Makes the skin and bones see-through so the organs stand out.",
+    "sex": "Body",
+    "sex_male": "Male",
+    "sex_female": "Female",
+    "sex_hint": "Shows the male or female reproductive organs. Everything else is the same.",
+    "layers": "Layers",
+    "layers_hint": "Show or hide each layer of the body.",
+    "view": "View",
+    "paused_badge": "Paused",
+    "paused_hidden": "Paused while this tab is hidden"
+  },
+  "layers": {
+    "skin": "Skin",
+    "skeleton": "Skeleton",
+    "muscles": "Muscles",
+    "arteries": "Arteries",
+    "veins": "Veins",
+    "nerves": "Nerves",
+    "lymphatic": "Lymphatics",
+    "organs": "Organs",
+    "loading": "Loading…",
+    "failed": "Could not load",
+    "size": "{size} MB"
+  },
+  "vitals": {
+    "title": "Vital signs",
+    "live": "Live",
+    "heart_rate": "Heart rate",
+    "bpm": "bpm",
+    "breathing": "Breathing rate",
+    "per_minute": "/min",
+    "inhale": "Breathing in",
+    "exhale": "Breathing out",
+    "blood_pressure": "Blood pressure",
+    "mmhg": "mmHg",
+    "spo2": "Blood oxygen (SpO₂)",
+    "glucose": "Blood glucose",
+    "mg_dl": "mg/dL",
+    "temperature": "Core temperature",
+    "celsius": "°C",
+    "digestion": "Digestion",
+    "bladder": "Bladder",
+    "ml": "mL",
+    "cardiac_output": "Heart pumps {output} L/min",
+    "insulin": "Insulin {level} µU/mL",
+    "ecg_label": "Heartbeat trace",
+    "breath_label": "Breathing trace",
+    "bladder_ok": "Comfortable",
+    "bladder_first_urge": "First urge",
+    "bladder_strong_urge": "Strong urge",
+    "glucose_low": "Low",
+    "glucose_normal": "Normal",
+    "glucose_high": "Raised after a meal",
+    "spo2_low": "Lower than normal",
+    "temperature_warm": "Warm, sweating",
+    "urine_rate": "Kidneys: {rate} mL/min"
+  },
+  "digestion": {
+    "none": "No meal in progress",
+    "chewing": "Chewing",
+    "swallowing": "Swallowing",
+    "stomach": "In the stomach",
+    "smallIntestine": "In the small intestine",
+    "absorption": "Absorbing nutrients"
+  },
+  "event": {
+    "scenarioChanged": "The body switches to: {scenario}.",
+    "heartbeat": {
+      "atrialSystole": "Your {organ}’s atria squeeze, topping up the ventricles ({bpm} bpm).",
+      "ventricularSystole": "Your {organ}’s ventricles contract and push blood into the aorta and lungs — one beat at {bpm} bpm.",
+      "diastole": "Your {organ} relaxes and fills with blood again before the next beat ({bpm} bpm)."
+    },
+    "breath": {
+      "inhale": "Breathing in: the diaphragm pulls down and air rushes into your {organ} ({rate} breaths a minute).",
+      "exhale": "Breathing out: your {organ} spring back and push out carbon dioxide ({rate} breaths a minute)."
+    },
+    "digestion": {
+      "chewing": "Teeth grind the food while your {organ} mixes it with saliva.",
+      "swallow": "A swallow: waves of muscle in your {organ} squeeze the food down to the stomach.",
+      "enteredStomach": "Food reaches your {organ}, where acid and enzymes churn it into chyme.",
+      "enteredSmallIntestine": "Chyme moves on into your {organ}; bile and pancreatic juice join it.",
+      "absorption": "Your {organ} absorbs glucose into the blood, bound for your {target} (blood glucose {glucose} mg/dL).",
+      "complete": "Your {organ} has finished absorbing this meal."
+    },
+    "glucosePeak": "Blood glucose peaks at {glucose} mg/dL after the meal; your {organ} starts storing the extra.",
+    "insulinReleased": "Your {organ} released insulin, telling your {target} to store glucose (blood glucose {glucose} mg/dL).",
+    "adrenalineReleased": "Your {organ} released adrenaline, and your {target} beats faster and harder ({level} pg/mL).",
+    "adhReleased": "Your {organ} released ADH, telling your {target} to save water ({level} pg/mL).",
+    "bladder": {
+      "firstUrge": "Your {organ} holds {volume} mL: the first urge to urinate.",
+      "strongUrge": "Your {organ} holds {volume} mL: now the urge is strong.",
+      "emptied": "Your {organ} emptied {volume} mL of urine."
+    },
+    "nerve": {
+      "swallowReflex": "Your {organ} triggers the swallowing reflex in your {target}.",
+      "coughReflex": "Smoke irritates your {organ}; a nerve signal reaches your {target} and you cough.",
+      "sympathetic": "A nerve signal races down your {organ} to your {target}: fight or flight.",
+      "bladderStretch": "Stretch sensors in your {organ} send a nerve signal to your {target}."
+    },
+    "temperature": {
+      "sweating": "Your {organ} starts sweating to cool you down ({temperature} °C)."
+    }
+  },
+  "feed": {
+    "title": "What is happening",
+    "empty": "Press play and the body’s messages will appear here.",
+    "clear": "Clear",
+    "filter": "Show",
+    "all": "All",
+    "channels": {
+      "scenario": "Scenario",
+      "heartbeat": "Heartbeat",
+      "breath": "Breathing",
+      "digestion": "Digestion",
+      "hormone": "Hormone",
+      "nerve": "Nerve",
+      "urinary": "Urinary",
+      "temperature": "Temperature"
+    }
+  },
+  "links": {
+    "insulin": "Insulin",
+    "adrenaline": "Adrenaline",
+    "adh": "ADH",
+    "swallow": "Swallow reflex",
+    "cough": "Cough reflex",
+    "sympathetic": "Fight or flight",
+    "stretch": "Stretch signal",
+    "nutrients": "Glucose"
+  },
+  "drawer": {
+    "close": "Close",
+    "system": "System",
+    "now_title": "Right now",
+    "how_it_works": "How it works",
+    "needs": "What it needs",
+    "harms": "What harms it",
+    "communication": "How it talks to other parts",
+    "daily_numbers": "Every day",
+    "let_it_speak": "Let it speak",
+    "stop_speaking": "Stop",
+    "speaking": "Speaking…",
+    "narration_title": "In its own words",
+    "no_narration": "This organ has not written its story yet.",
+    "no_voice": "No voice for this language on this device. The words are shown below instead.",
+    "no_bangla_voice": "No Bangla voice on this device. Read along with the captions.",
+    "speech_unsupported": "This browser cannot read aloud. Read the story below.",
+    "loading_story": "Loading its story…",
+    "story_failed": "The story could not be loaded. Try again in a moment.",
+    "retry": "Try again",
+    "story_draft": "This organ’s full story is still being written.",
+    "open_in_explore": "Open in Explore",
+    "focus": "Fly to it",
+    "xray": "X-ray",
+    "channel": {
+      "nerve": "Nerve",
+      "hormone": "Hormone",
+      "blood": "Blood",
+      "lymph": "Lymph",
+      "mechanical": "Mechanical"
+    },
+    "tabs_label": "About this organ"
+  },
+  "now": {
+    "default": "Your {organ} keeps working quietly, fed by the blood your heart sends round — about {output} litres every minute right now.",
+    "heart": {
+      "rest": "Beating a calm {bpm} times a minute. Each beat pushes about 70 mL of blood into the aorta.",
+      "walk": "Speeding up to {bpm} beats a minute so your leg muscles get more oxygen.",
+      "run": "Racing at {bpm} beats a minute and pumping about {output} litres of blood every minute — up to four times the resting amount.",
+      "eat": "Beating a little faster ({bpm} a minute) to send extra blood to your stomach and intestine.",
+      "sleep": "Slowed to {bpm} beats a minute. The vagus nerve holds the pace down while you sleep.",
+      "smoking": "Nicotine pushes the rate up to {bpm} a minute and narrows the arteries, so blood pressure rises to {systolic}/{diastolic} mmHg.",
+      "stress": "Adrenaline makes each beat faster and stronger: {bpm} a minute, blood pressure {systolic}/{diastolic} mmHg.",
+      "dehydrated": "With less water in the blood, each beat carries less, so the rate climbs to {bpm} a minute to keep blood moving."
+    },
+    "lungs": {
+      "default": "Breathing in and out about {rate} times a minute, swapping oxygen for carbon dioxide.",
+      "rest": "Taking about {rate} easy breaths a minute, each about half a litre of air.",
+      "walk": "Breathing a little deeper and faster, {rate} breaths a minute.",
+      "run": "Working hard: {rate} breaths a minute and much deeper ones, to take in oxygen and blow off carbon dioxide.",
+      "eat": "Breathing calmly, {rate} breaths a minute. Each swallow pauses the breath for a moment, so food never goes down the wrong way.",
+      "sleep": "Breathing slowly and evenly, {rate} breaths a minute.",
+      "smoking": "Breathing in smoke. Tar coats the airways and carbon monoxide takes the place of oxygen, so blood oxygen falls to {spo2}%.",
+      "stress": "Breathing faster, {rate} a minute, as the airways widen for fight or flight.",
+      "dehydrated": "Breathing {rate} times a minute. Every breath out carries water vapour away, so the body loses water through the lungs too."
+    },
+    "diaphragm": {
+      "default": "Contracting and flattening {rate} times a minute. Each time it pulls down, air is drawn into the lungs.",
+      "rest": "Contracting gently {rate} times a minute; it does most of the work of quiet breathing.",
+      "walk": "Pulling down a little deeper, {rate} times a minute.",
+      "run": "Pulling down hard {rate} times a minute, helped by the rib muscles, to move a lot more air.",
+      "eat": "Moving {rate} times a minute; a very full stomach presses up against it and can make breathing feel heavy.",
+      "sleep": "Keeping a slow, even rhythm of {rate} breaths a minute without you thinking about it.",
+      "smoking": "Working {rate} times a minute; with each cough it jerks sharply to push the smoke out.",
+      "stress": "Breathing has sped up to {rate} a minute; slow, deep breaths with the diaphragm help calm stress.",
+      "dehydrated": "Keeping a steady rhythm of {rate} breaths a minute."
+    },
+    "brain": {
+      "default": "Watching everything. The brainstem sets your breathing and heart rate without you thinking about it.",
+      "rest": "Calm but alert. Without you noticing, the brainstem holds your breathing at {rate} a minute and your heart at {bpm} beats.",
+      "walk": "Coordinating every step: the motor cortex moves your legs while the cerebellum keeps you balanced.",
+      "run": "Driving hard exercise: it lifts the heart to {bpm} beats and breathing to {rate} a minute, and sends sympathetic signals down the spinal cord.",
+      "eat": "Tasting and smelling the meal. Before the first bite is swallowed it has already started the saliva and stomach acid flowing.",
+      "sleep": "Resting but busy: sorting memories and releasing growth hormone while you sleep.",
+      "smoking": "Nicotine reaches the brain within seconds and releases dopamine, the reason cigarettes are so addictive.",
+      "stress": "Sensing danger and sending signals down the spinal cord to prepare the body for fight or flight.",
+      "dehydrated": "Sensing that the blood has become too concentrated: it makes you thirsty and tells the pituitary gland to release ADH."
+    },
+    "stomach": {
+      "default": "Mostly empty, it waits for the next meal and keeps a little acid ready.",
+      "rest": "Resting between meals. About three times a minute a slow wave of muscle sweeps through it, clearing out what is left.",
+      "walk": "A gentle walk barely disturbs it; it keeps emptying slowly into the small intestine.",
+      "run": "Getting less blood while the muscles need it; digestion is put on hold.",
+      "eat": "Churning the meal with hydrochloric acid and pepsin until it becomes a thick liquid called chyme.",
+      "sleep": "Quiet at night, making less acid while you sleep.",
+      "smoking": "Nicotine loosens the ring of muscle at its top, so acid can rise into the oesophagus and cause heartburn.",
+      "stress": "Stress slows the stomach down; you may feel ‘butterflies’ or lose your appetite.",
+      "dehydrated": "Makes less digestive juice while the body is short of water; you may feel less hungry."
+    },
+    "intestine": {
+      "default": "Slowly moving leftovers along and absorbing water.",
+      "rest": "Moving its contents along with slow waves, while the large intestine takes water back.",
+      "walk": "Walking helps: gentle movement keeps what is inside moving along.",
+      "run": "Blood is sent to the working muscles instead, so digestion and absorption slow right down.",
+      "eat": "The small intestine absorbs glucose, amino acids and fats through millions of tiny villi.",
+      "sleep": "Working quietly overnight, still absorbing water and moving waste towards the rectum.",
+      "smoking": "Nicotine speeds up the gut's movements, and smoking raises the risk of bowel disease.",
+      "stress": "Stress can speed it up or slow it down: the gut and the brain talk all the time through the vagus nerve.",
+      "dehydrated": "The large intestine takes back as much water as it can from what passes through."
+    },
+    "liver": {
+      "default": "Cleaning the blood and keeping glucose steady, releasing some when levels dip.",
+      "rest": "Holding blood glucose steady at about {glucose} mg/dL and cleaning the blood that flows through it.",
+      "walk": "Releasing a little stored glucose so your muscles have fuel for the walk.",
+      "run": "Breaking down glycogen and sending glucose out to feed your working muscles.",
+      "eat": "Receiving nutrient-rich blood from the gut and storing the extra glucose as glycogen.",
+      "sleep": "Feeding you through the night: it breaks down glycogen so blood glucose stays near {glucose} mg/dL.",
+      "smoking": "Working to break down the chemicals from tobacco smoke that reach it in the blood.",
+      "stress": "Adrenaline tells it to release glucose, giving the body quick fuel.",
+      "dehydrated": "Still cleaning the blood, but with less water it has to work harder to keep everything in balance."
+    },
+    "pancreas": {
+      "default": "Checking blood glucose ({glucose} mg/dL) and releasing just enough insulin to keep it steady.",
+      "rest": "Checking blood glucose ({glucose} mg/dL) and releasing small, steady amounts of insulin.",
+      "walk": "Releasing a little less insulin, because working muscles take up glucose on their own.",
+      "run": "Holding insulin back and releasing glucagon, so the liver frees glucose for the muscles ({glucose} mg/dL).",
+      "eat": "Glucose is rising ({glucose} mg/dL), so the pancreas releases insulin and sends digestive juice to the small intestine.",
+      "sleep": "Releasing very little insulin overnight while glucose stays near {glucose} mg/dL.",
+      "smoking": "Smoking makes the body answer insulin less well, one reason smokers are more likely to develop type 2 diabetes.",
+      "stress": "Stress hormones push glucose up ({glucose} mg/dL) and hold insulin back.",
+      "dehydrated": "Checking glucose ({glucose} mg/dL) as usual, in blood made thicker by the lack of water."
+    },
+    "kidneys": {
+      "default": "Filtering all your blood many times a day and making about {urine} mL of urine a minute.",
+      "rest": "Filtering about a litre of blood a minute and making about {urine} mL of urine a minute.",
+      "walk": "Working as usual, making about {urine} mL of urine a minute.",
+      "run": "Getting less blood while the muscles need it, so urine output falls to about {urine} mL a minute.",
+      "eat": "Clearing the extra salt and water from the meal: about {urine} mL of urine a minute.",
+      "sleep": "Night-time ADH makes them save water, so they make only about {urine} mL of urine a minute.",
+      "smoking": "Nicotine narrows their arteries, and over years smoking damages their filters. Urine: about {urine} mL a minute.",
+      "stress": "Adrenaline tightens their blood vessels, so urine falls a little, to about {urine} mL a minute.",
+      "dehydrated": "ADH tells them to hold on to water: urine slows to about {urine} mL a minute and turns darker."
+    },
+    "urinary-bladder": {
+      "default": "Filling slowly from the kidneys. It holds {volume} mL now and stretches as it fills.",
+      "rest": "Filling slowly, about {urine} mL a minute. It holds {volume} mL now.",
+      "walk": "Holding {volume} mL and filling at about {urine} mL a minute.",
+      "run": "Filling slowly ({urine} mL a minute), because the kidneys make less urine during exercise. It holds {volume} mL.",
+      "eat": "Filling at about {urine} mL a minute as the kidneys clear the extra water from the meal. It holds {volume} mL.",
+      "sleep": "Filling slowly overnight ({urine} mL a minute), so most people sleep through without waking. It holds {volume} mL.",
+      "smoking": "Holding {volume} mL. Chemicals from smoke are filtered into the urine and rest against its lining; smoking is the main cause of bladder cancer.",
+      "stress": "Holding {volume} mL; stress can make it feel full sooner than it really is.",
+      "dehydrated": "Barely filling: the kidneys send only about {urine} mL a minute of dark, concentrated urine. It holds {volume} mL."
+    },
+    "adrenal-glands": {
+      "default": "Keeping a small, steady level of adrenaline and cortisol in the blood.",
+      "rest": "Releasing small, steady amounts of adrenaline and cortisol.",
+      "walk": "Releasing a little more adrenaline to lift your heart rate to {bpm} beats a minute.",
+      "run": "Releasing adrenaline to raise heart rate and free up glucose for your muscles.",
+      "eat": "Quiet: digesting is a rest-and-digest job, run by the parasympathetic nerves.",
+      "sleep": "Releasing very little adrenaline at night; cortisol starts to rise just before you wake.",
+      "smoking": "Nicotine makes them release adrenaline, one reason smoking raises heart rate.",
+      "stress": "Pouring out adrenaline and cortisol: the fight-or-flight response.",
+      "dehydrated": "Releasing aldosterone, which tells the kidneys to hold on to salt and water."
+    },
+    "pituitary-gland": {
+      "default": "The body’s master gland, sending hormones that control other glands.",
+      "dehydrated": "Releasing ADH so the kidneys save water.",
+      "sleep": "Releasing growth hormone, much of it during deep sleep."
+    },
+    "esophagus": {
+      "default": "Empty and relaxed, waiting for the next swallow.",
+      "eat": "Pushing each swallow down to the stomach with waves of muscle called peristalsis."
+    },
+    "tongue": {
+      "default": "Resting, keeping the mouth moist with saliva.",
+      "eat": "Tasting the food and shaping it into a soft ball (bolus) that is easy to swallow."
+    },
+    "larynx": {
+      "default": "Letting air pass between the vocal folds; the epiglottis closes it off when you swallow.",
+      "smoking": "Smoke irritates the lining; a smoker’s voice can become hoarse."
+    },
+    "skin": {
+      "rest": "Guarding you against germs and holding your temperature steady.",
+      "walk": "Warming a little; its blood vessels begin to widen to let heat out.",
+      "run": "Sweating to cool you down, while its vessels widen so hot blood can lose heat. That is why your face flushes.",
+      "eat": "Hardly changed; after a big meal you may feel a little warm, because digestion makes heat.",
+      "sleep": "Letting a little heat out as your core temperature dips during sleep; skin repair speeds up at night.",
+      "smoking": "Nicotine narrows its small blood vessels, so less oxygen reaches it; over years this brings early wrinkles.",
+      "stress": "Adrenaline narrows its vessels, so your hands can feel cold and your palms may sweat.",
+      "dehydrated": "Short of water, it makes less sweat and loses its springiness: a pinched fold sinks back slowly."
+    },
+    "vascular-system": {
+      "rest": "Carrying about {output} litres of blood a minute at a pressure of {systolic}/{diastolic} mmHg.",
+      "walk": "Widening the arteries of the legs so more blood reaches the walking muscles: {output} litres a minute.",
+      "run": "Moving about {output} litres a minute. Vessels in the muscles open wide while those of the gut narrow; pressure is {systolic}/{diastolic} mmHg.",
+      "eat": "Sending extra blood to the stomach and intestine, then on to the liver through the hepatic portal vein.",
+      "sleep": "Relaxed: blood pressure falls to about {systolic}/{diastolic} mmHg during sleep.",
+      "smoking": "Nicotine squeezes the arteries and carbon monoxide robs the blood of oxygen; pressure rises to {systolic}/{diastolic} mmHg.",
+      "stress": "Adrenaline tightens the vessels, and pressure climbs to {systolic}/{diastolic} mmHg.",
+      "dehydrated": "Less water means less blood; the vessels tighten to hold the pressure at {systolic}/{diastolic} mmHg."
+    }
+  },
+  "tours": {
+    "title": "Guided tours",
+    "hint": "Follow one journey through the body, step by step.",
+    "meal": "Follow a meal",
+    "breath": "Follow a breath",
+    "heartbeat": "Follow a heartbeat",
+    "step_of": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "exit": "Leave the tour",
+    "steps": {
+      "meal": {
+        "1": {
+          "title": "Mouth",
+          "body": "Teeth cut and grind the food. Saliva wets it and its enzyme, amylase, starts turning starch into sugar. The tongue rolls each mouthful into a soft ball called a bolus."
+        },
+        "2": {
+          "title": "Oesophagus",
+          "body": "When you swallow, the epiglottis covers the airway so food cannot go into the lungs. Waves of muscle (peristalsis) push the bolus down the oesophagus in about 5–8 seconds."
+        },
+        "3": {
+          "title": "Stomach",
+          "body": "The stomach churns the food with hydrochloric acid and the enzyme pepsin, which starts digesting protein. After 2–4 hours the meal is a thick liquid called chyme."
+        },
+        "4": {
+          "title": "Small intestine",
+          "body": "About 6 metres long. Bile from the liver breaks fat into droplets and pancreatic juice finishes digestion. Millions of finger-like villi absorb the nutrients into the blood."
+        },
+        "5": {
+          "title": "Pancreas",
+          "body": "As glucose enters the blood, the islets of Langerhans in the pancreas release insulin. Insulin lets cells take up glucose so the level falls back towards normal."
+        },
+        "6": {
+          "title": "Liver",
+          "body": "Blood from the intestine flows straight to the liver through the hepatic portal vein. The liver stores extra glucose as glycogen and processes the other nutrients."
+        },
+        "7": {
+          "title": "Large intestine",
+          "body": "What cannot be digested moves into the large intestine, which absorbs water and salts. The rest leaves the body as faeces, usually a day or more after the meal."
+        }
+      },
+      "breath": {
+        "1": {
+          "title": "Nose",
+          "body": "Air enters through the nostrils. Hairs and sticky mucus trap dust and germs, and the nose warms and moistens the air before it goes further."
+        },
+        "2": {
+          "title": "Larynx",
+          "body": "Air passes the voice box (larynx), between the vocal folds. When you swallow, a flap called the epiglottis closes the entrance so food goes the other way."
+        },
+        "3": {
+          "title": "Trachea and bronchi",
+          "body": "The trachea is held open by C-shaped rings of cartilage. It splits into two bronchi, which branch again and again. Tiny hairs (cilia) sweep mucus and dirt back up."
+        },
+        "4": {
+          "title": "Diaphragm",
+          "body": "To breathe in, the diaphragm contracts and flattens while the rib muscles lift the ribs. The chest gets bigger, pressure inside falls, and air flows in. To breathe out, they relax."
+        },
+        "5": {
+          "title": "Alveoli",
+          "body": "The airways end in about 300–500 million tiny air sacs (alveoli). Oxygen crosses their thin walls into the blood, and carbon dioxide crosses back out to be breathed away."
+        },
+        "6": {
+          "title": "Brainstem",
+          "body": "You do not have to remember to breathe. The medulla in the brainstem senses carbon dioxide in the blood and speeds up or slows down your breathing to match."
+        }
+      },
+      "heartbeat": {
+        "1": {
+          "title": "The pacemaker",
+          "body": "Each beat starts as an electrical signal from the sinoatrial node, the heart’s natural pacemaker in the wall of the right atrium. Nerves can speed it up or slow it down."
+        },
+        "2": {
+          "title": "Right side",
+          "body": "Blood that has given up its oxygen returns through the venae cavae into the right atrium, then passes into the right ventricle."
+        },
+        "3": {
+          "title": "To the lungs",
+          "body": "The right ventricle pumps this blood through the pulmonary artery to the lungs. There it drops off carbon dioxide and picks up oxygen, turning bright red."
+        },
+        "4": {
+          "title": "Left side",
+          "body": "Oxygen-rich blood returns through the pulmonary veins to the left atrium and then the left ventricle. The left ventricle has the thickest wall because it pumps blood to the whole body."
+        },
+        "5": {
+          "title": "The aorta",
+          "body": "With each contraction the left ventricle pushes blood into the aorta, the body’s largest artery. The surge you feel at your wrist is your pulse."
+        },
+        "6": {
+          "title": "Round the body",
+          "body": "Arteries branch into tiny capillaries, where oxygen and food pass to the cells. Veins carry the blood back to the heart. A full round trip takes about one minute at rest."
+        }
+      }
+    }
+  },
+  "panels": {
+    "controls": "Controls",
+    "vitals": "Vitals",
+    "events": "Events",
+    "organ": "Organ",
+    "tours": "Tours",
+    "mobile_label": "Living body panels"
+  },
+  "loading": {
+    "title": "Bringing the body to life…",
+    "progress": "{loaded} of {total} layers"
+  },
+  "fallback": {
+    "title": "3D is not available on this device",
+    "body": "Your browser could not start 3D graphics, so the body cannot be drawn. The vital signs below still follow the physiology model, so you can change the scenario and watch them respond.",
+    "failed_layers": "Some layers could not load: {layers}."
+  },
+  "empty": {
+    "title": "The living body is not ready yet",
+    "body": "The body models have not been built on this server. The organ library has everything that is published so far.",
+    "action": "Open the organ library"
+  },
+  "organ_names": {
+    "adrenal-glands": "Adrenal glands",
+    "biceps-brachii": "Biceps brachii",
+    "brain": "Brain",
+    "diaphragm": "Diaphragm",
+    "ear": "Ear",
+    "esophagus": "Oesophagus",
+    "eyeball": "Eyeball",
+    "hand": "Hand",
+    "heart": "Heart",
+    "intestine": "Intestine",
+    "kidneys": "Kidneys",
+    "knee-joint": "Knee joint",
+    "larynx": "Larynx",
+    "liver": "Liver",
+    "lungs": "Lungs",
+    "lymphatic-system": "Lymphatic system",
+    "nose": "Nose",
+    "ovaries": "Ovaries",
+    "pancreas": "Pancreas",
+    "parathyroid-glands": "Parathyroid glands",
+    "pelvis": "Pelvis",
+    "penis": "Penis",
+    "peripheral-nerves": "Peripheral nerves",
+    "pineal-gland": "Pineal gland",
+    "pituitary-gland": "Pituitary gland",
+    "prostate-gland": "Prostate gland",
+    "rib-cage": "Rib cage",
+    "salivary-glands": "Salivary glands",
+    "skin": "Skin",
+    "skull": "Skull",
+    "spinal-cord": "Spinal cord",
+    "spleen": "Spleen",
+    "stomach": "Stomach",
+    "testes": "Testes",
+    "thymus": "Thymus",
+    "thyroid-gland": "Thyroid gland",
+    "tongue": "Tongue",
+    "tonsils": "Tonsils",
+    "urinary-bladder": "Urinary bladder",
+    "uterine-tubes": "Uterine tubes",
+    "uterus": "Uterus",
+    "vagina": "Vagina",
+    "vascular-system": "Vascular system",
+    "vertebral-column": "Vertebral column"
+  },
+  "system_names": {
+    "cardiovascular": "Cardiovascular system",
+    "digestive": "Digestive system",
+    "endocrine": "Endocrine system",
+    "integumentary": "Integumentary system",
+    "lymphatic": "Lymphatic and immune system",
+    "musculoskeletal": "Musculoskeletal system",
+    "nervous": "Nervous system",
+    "reproductive": "Reproductive system",
+    "respiratory": "Respiratory system",
+    "sensory": "Sensory system",
+    "urinary": "Urinary system"
+  }
+}

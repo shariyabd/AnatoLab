@@ -10,6 +10,7 @@ use App\Http\Resources\Assessment\AttemptResultResource;
 use App\Http\Resources\Assessment\QuizResource;
 use App\Services\Assessment\AssessmentService;
 use App\Services\Assessment\Quiz;
+use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -66,7 +67,7 @@ final class QuizController extends Controller
      */
     private function quizOr404(string $slug): Quiz
     {
-        $found = $this->assessment->findPublishedQuiz($slug);
+        $found = $this->assessment->findPublishedQuiz($slug, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published quiz matches that slug.');

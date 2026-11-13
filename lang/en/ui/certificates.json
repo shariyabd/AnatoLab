@@ -1,0 +1,18 @@
+{
+  "meta_title": "Certificate · {name}",
+  "meta_not_found": "Certificate not found",
+  "not_found_title": "No certificate matches this code",
+  "not_found_body": "We checked {code} against every certificate AnatoLab has issued and found no match. Check the code for typos — it looks like ANAT-XXXX-XXXX.",
+  "not_found_that_code": "that code",
+  "go_home": "Go to AnatoLab",
+  "verified": "Verified",
+  "print": "Print",
+  "eyebrow": "Certificate of achievement",
+  "certifies": "This certifies that",
+  "passed": "has passed the {title} with a score of {percent}.",
+  "passed_scope": "has passed the {title}, covering {scope}, with a score of {percent}.",
+  "date_issued": "Date issued",
+  "code": "Verification code",
+  "verify_at": "Verify this certificate at {url}",
+  "matches": "This certificate was issued by AnatoLab and matches our records."
+}

@@ -135,7 +135,7 @@ final class ChunkingService
         $sentences = [];
 
         foreach (preg_split('/\R{2,}/u', trim($text)) ?: [] as $paragraph) {
-            foreach (preg_split('/(?<=[.!?])\s+/u', trim($paragraph)) ?: [] as $candidate) {
+            foreach (preg_split('/(?<=[.!?।])\s+/u', trim($paragraph)) ?: [] as $candidate) {
                 foreach ($this->splitOversized($candidate, $target) as $sentence) {
                     $words = $this->countWords($sentence);
 

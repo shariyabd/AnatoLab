@@ -9,14 +9,22 @@ use App\Contracts\LearningContext;
 use App\Contracts\RetrievedChunk;
 use App\Enums\ConversationContextType;
 use App\Enums\MessageRole;
+use App\Enums\OrganStatus;
+use App\Enums\QuestionStatus;
+use App\Enums\QuestionType;
 use App\Enums\TutorTask;
 use App\Models\AnatomicalStructure;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\Organ;
+use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\User;
+use App\Services\AI\Offline\CorpusExcerptFinder;
 use App\Services\Anatomy\AnatomyService;
+use App\Services\Assessment\AssessmentService;
 use App\Services\Rag\RetrievalService;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +51,9 @@ final class AITutorService
         private readonly AIResponseValidator $validator,
         // Handover 11, at the seam below and nowhere else.
         private readonly RetrievalService $retrieval,
+        private readonly CorpusExcerptFinder $excerpts,
+        private readonly OfflineTutorComposer $offline,
+        private readonly AssessmentService $assessment,
     ) {}
 
     /**
@@ -54,9 +65,10 @@ final class AITutorService
      * neither (docs/architecture.md §14). Catching it here to build a second,
      * parallel error path would be the thing that eventually leaks one.
      */
-    public function respond(User $user, TutorRequestData $data): TutorReply
+    public function respond(User $user, TutorRequestData $data, string $locale = 'en'): TutorReply
     {
-        [$organ, $structure] = $this->resolveSubject($data);
+        $quiz = $this->quizQuestionFor($user, $data, $locale);
+        [$organ, $structure] = $this->resolveSubject($data, $quiz['organ'] ?? null, $locale);
 
         $context = $this->contextBuilder->build(
             user: $user,
@@ -70,11 +82,18 @@ final class AITutorService
             // has. Pass the title of the user's most recent in-progress lesson
             // here once `lesson_progress` exists.
             lessonTitle: null,
+            locale: $locale,
         );
 
-        $question = $this->questionFor($data, $context);
-        $curatedNotes = $this->contextBuilder->curatedNotesFor($organ, $structure);
-        $sources = $this->retrieveGrounding($context, $question, $organ, $structure);
+        $quizContext = $quiz['context'] ?? null;
+        $question = $this->questionFor($data, $context, $quizContext, $locale);
+        $curatedNotes = $this->contextBuilder->curatedNotesFor($organ, $structure, $locale);
+
+        // A quiz hint is grounded in nothing but the question on screen: a
+        // retrieved passage about the topic could state the answer outright.
+        $sources = $quizContext instanceof QuizQuestionContext
+            ? []
+            : $this->retrieveGrounding($context, $question, $organ, $structure, $data->question, $locale);
 
         // Resolved, not created: a thread is only started once there is an
         // answer to put in it. Creating it first would leave an empty titled
@@ -89,12 +108,44 @@ final class AITutorService
                 curatedNotes: $curatedNotes,
                 sources: $sources,
                 history: $this->historyFor($conversation),
+                quiz: $quizContext,
+                locale: $locale,
             ),
-            options: $this->prompts->chatOptions($context, $data->task),
+            options: $this->prompts->chatOptions($context, $data->task, $locale),
         );
 
-        $split = $this->prompts->splitFollowUps($response->content);
-        $validated = $this->validator->validate($split['answer'], $context, $response->truncated);
+        if ($response->offline) {
+            // No model behind the provider (AI_PROVIDER=null): answer from the
+            // database rather than show placeholder text (handover 18 §2.4).
+            $composed = $this->offline->compose(
+                task: $data->task,
+                question: $question,
+                studentAsked: $data->question !== '',
+                context: $context,
+                organ: $organ,
+                structure: $structure,
+                sources: $sources,
+                quiz: $quizContext,
+                locale: $locale,
+            );
+
+            if (Phrasebook::isBangla($locale)) {
+                // The Bangla composer quotes only Bangla passages (handover
+                // 19, C8); citing an English fallback passage under the
+                // answer would claim a source it did not use.
+                $sources = OfflineTutorComposer::quotableIn($sources, $locale);
+            }
+
+            $split = ['answer' => $composed->answer, 'followUps' => $composed->followUps];
+            $source = TutorReply::SOURCE_OFFLINE;
+            $model = TutorReply::SOURCE_OFFLINE;
+        } else {
+            $split = $this->prompts->splitFollowUps($response->content);
+            $source = TutorReply::SOURCE_AI;
+            $model = $response->model;
+        }
+
+        $validated = $this->validator->validate($split['answer'], $context, $response->offline ? false : $response->truncated, $locale);
 
         // A rejected answer keeps no follow-ups: they were generated alongside
         // the text the validator just threw away.
@@ -102,14 +153,15 @@ final class AITutorService
 
         $conversation ??= $this->startConversation($user, $organ, $structure, $question);
 
-        $this->recordTurn($conversation, $question, $validated, $response->model, $sources, $followUps);
+        $this->recordTurn($conversation, $question, $validated, $model, $sources, $followUps, $source);
 
         return new TutorReply(
             answer: $validated->answer,
             followUpQuestions: $followUps,
             sources: $sources,
-            sourceNote: $this->sourceNoteFor($sources, $curatedNotes, $structure),
+            sourceNote: $this->sourceNoteFor($sources, $curatedNotes, $structure, $locale, $source === TutorReply::SOURCE_OFFLINE),
             conversationId: (int) $conversation->getKey(),
+            source: $source,
         );
     }
 
@@ -148,16 +200,98 @@ final class AITutorService
         string $question,
         ?Organ $organ,
         ?AnatomicalStructure $structure,
+        string $studentQuestion = '',
+        string $locale = 'en',
     ): array {
-        return $this->retrieval->search(
-            query: $question,
-            topK: (int) config('ai.retrieval.top_k', 5),
-            filters: array_filter([
-                ...$context->retrievalFilters(),
-                'organ_id' => $organ?->getKey(),
-                'structure_id' => $structure?->getKey(),
-            ], static fn (mixed $value): bool => $value !== null),
+        $topK = (int) config('ai.retrieval.top_k', 5);
+
+        foreach ($this->retrievalTiers($context, $organ, $structure) as $filters) {
+            // The reader's language first, English when it has nothing
+            // (handover 19, C8).
+            $chunks = $this->retrieval->search(query: $question, topK: $topK, filters: $filters, locale: $locale);
+
+            if ($chunks !== []) {
+                return $chunks;
+            }
+        }
+
+        // Lexical fallback over the indexed corpus. With VECTOR_STORE=null the
+        // vector index starts every request empty, and NullProvider's hash
+        // embeddings rank nothing above the threshold — but the corpus itself
+        // is in knowledge_chunks, and a keyword match against it is real,
+        // citable grounding.
+        // The subject is narrowed from the question's own words first: with
+        // nothing on screen, "where is the liver?" searches the liver guide.
+        [$subjectOrgan, $subjectStructure] = $this->offline->subjectFrom($question, $organ, $structure, $locale);
+        $limit = min(2, max(1, $topK));
+
+        if ($locale !== RetrievalService::FALLBACK_LOCALE) {
+            // The reader's own-language guide first: a Bangla question shares
+            // its words with the Bangla corpus.
+            $local = $this->excerpts->find(
+                question: $studentQuestion,
+                organ: $subjectOrgan,
+                structure: $subjectStructure,
+                limit: $limit,
+                locale: $locale,
+            );
+
+            if ($local !== []) {
+                return $local;
+            }
+        }
+
+        return $this->excerpts->find(
+            // The service's own default wording ("Explain the X.") carries no
+            // words of the student's; searching on it would rank any sentence
+            // that says "left" as relevant. A Bangla question has no words the
+            // English corpus shares, so it searches on the subject alone.
+            question: BanglaText::isBangla($studentQuestion) ? '' : $studentQuestion,
+            organ: $subjectOrgan,
+            structure: $subjectStructure,
+            limit: $limit,
         );
+    }
+
+    /**
+     * Strict first, then progressively relaxed (handover 18, W2-AI-BE item 3).
+     *
+     * The seeded knowledge corpus is tagged per organ (`structure_id` null) and
+     * at one education level, so an exact organ + structure + level match
+     * misses it for every selected structure and for every student not at that
+     * level. Each tier keeps the organ filter — relaxing across organs would
+     * cite a lung passage under a heart question.
+     *
+     * @return list<array<string, scalar|null>>
+     */
+    private function retrievalTiers(LearningContext $context, ?Organ $organ, ?AnatomicalStructure $structure): array
+    {
+        $level = $context->retrievalFilters();
+        $organFilter = $organ instanceof Organ ? ['organ_id' => $organ->getKey()] : [];
+
+        $tiers = [];
+
+        if ($structure instanceof AnatomicalStructure) {
+            $tiers[] = [...$level, ...$organFilter, 'structure_id' => $structure->getKey()];
+            // Organ-level passages: an explicit null, which both stores treat
+            // as "not tagged to any one structure".
+            $tiers[] = [...$level, ...$organFilter, 'structure_id' => null];
+            $tiers[] = [...$organFilter, 'structure_id' => null];
+        } else {
+            $tiers[] = [...$level, ...$organFilter];
+            $tiers[] = $organFilter;
+        }
+
+        // Identical tiers would repeat the same search for nothing.
+        $unique = [];
+
+        foreach ($tiers as $tier) {
+            if (! in_array($tier, $unique, true)) {
+                $unique[] = $tier;
+            }
+        }
+
+        return $unique;
     }
 
     /*
@@ -169,10 +303,10 @@ final class AITutorService
     /**
      * @return array{0: ?Organ, 1: ?AnatomicalStructure}
      */
-    private function resolveSubject(TutorRequestData $data): array
+    private function resolveSubject(TutorRequestData $data, ?Organ $quizOrgan = null, string $locale = 'en'): array
     {
         if ($data->structureId !== null) {
-            $structure = $this->anatomy->findPublishedStructure($data->structureId);
+            $structure = $this->anatomy->findPublishedStructure($data->structureId, $locale);
 
             // Published structures arrive with their organ already loaded, so
             // the organ costs nothing and an explicit slug is redundant.
@@ -182,7 +316,17 @@ final class AITutorService
         }
 
         if ($data->organSlug !== null) {
-            return [$this->anatomy->findPublishedOrganBySlug($data->organSlug), null];
+            $organ = $this->anatomy->findPublishedOrganBySlug($data->organSlug, $locale);
+
+            if ($organ instanceof Organ) {
+                return [$organ, null];
+            }
+        }
+
+        if ($quizOrgan instanceof Organ) {
+            // A hint for a quiz question is about that question's organ even
+            // when nothing is selected on screen.
+            return [$quizOrgan, null];
         }
 
         // An unpublished or unknown id is treated as no selection rather than as
@@ -192,19 +336,113 @@ final class AITutorService
         return [null, null];
     }
 
-    private function questionFor(TutorRequestData $data, LearningContext $context): string
+    private function questionFor(TutorRequestData $data, LearningContext $context, ?QuizQuestionContext $quiz = null, string $locale = 'en'): string
     {
         if ($data->question !== '') {
             return $data->question;
         }
 
-        $subject = $context->structureName ?? $context->organName ?? 'this structure';
+        if ($quiz instanceof QuizQuestionContext && $data->task === TutorTask::Hint) {
+            return Phrasebook::text('service.q_hint_quiz', $locale);
+        }
 
-        return match ($data->task) {
-            TutorTask::Explain => "Explain {$subject}.",
-            TutorTask::Hint => "Give me a hint about {$subject}.",
-            TutorTask::Ask => "Tell me about {$subject}.",
-        };
+        $subject = $context->structureName ?? $context->organName ?? Phrasebook::text('service.this_structure', $locale);
+
+        return Phrasebook::text(match ($data->task) {
+            TutorTask::Explain => 'service.q_explain',
+            TutorTask::Hint => 'service.q_hint',
+            TutorTask::Ask => 'service.q_ask',
+        }, $locale, ['subject' => $subject]);
+    }
+
+    /**
+     * The quiz question a hint is for, reduced to what the student can see.
+     *
+     * Visible means published, or an AI practice question generated for this
+     * student and still awaiting review (handover 18 C2). Anything else is
+     * treated as no question at all rather than an error, so the response
+     * cannot be used to probe which ids exist.
+     *
+     * Only the stem, the option labels and the already client-visible authored
+     * hint leave this method. The explanation, the rubric, `is_correct` and
+     * `correct_structure_id` are never copied (invariant 4).
+     *
+     * @return array{context: QuizQuestionContext, organ: ?Organ}|null
+     */
+    private function quizQuestionFor(User $user, TutorRequestData $data, string $locale = 'en'): ?array
+    {
+        if ($data->questionId === null || $data->task !== TutorTask::Hint) {
+            return null;
+        }
+
+        $question = Question::query()
+            ->whereKey($data->questionId)
+            ->with(['options:id,question_id,label', 'organ'])
+            ->first();
+
+        if (! $question instanceof Question || ! $this->studentMaySee($user, $question)) {
+            return null;
+        }
+
+        // No coaching on a question the student is answering in an open exam.
+        if ($this->assessment->inOpenExam($user, (int) $question->getKey())) {
+            return null;
+        }
+
+        TranslationPreloader::load($locale, $question, $question->options);
+
+        $metadata = is_array($question->metadata) ? $question->metadata : [];
+        // The hint shown beside the question, in the student's language —
+        // the same client-visible hint the quiz page already renders.
+        $hint = $this->authoredHint($metadata, $locale);
+        $organ = $question->organ;
+        $stem = $question->translated('question', $locale);
+
+        return [
+            'context' => new QuizQuestionContext(
+                stem: is_string($stem) && $stem !== '' ? $stem : $question->question,
+                type: $question->type->value,
+                optionLabels: $question->type === QuestionType::Mcq
+                    ? $question->options
+                        ->map(static fn (QuestionOption $option): string => (string) $option->translated('label', $locale))
+                        ->values()
+                        ->all()
+                    : [],
+                authoredHint: $hint,
+            ),
+            'organ' => $organ->status === OrganStatus::Published ? $organ : null,
+        ];
+    }
+
+    /**
+     * The authored hint in the student's language (`hint_bn`), else the
+     * English one — the pair the quiz page already shows the student.
+     *
+     * @param  array<mixed>  $metadata
+     */
+    private function authoredHint(array $metadata, string $locale): ?string
+    {
+        foreach (["hint_{$locale}", 'hint'] as $key) {
+            $hint = $metadata[$key] ?? null;
+
+            if (is_string($hint) && trim($hint) !== '') {
+                return $hint;
+            }
+        }
+
+        return null;
+    }
+
+    private function studentMaySee(User $user, Question $question): bool
+    {
+        if ($question->status === QuestionStatus::Published) {
+            return true;
+        }
+
+        $metadata = is_array($question->metadata) ? $question->metadata : [];
+
+        return $question->status === QuestionStatus::Review
+            && (int) ($metadata['generated_for_user_id'] ?? 0) === (int) $user->getKey();
     }
 
     /**
@@ -303,6 +541,7 @@ final class AITutorService
         string $model,
         array $sources,
         array $followUps,
+        string $source = TutorReply::SOURCE_AI,
     ): void {
         $conversation->messages()->create([
             'role' => MessageRole::User,
@@ -314,6 +553,7 @@ final class AITutorService
             'content' => $validated->answer,
             'metadata' => [
                 'model' => $model,
+                'source' => $source,
                 'validator_replaced' => $validated->replaced,
                 'validator_trimmed' => $validated->trimmed,
                 'violation' => $validated->violation,
@@ -341,18 +581,31 @@ final class AITutorService
      * @param  list<RetrievedChunk>  $sources
      * @param  list<string>  $curatedNotes
      */
-    private function sourceNoteFor(array $sources, array $curatedNotes, ?AnatomicalStructure $structure): ?string
-    {
+    private function sourceNoteFor(
+        array $sources,
+        array $curatedNotes,
+        ?AnatomicalStructure $structure,
+        string $locale = 'en',
+        bool $offline = false,
+    ): ?string {
         if ($sources !== []) {
             return null;
         }
 
-        if ($curatedNotes !== [] && $structure instanceof AnatomicalStructure) {
-            return 'No indexed source matched this question, so this answer uses the curated notes for '
-                ."{$structure->name} and well-established anatomy.";
+        if ($offline && Phrasebook::isBangla($locale)) {
+            // Composed from the translated course notes, with the English
+            // corpus deliberately left out (see respond()).
+            return Phrasebook::text('service.note_offline', $locale);
         }
 
-        return 'No indexed source matched this question, so this answer comes from well-established anatomy '
-            .'rather than a cited document.';
+        if ($curatedNotes !== [] && $structure instanceof AnatomicalStructure) {
+            $name = $structure->translated('name', $locale);
+
+            return Phrasebook::text('service.note_curated', $locale, [
+                'name' => is_string($name) && $name !== '' ? $name : $structure->name,
+            ]);
+        }
+
+        return Phrasebook::text('service.note_general', $locale);
     }
 }

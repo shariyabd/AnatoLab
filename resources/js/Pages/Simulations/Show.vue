@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { Head } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
+import { UiButton } from '@/Components/Ui'
 import ViewerStage from '@/Components/Anatomy/ViewerStage.vue'
 import ActionList from '@/Components/Simulations/ActionList.vue'
 import EventLog from '@/Components/Simulations/EventLog.vue'
@@ -8,6 +11,8 @@ import OutcomePanel from '@/Components/Simulations/OutcomePanel.vue'
 import StateReadout from '@/Components/Simulations/StateReadout.vue'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { useSimulation } from '@/composables/useSimulation'
+import { useSound } from '@/composables/useSound'
+import { useI18n } from '@/i18n'
 import type { SimulationDto, SimulationLogEntry, SimulationStep } from '@/types/simulations'
 
 /**
@@ -38,7 +43,10 @@ const props = defineProps<{
   events: SimulationLogEntry[]
 }>()
 
+const { t, intlLocale } = useI18n()
+
 const stage = useTemplateRef<InstanceType<typeof ViewerStage>>('stage')
+const stageFrame = useTemplateRef<HTMLElement>('stageFrame')
 const prefersReducedMotion = usePrefersReducedMotion()
 
 const run = useSimulation(props.simulation, props.step, props.events)
@@ -64,6 +72,47 @@ function applyToViewer(step: SimulationStep): void {
 watch(run.step, applyToViewer)
 
 /**
+ * Below lg the controls sit under the model and the outcome, so an action
+ * tapped there changes things the student cannot see. Bring the model back
+ * into view when it has scrolled away — never on a wide layout, where both
+ * columns are on screen together.
+ */
+watch(run.step, (step, previous) => {
+  if (previous === undefined || step === previous) return
+  if (typeof window.matchMedia !== 'function') return
+  if (window.matchMedia('(min-width: 1024px)').matches) return
+
+  const frame = stageFrame.value
+  if (!frame || frame.getBoundingClientRect().top >= 0) return
+
+  frame.scrollIntoView({
+    block: 'start',
+    behavior: prefersReducedMotion.value ? 'auto' : 'smooth',
+  })
+})
+
+/**
+ * One cue per outcome, chosen from what the server said happened: an end
+ * state is the "wrong" cue, a return to normal is "correct", any other change
+ * a soft tick. Respects the global mute (lib/sound).
+ */
+const sound = useSound()
+
+watch(run.step, (step, previous) => {
+  if (previous === undefined || step === previous) return
+
+  if (step.sequence === 0) {
+    sound.play('whoosh')
+  } else if (step.isTerminal) {
+    sound.play('wrong')
+  } else if (step.outcomes.length === 0) {
+    sound.play('correct')
+  } else {
+    sound.play('tick')
+  }
+})
+
+/**
  * A resumed run is applied when the model arrives, not at mount.
  *
  * A student who left the page mid-run must come back to the model they left,
@@ -79,34 +128,58 @@ function onOrganLoaded(): void {
 </script>
 
 <template>
-  <Head :title="`Simulation · ${simulation.title}`" />
+  <Head :title="t('simulations.show_head_title', { title: simulation.title })" />
 
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-    <div class="space-y-3">
-      <div>
-        <h1 class="text-xl font-semibold tracking-tight">{{ simulation.title }}</h1>
-        <p class="mt-1 text-sm text-[var(--color-ink-muted)]">{{ simulation.premise }}</p>
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-8">
+    <div class="min-w-0 space-y-5">
+      <header class="atelier-rise-in">
+        <SectionLabel :dot-color="simulation.organ.accentColor">
+          {{ t('simulations.show.eyebrow', { organ: simulation.organ.name }) }}
+        </SectionLabel>
+        <h1
+          class="mt-2 font-display text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.015em] sm:text-[2.375rem]"
+        >
+          {{ simulation.title }}
+        </h1>
+        <p class="mt-3 max-w-2xl font-body text-[1.0625rem] text-[var(--color-ink-soft)]">
+          {{ simulation.premise }}
+        </p>
+      </header>
+
+      <div
+        ref="stageFrame"
+        class="scroll-mt-20 overflow-hidden rounded-card border border-[var(--color-hairline)] bg-[var(--color-surface-sunk)] shadow-card"
+      >
+        <ViewerStage
+          ref="stage"
+          :organ="organ"
+          mode="explore"
+          :reduced-motion="prefersReducedMotion"
+          class="aspect-[4/3] w-full"
+          @loaded="onOrganLoaded"
+        />
       </div>
 
-      <ViewerStage
-        ref="stage"
-        :organ="organ"
-        mode="explore"
-        :reduced-motion="prefersReducedMotion"
-        class="aspect-[4/3] w-full"
-        @loaded="onOrganLoaded"
-      />
-
-      <OutcomePanel :step="run.step.value" />
+      <OutcomePanel :step="run.step.value" :readouts="simulation.readouts" />
     </div>
 
-    <div class="space-y-5">
+    <aside class="space-y-7" :aria-label="t('simulations.show.controls')">
       <ActionList
         :actions="simulation.actions"
         :disabled="run.isBusy.value"
         :accent-color="simulation.organ.accentColor"
+        :active-id="run.step.value.actionId"
         @apply="run.apply"
       />
+
+      <p
+        v-if="run.error.value"
+        role="alert"
+        class="flex items-start gap-2 rounded-tile bg-[var(--color-danger-soft)] px-4 py-3 text-ui text-[var(--color-danger-ink)]"
+      >
+        <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+        <span>{{ run.error.value }}</span>
+      </p>
 
       <StateReadout
         :readouts="simulation.readouts"
@@ -114,33 +187,36 @@ function onOrganLoaded(): void {
         :accent-color="simulation.organ.accentColor"
       />
 
-      <EventLog :events="run.events.value" />
+      <EventLog
+        :events="run.events.value"
+        :actions="simulation.actions"
+        :state-labels="simulation.states ?? {}"
+      />
 
       <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
+        <UiButton
+          variant="secondary"
+          size="sm"
+          icon="reset"
           :disabled="run.isBusy.value || run.step.value.sequence === 0"
-          class="rounded-md border border-[var(--color-border-subtle)] px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
           @click="run.reset"
         >
-          Start again
-        </button>
+          {{ t('simulations.show.start_again') }}
+        </UiButton>
 
-        <Link
+        <UiButton
           :href="`/explore/${simulation.organ.slug}`"
-          class="rounded-md border border-[var(--color-border-subtle)] px-3 py-2 text-sm font-medium"
+          variant="ghost"
+          size="sm"
+          icon-right="arrow-right"
         >
-          Explore the {{ simulation.organ.name.toLowerCase() }}
-        </Link>
+          {{
+            t('simulations.show.explore_organ', {
+              organ: simulation.organ.name.toLocaleLowerCase(intlLocale),
+            })
+          }}
+        </UiButton>
       </div>
-
-      <p
-        v-if="run.error.value"
-        role="alert"
-        class="rounded-md border border-[var(--color-danger)] px-3 py-2 text-xs text-[var(--color-danger)]"
-      >
-        {{ run.error.value }}
-      </p>
-    </div>
+    </aside>
   </div>
 </template>

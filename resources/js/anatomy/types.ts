@@ -108,8 +108,116 @@ export type ViewerLayer = 'solid' | 'wireframe' | 'section'
  * faded only the plinth (docs/architecture.md §5.3).
  */
 export interface CapabilityDegraded {
-  readonly capability: 'isolate' | 'layers' | 'animation' | 'crossSection'
+  readonly capability: 'isolate' | 'layers' | 'animation' | 'crossSection' | 'condition'
   readonly reason: string
+}
+
+/** Which world axis a cross-section cuts across. */
+export type SectionAxis = 'x' | 'y' | 'z'
+
+/**
+ * `setCrossSection` options (handover 18 C5).
+ *
+ * `offset` is normalised to the organ's own bounds along `axis`: -1 is the
+ * near face, 0 the centre, 1 the far face — so one slider position means the
+ * same cut on a kidney and on a brain. Either field omitted keeps its current
+ * value.
+ */
+export interface CrossSectionOptions {
+  readonly axis?: SectionAxis
+  readonly offset?: number
+}
+
+/** The cross-section as the viewer currently applies it. */
+export interface CrossSectionState {
+  readonly enabled: boolean
+  readonly axis: SectionAxis
+  /** Normalised, -1..1. See `CrossSectionOptions`. */
+  readonly offset: number
+}
+
+/**
+ * The view toggles a tool rail mirrors, emitted as `view:changed` whenever any
+ * of them changes — so the rail can show what the viewer actually did (it
+ * refuses auto-rotate under reduced motion, for one) rather than what it asked.
+ */
+export interface ViewState {
+  readonly layer: ViewerLayer
+  readonly labels: boolean
+  readonly section: CrossSectionState
+  readonly autoRotate: boolean
+}
+
+/**
+ * Pathology visual presets (handover 19, contract C5). Content lanes store one
+ * of these keys in `organ_conditions.visual_preset`; the viewer renders it as an
+ * illustrative change generated from the healthy mesh (decision D4).
+ */
+export type PathologyPreset =
+  | 'tar-deposits'
+  | 'fatty-infiltration'
+  | 'nodular-scarring'
+  | 'enlargement'
+  | 'atrophy'
+  | 'plaque-narrowing'
+  | 'stones'
+  | 'inflammation'
+  | 'clouding'
+  | 'ulceration'
+  | 'demineralisation'
+  | 'fracture'
+  | 'tumour-mass'
+  | 'swelling'
+  | 'haemorrhage'
+  | 'discolouration'
+  | 'cysts'
+  | 'thinning'
+
+/** `applyCondition` options. */
+export interface ConditionOptions {
+  readonly preset: PathologyPreset
+  /** 0 (healthy) to 1 (severe). Clamped. */
+  readonly intensity: number
+  /**
+   * Limits the effect to one structure. Matched against a structure's id, then
+   * its slug, then its `modelObjectName`, then a node name in the model — so
+   * `organ_conditions.target_structure` (a node name) can be passed as is.
+   * Omitted or null: the whole organ.
+   */
+  readonly target?: string | null
+  /** Same seed, same look. Defaults to a fixed per-preset seed. */
+  readonly seed?: number
+}
+
+/** How a target was honoured on the organ on stage. */
+export type ConditionTargetMode = 'whole' | 'structure' | 'region'
+
+/** The condition as the viewer actually applied it. */
+export interface AppliedCondition {
+  readonly preset: PathologyPreset
+  readonly intensity: number
+  readonly target: string | null
+  readonly targetMode: ConditionTargetMode
+  readonly seed: number
+}
+
+/** `setCompareMode` options. `split` omitted keeps the current divider. */
+export interface CompareModeOptions {
+  readonly enabled: boolean
+  /** Divider position across the canvas, 0 (left edge) to 1 (right edge). */
+  readonly split?: number
+}
+
+/** Split-screen compare: healthy left of the divider, the condition right of it. */
+export interface CompareState {
+  readonly enabled: boolean
+  readonly split: number
+}
+
+/** Payload of `condition:changed`. */
+export interface ConditionState {
+  readonly condition: AppliedCondition | null
+  readonly compare: CompareState
 }
 
 /** Why the 3D layer is unusable, so the page can fall back to text. */
@@ -128,7 +236,10 @@ export interface ViewerEventMap {
   'structure:selected': { structure: StructureDto | null }
   /** The user clicked a marker. Distinct from selected: quiz mode consumes
    *  the click without changing selection. */
-  'structure:picked': { structure: StructureDto; pointer: { x: number; y: number } }
+  'structure:picked': {
+    structure: StructureDto
+    pointer: { x: number; y: number }
+  }
   'structure:hovered': { structure: StructureDto | null }
   'organ:loaded': { organ: OrganDto; triangles: number; loadMs: number }
   'load:progress': { loaded: number; total: number }
@@ -139,6 +250,10 @@ export interface ViewerEventMap {
   'webgl:unavailable': { detail: string }
   /** A method ran with reduced semantics rather than failing silently. */
   'capability:degraded': CapabilityDegraded
+  /** Layer, labels, section or auto-rotate changed (handover 18 C5). */
+  'view:changed': ViewState
+  /** A condition was applied, retuned or cleared, or compare mode changed (handover 19 C5). */
+  'condition:changed': ConditionState
 }
 
 export type ViewerEventName = keyof ViewerEventMap

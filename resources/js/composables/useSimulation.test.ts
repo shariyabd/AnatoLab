@@ -4,6 +4,11 @@ import { useSimulation } from './useSimulation'
 import type { SimulationDto, SimulationStep } from '@/types/simulations'
 import { createOrgan } from '@/anatomy/testing/fixtures'
 
+// Real catalogs for useI18n (handover 19).
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: (await import('@/Components/Lessons/testing/i18nPage')).useTestPage,
+}))
+
 /**
  * The run's HTTP boundary.
  *

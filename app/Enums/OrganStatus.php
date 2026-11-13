@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * Whether an organ is visible to students.
  *
@@ -12,16 +14,10 @@ namespace App\Enums;
  */
 enum OrganStatus: string
 {
+    use TranslatesLabel;
+
     case Draft = 'draft';
     case Published = 'published';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Draft => 'Draft',
-            self::Published => 'Published',
-        };
-    }
 
     /**
      * @return list<string>

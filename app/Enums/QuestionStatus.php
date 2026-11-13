@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * Whether a question may be served to a student.
  *
@@ -16,18 +18,11 @@ namespace App\Enums;
  */
 enum QuestionStatus: string
 {
+    use TranslatesLabel;
+
     case Draft = 'draft';
     case Review = 'review';
     case Published = 'published';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Draft => 'Draft',
-            self::Review => 'Awaiting review',
-            self::Published => 'Published',
-        };
-    }
 
     /**
      * @return list<string>

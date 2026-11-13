@@ -7,6 +7,8 @@ namespace App\Services\Anatomy;
 use App\Enums\OrganStatus;
 use App\Models\AnatomicalStructure;
 use App\Models\Organ;
+use App\Support\I18n\Locale;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -19,6 +21,12 @@ use Illuminate\Support\Facades\Storage;
  * Takes no request, no session, and no authenticated user: nothing it returns
  * is personalised, so every caller — controller, queued job, AI context
  * builder — gets the same object graph (invariant 1).
+ *
+ * Every read that feeds a page takes the locale (handover 19, contract C3):
+ * the graph is cached with that locale's translations already loaded, under a
+ * key per locale, so a Bangla page is served from cache with no translation
+ * queries and an English one is byte-for-byte what it was before. English
+ * keeps the original, unsuffixed keys.
  *
  * It caches the *model graph*, not rendered JSON. Shaping stays the API
  * Resource's job and only the Resource's job (docs/architecture.md §7), so the
@@ -50,9 +58,10 @@ final class AnatomyService
      *
      * @return Collection<int, Organ>
      */
-    public function listPublishedOrgans(): Collection
+    public function listPublishedOrgans(string $locale = 'en'): Collection
     {
-        $cached = $this->cache->get(self::KEY_ORGAN_LIST);
+        $key = self::localised(self::KEY_ORGAN_LIST, $locale);
+        $cached = $this->cache->get($key);
 
         if ($cached instanceof Collection) {
             return $cached;
@@ -66,7 +75,9 @@ final class AnatomyService
             ->orderBy('name')
             ->get();
 
-        $this->cache->put(self::KEY_ORGAN_LIST, $organs, self::TTL_SECONDS);
+        TranslationPreloader::load($locale, $organs);
+
+        $this->cache->put($key, $organs, self::TTL_SECONDS);
 
         return $organs;
     }
@@ -86,9 +97,10 @@ final class AnatomyService
      *
      * @return Collection<int, Organ>
      */
-    public function listUpcomingOrgans(): Collection
+    public function listUpcomingOrgans(string $locale = 'en'): Collection
     {
-        $cached = $this->cache->get(self::KEY_UPCOMING_LIST);
+        $key = self::localised(self::KEY_UPCOMING_LIST, $locale);
+        $cached = $this->cache->get($key);
 
         if ($cached instanceof Collection) {
             return $cached;
@@ -101,7 +113,9 @@ final class AnatomyService
             ->orderBy('name')
             ->get();
 
-        $this->cache->put(self::KEY_UPCOMING_LIST, $organs, self::TTL_SECONDS);
+        TranslationPreloader::load($locale, $organs);
+
+        $this->cache->put($key, $organs, self::TTL_SECONDS);
 
         return $organs;
     }
@@ -113,9 +127,9 @@ final class AnatomyService
      * key: the page that renders this already loads the list, so the second
      * lookup is free, and there is one fewer key for `forgetOrgan` to remember.
      */
-    public function findUpcomingOrganBySlug(string $slug): ?Organ
+    public function findUpcomingOrganBySlug(string $slug, string $locale = 'en'): ?Organ
     {
-        return $this->listUpcomingOrgans()->firstWhere('slug', $slug);
+        return $this->listUpcomingOrgans($locale)->firstWhere('slug', $slug);
     }
 
     /**
@@ -128,9 +142,9 @@ final class AnatomyService
      * A miss is deliberately not cached. Caching null would let a 404 issued
      * one second before an organ is published survive for 24 hours.
      */
-    public function findPublishedOrganBySlug(string $slug): ?Organ
+    public function findPublishedOrganBySlug(string $slug, string $locale = 'en'): ?Organ
     {
-        $key = self::organKey($slug);
+        $key = self::localised(self::organKey($slug), $locale);
         $cached = $this->cache->get($key);
 
         if ($cached instanceof Organ) {
@@ -144,6 +158,7 @@ final class AnatomyService
             ->first();
 
         if ($organ instanceof Organ) {
+            TranslationPreloader::load($locale, $organ);
             $this->cache->put($key, $organ, self::TTL_SECONDS);
         }
 
@@ -153,9 +168,9 @@ final class AnatomyService
     /**
      * One published structure with its organ and its related structures.
      */
-    public function findPublishedStructure(int $id): ?AnatomicalStructure
+    public function findPublishedStructure(int $id, string $locale = 'en'): ?AnatomicalStructure
     {
-        $key = self::structureKey($id);
+        $key = self::localised(self::structureKey($id), $locale);
         $cached = $this->cache->get($key);
 
         if ($cached instanceof AnatomicalStructure) {
@@ -169,6 +184,7 @@ final class AnatomyService
             ->first();
 
         if ($structure instanceof AnatomicalStructure) {
+            TranslationPreloader::load($locale, $structure);
             $this->cache->put($key, $structure, self::TTL_SECONDS);
         }
 
@@ -226,33 +242,64 @@ final class AnatomyService
      */
     public function forgetOrgan(Organ $organ): void
     {
-        $this->cache->forget(self::KEY_ORGAN_LIST);
+        $this->forgetEveryLocale(self::KEY_ORGAN_LIST);
 
         // Publishing moves a row from one list to the other, so both are stale
         // after any organ write — not just the one the row is currently in.
-        $this->cache->forget(self::KEY_UPCOMING_LIST);
+        $this->forgetEveryLocale(self::KEY_UPCOMING_LIST);
 
-        $this->cache->forget(self::organKey($organ->slug));
+        $this->forgetEveryLocale(self::organKey($organ->slug));
 
         // The slug may have just changed. The entry cached under the old one
         // would otherwise serve a stale payload until the TTL expired.
         $originalSlug = $organ->getOriginal('slug');
 
         if (is_string($originalSlug) && $originalSlug !== $organ->slug) {
-            $this->cache->forget(self::organKey($originalSlug));
+            $this->forgetEveryLocale(self::organKey($originalSlug));
         }
     }
 
     public function forgetStructure(AnatomicalStructure $structure): void
     {
-        $this->cache->forget(self::structureKey((int) $structure->getKey()));
-        $this->cache->forget(self::KEY_ORGAN_LIST);
+        $this->forgetEveryLocale(self::structureKey((int) $structure->getKey()));
+        $this->forgetEveryLocale(self::KEY_ORGAN_LIST);
 
         $organ = Organ::query()->find($structure->organ_id);
 
         if ($organ instanceof Organ) {
-            $this->cache->forget(self::organKey($organ->slug));
+            $this->forgetEveryLocale(self::organKey($organ->slug));
         }
+    }
+
+    /**
+     * A translation is written beside a row, not on it, so saving one fires no
+     * model observer. Whatever writes translations (the body content seeder,
+     * an admin tool) calls this afterwards.
+     */
+    public function forgetOrganContent(Organ $organ): void
+    {
+        $this->forgetOrgan($organ);
+
+        foreach ($organ->structures()->pluck('id') as $structureId) {
+            $this->forgetEveryLocale(self::structureKey((int) $structureId));
+        }
+    }
+
+    private function forgetEveryLocale(string $key): void
+    {
+        foreach (Locale::values() as $locale) {
+            $this->cache->forget(self::localised($key, $locale));
+        }
+    }
+
+    /**
+     * English keeps the key it always had; every other locale is suffixed.
+     */
+    private static function localised(string $key, string $locale): string
+    {
+        $resolved = Locale::fromLoose($locale) ?? Locale::default();
+
+        return $resolved->isDefault() ? $key : $key.':'.$resolved->value;
     }
 
     private static function organKey(string $slug): string

@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3'
+import { ref } from 'vue'
+import { router } from '@inertiajs/vue3'
 import AdminPage from '@/Components/Admin/AdminPage.vue'
+import AdminPagination from '@/Components/Admin/AdminPagination.vue'
+import AdminTable from '@/Components/Admin/AdminTable.vue'
 import StatusBadge from '@/Components/Admin/StatusBadge.vue'
+import { UiBadge, UiButton, UiEmptyState } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
 import type { AdminLesson, Paginated } from '@/types/admin'
 
 /**
@@ -13,72 +18,92 @@ import type { AdminLesson, Paginated } from '@/types/admin'
  */
 defineProps<{ lessons: Paginated<AdminLesson> }>()
 
+const { t, n } = useI18n()
+
+const pending = ref<string | null>(null)
+
 function toggleStatus(lesson: AdminLesson): void {
+  pending.value = lesson.id
   router.patch(
     `/admin/lessons/${lesson.slug}/status`,
     { status: lesson.status === 'published' ? 'draft' : 'published' },
-    { preserveScroll: true },
+    { preserveScroll: true, onFinish: () => (pending.value = null) },
   )
 }
 </script>
 
 <template>
-  <AdminPage title="Lessons" description="Lesson content and publication state.">
+  <AdminPage :title="t('admin.lessons.title')" :description="t('admin.lessons.description')">
     <template #actions>
-      <Link
-        href="/admin/lessons/create"
-        class="rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-white"
-      >
-        New lesson
-      </Link>
+      <UiButton href="/admin/lessons/create" icon="plus">{{ t('admin.lessons.new') }}</UiButton>
     </template>
 
-    <div class="overflow-x-auto rounded-lg border border-[var(--color-border-subtle)]">
-      <table class="w-full text-sm">
-        <thead class="bg-[var(--color-surface-raised)] text-left">
-          <tr>
-            <th class="px-4 py-2 font-medium">Title</th>
-            <th class="px-4 py-2 font-medium">Organ</th>
-            <th class="px-4 py-2 font-medium">Steps</th>
-            <th class="px-4 py-2 font-medium">Status</th>
-            <th class="px-4 py-2 font-medium"><span class="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="lesson in lessons.data"
-            :key="lesson.id"
-            class="border-t border-[var(--color-border-subtle)]"
-          >
-            <td class="px-4 py-2">
-              <p class="font-medium">{{ lesson.title }}</p>
-              <p class="font-mono text-xs text-[var(--color-ink-muted)]">{{ lesson.slug }}</p>
-            </td>
-            <td class="px-4 py-2 text-[var(--color-ink-muted)]">
-              {{ lesson.organ?.name ?? '—' }}
-              <span v-if="lesson.organ?.status === 'draft'" class="ml-1 text-xs text-amber-600">
-                (organ is draft)
-              </span>
-            </td>
-            <td class="px-4 py-2 text-[var(--color-ink-muted)]">{{ lesson.stepCount }}</td>
-            <td class="px-4 py-2">
-              <StatusBadge :status="lesson.status" :label="lesson.statusLabel" />
-            </td>
-            <td class="px-4 py-2">
-              <div class="flex justify-end gap-3 text-xs">
-                <Link :href="`/admin/lessons/${lesson.slug}/edit`" class="underline">Edit</Link>
-                <button type="button" class="underline" @click="toggleStatus(lesson)">
-                  {{ lesson.status === 'published' ? 'Unpublish' : 'Publish' }}
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <AdminTable :label="t('admin.lessons.title')" :is-empty="lessons.data.length === 0">
+      <thead>
+        <tr>
+          <th scope="col">{{ t('admin.common.title') }}</th>
+          <th scope="col">{{ t('admin.common.organ') }}</th>
+          <th scope="col">{{ t('admin.common.steps') }}</th>
+          <th scope="col">{{ t('admin.common.status') }}</th>
+          <th scope="col">
+            <span class="sr-only">{{ t('admin.common.actions') }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="lesson in lessons.data" :key="lesson.id">
+          <td>
+            <p class="font-medium text-[var(--color-ink)]">
+              {{ lesson.localizedTitle ?? lesson.title }}
+            </p>
+            <p class="font-mono text-[0.75rem] text-[var(--color-ink-muted)]">{{ lesson.slug }}</p>
+          </td>
+          <td>
+            <div class="flex flex-wrap items-center gap-2">
+              {{ lesson.organ?.name ?? t('admin.dash') }}
+              <UiBadge
+                v-if="lesson.organ?.status === 'draft'"
+                tone="warning"
+                size="sm"
+                icon="alert"
+              >
+                {{ t('admin.lessons.organ_draft') }}
+              </UiBadge>
+            </div>
+          </td>
+          <td class="tabular-nums">{{ n(lesson.stepCount) }}</td>
+          <td><StatusBadge :status="lesson.status" :label="lesson.statusLabel" /></td>
+          <td>
+            <div class="flex justify-end gap-1">
+              <UiButton
+                :href="`/admin/lessons/${lesson.slug}/edit`"
+                variant="ghost"
+                size="sm"
+                icon="edit"
+              >
+                {{ t('admin.common.edit') }}
+              </UiButton>
+              <UiButton
+                variant="soft"
+                size="sm"
+                :loading="pending === lesson.id"
+                @click="toggleStatus(lesson)"
+              >
+                {{
+                  lesson.status === 'published'
+                    ? t('admin.common.unpublish')
+                    : t('admin.common.publish')
+                }}
+              </UiButton>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <template #empty>
+        <UiEmptyState compact icon="book-open" :title="t('admin.lessons.empty_title')" />
+      </template>
+    </AdminTable>
 
-    <p v-if="lessons.data.length === 0" class="mt-4 text-sm text-[var(--color-ink-muted)]">
-      No lessons yet.
-    </p>
+    <AdminPagination :page="lessons" />
   </AdminPage>
 </template>

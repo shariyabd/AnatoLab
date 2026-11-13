@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Lessons;
 
+use App\Http\Resources\Anatomy\OrganSummaryResource;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -29,6 +32,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class LessonSummaryResource extends JsonResource
 {
+    use TranslatesContent;
+
     public function __construct(Lesson $lesson, private readonly ?LessonProgress $progress = null)
     {
         parent::__construct($lesson);
@@ -48,6 +53,8 @@ final class LessonSummaryResource extends JsonResource
      */
     public static function forStudent(EloquentCollection $lessons, array $progressByLesson): AnonymousResourceCollection
     {
+        TranslationPreloader::load(self::locale(), $lessons);
+
         return new AnonymousResourceCollection(
             $lessons->map(
                 static fn (Lesson $lesson): self => new self($lesson, $progressByLesson[$lesson->getKey()] ?? null),
@@ -61,21 +68,24 @@ final class LessonSummaryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->id,
             'slug' => $this->slug,
-            'title' => $this->title,
-            'description' => $this->description,
-            'objective' => $this->objective,
+            'title' => $this->translated('title'),
+            'description' => $this->translated('description'),
+            'objective' => $this->translated('objective'),
             'difficulty' => $this->difficulty->value,
             'estimatedMinutes' => $this->estimated_minutes,
             'stepCount' => LessonResource::countSteps($this->resource),
             'organ' => $this->whenLoaded('organ', fn (): array => [
                 'slug' => $this->organ->slug,
-                'name' => $this->organ->name,
+                'name' => $this->organ->translated('name'),
                 'accentColor' => $this->organ->accent_color,
+                'thumbnailUrl' => OrganSummaryResource::resolveThumbnailUrl($this->organ->thumbnail_path),
                 'bodySystem' => $this->organ->relationLoaded('bodySystem')
-                    ? ['slug' => $this->organ->bodySystem->slug, 'name' => $this->organ->bodySystem->name]
+                    ? ['slug' => $this->organ->bodySystem->slug, 'name' => $this->organ->bodySystem->translated('name')]
                     : null,
             ]),
             'progress' => $this->progress === null ? null : new LessonProgressResource($this->progress),

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { useI18n } from '@/i18n'
 import type { ActivityPayload, LessonStep, StructureDto, StructureId } from '@/types/lessons'
 
 /**
@@ -20,6 +22,8 @@ const emit = defineEmits<{
 
 const payload = props.step.payload as ActivityPayload
 
+const { t, n } = useI18n()
+
 /** Positions, not ids: a path may legitimately revisit the same structure. */
 const visited = ref<Set<number>>(new Set())
 
@@ -37,17 +41,24 @@ function visit(position: number, id: StructureId): void {
 
 <template>
   <div class="space-y-4">
-    <p class="text-sm leading-relaxed">{{ payload.instruction }}</p>
+    <p class="font-body text-[1.0625rem] leading-relaxed text-[var(--color-ink)]">
+      {{ payload.instruction }}
+    </p>
 
-    <ol v-if="steps.length > 0" class="space-y-1.5">
-      <li v-for="(target, position) in steps" :key="`${target.id}-${position}`">
+    <ol v-if="steps.length > 0" class="relative space-y-2">
+      <li v-for="(target, position) in steps" :key="`${target.id}-${position}`" class="relative">
+        <span
+          v-if="position < steps.length - 1"
+          aria-hidden="true"
+          class="absolute top-10 left-[1.4375rem] h-[calc(100%-1.25rem)] w-px bg-[var(--color-hairline)]"
+        />
         <button
           type="button"
-          class="flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          class="relative flex w-full cursor-pointer items-center gap-3 rounded-tile border px-3 py-2.5 text-left transition-[border-color,background-color] duration-[var(--duration-quick)] ease-[var(--ease-atelier)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-strong)]"
           :class="
             visited.has(position)
-              ? 'border-[var(--color-accent)] bg-[var(--color-surface-raised)]'
-              : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-raised)]'
+              ? 'border-[var(--color-success-ink)]/40 bg-[var(--color-success-soft)]'
+              : 'border-[var(--color-hairline)] bg-[var(--color-surface)] hover:border-[var(--color-hairline-strong)] hover:bg-[var(--color-paper)]'
           "
           :aria-pressed="visited.has(position)"
           @click="visit(position, target.id)"
@@ -58,22 +69,31 @@ function visit(position: number, id: StructureId): void {
         >
           <span
             aria-hidden="true"
-            class="flex size-6 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-subtle)] text-xs tabular-nums"
+            class="flex size-7 shrink-0 items-center justify-center rounded-full text-label tabular-nums"
+            :class="
+              visited.has(position)
+                ? 'bg-[var(--color-success-ink)] text-[var(--color-on-accent)]'
+                : 'border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] text-[var(--color-ink-soft)]'
+            "
           >
-            {{ position + 1 }}
+            <Icon v-if="visited.has(position)" name="check" class="size-3.5" />
+            <template v-else>{{ n(position + 1) }}</template>
           </span>
 
-          <span class="text-sm font-medium">{{ target.name }}</span>
+          <span class="text-ui font-medium text-[var(--color-ink)]">{{ target.name }}</span>
 
-          <span v-if="visited.has(position)" class="ml-auto text-xs text-[var(--color-ink-muted)]">
-            Seen
+          <span
+            v-if="visited.has(position)"
+            class="ml-auto text-[0.8125rem] text-[var(--color-success-ink)]"
+          >
+            {{ t('lessons.steps.seen') }}
           </span>
         </button>
       </li>
     </ol>
 
-    <p v-else class="text-xs text-[var(--color-ink-muted)]">
-      This activity has no structures to walk through.
+    <p v-else class="text-ui text-[var(--color-ink-soft)]">
+      {{ t('lessons.steps.no_structures_activity') }}
     </p>
   </div>
 </template>

@@ -120,6 +120,21 @@ it('refuses to publish a spatial question whose structure is unpublished', funct
         ->assertSessionHasErrors('status');
 });
 
+it('explains a refused publish in the admin\'s language', function (): void {
+    $question = Question::factory()->for($this->organ)->create([
+        'type' => QuestionType::Mcq,
+        'status' => QuestionStatus::Review,
+        'generated_by_ai' => true,
+    ]);
+    QuestionOption::factory()->for($question)->create(['is_correct' => false]);
+
+    $this->admin->forceFill(['locale' => 'bn'])->save();
+
+    $this->actingAs($this->admin)
+        ->post("/admin/questions/{$question->id}/publish")
+        ->assertSessionHasErrors(['status' => __('admin.validation.question_unanswerable', [], 'bn')]);
+});
+
 it('sends a question back to draft without the publishable check', function (): void {
     // Withdrawing a broken question must not be blocked by the check that
     // guards publishing one.
@@ -156,9 +171,14 @@ it('is the only thing that can publish a question', function (): void {
     // The control PRD §24 requires is only real if nothing else writes
     // `questions.status`. AssessmentService is the single writer, and its two
     // status methods are covered above; this asserts no other service exposes
-    // one.
+    // one. A strict comparison (`=== QuestionStatus::Published`) is a read —
+    // handover 18's session and tutor services check visibility that way — so
+    // those are stripped before looking for any other use of the case.
     $writers = collect(glob(base_path('app/Services/**/*.php')) ?: [])
-        ->filter(fn (string $file): bool => str_contains((string) file_get_contents($file), 'QuestionStatus::Published'))
+        ->filter(fn (string $file): bool => str_contains(
+            (string) preg_replace('/[!=]==\s*QuestionStatus::Published/', '', (string) file_get_contents($file)),
+            'QuestionStatus::Published',
+        ))
         ->map(fn (string $file): string => basename($file))
         ->values()
         ->all();

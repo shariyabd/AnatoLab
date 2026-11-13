@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace App\Services\AI;
 
 use App\Contracts\LearningContext;
+use App\Enums\TopicType;
 use App\Models\AnatomicalStructure;
+use App\Models\Attempt;
+use App\Models\BodySystem;
+use App\Models\LearningMastery;
 use App\Models\Organ;
 use App\Models\User;
+use App\Support\I18n\TranslationPreloader;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Assembles everything the tutor is allowed to know about who is asking and
@@ -29,15 +35,18 @@ final class AIContextBuilder
         ?Organ $organ = null,
         ?AnatomicalStructure $structure = null,
         ?string $lessonTitle = null,
+        string $locale = 'en',
     ): LearningContext {
         return new LearningContext(
             userId: (int) $user->getKey(),
             educationLevel: $user->education_level->value,
             difficultyPreference: $user->difficulty_preference->value,
-            organName: $organ?->name,
-            structureName: $structure?->name,
+            // Names in the student's language (handover 19): they reach the
+            // prompt and the offline tutor's sentences.
+            organName: $organ instanceof Organ ? $this->nameIn($organ, $locale) : null,
+            structureName: $structure instanceof AnatomicalStructure ? $this->nameIn($structure, $locale) : null,
             lessonTitle: $lessonTitle,
-            recentMistakes: $this->recentMistakesFor($user, $organ),
+            recentMistakes: $this->recentMistakesFor($user, $organ, $locale),
             masteryGaps: $this->masteryGapsFor($user),
         );
     }
@@ -53,83 +62,151 @@ final class AIContextBuilder
      *
      * @return list<string>
      */
-    public function curatedNotesFor(?Organ $organ, ?AnatomicalStructure $structure): array
+    public function curatedNotesFor(?Organ $organ, ?AnatomicalStructure $structure, string $locale = 'en'): array
     {
         $notes = [];
+        $organDescription = $organ?->translated('description', $locale);
 
-        if ($organ instanceof Organ && is_string($organ->description) && trim($organ->description) !== '') {
-            $notes[] = "{$organ->name}: {$organ->description}";
+        if ($organ instanceof Organ && is_string($organDescription) && trim($organDescription) !== '') {
+            $notes[] = $this->nameIn($organ, $locale).": {$organDescription}";
         }
 
         if (! $structure instanceof AnatomicalStructure) {
             return $notes;
         }
 
+        $name = $this->nameIn($structure, $locale);
+
         if (is_string($structure->ta_term) && trim($structure->ta_term) !== '') {
             // The Terminologia Anatomica term is the canonical, language
             // independent identity of a structure (docs/project-context.md
             // §2.3). Giving it to the model anchors the answer on the right
-            // structure even when the English name is ambiguous.
-            $notes[] = "{$structure->name} (Terminologia Anatomica: {$structure->ta_term})";
+            // structure even when the English name is ambiguous — and, in
+            // Bangla, ties the translated name to the structure it names.
+            $notes[] = $name === $structure->name
+                ? "{$structure->name} (Terminologia Anatomica: {$structure->ta_term})"
+                : "{$name} = {$structure->name} (Terminologia Anatomica: {$structure->ta_term})";
         }
 
         foreach (['description' => 'Description', 'function' => 'Function', 'location' => 'Location'] as $field => $label) {
-            $value = $structure->{$field};
+            $value = $structure->translated($field, $locale);
 
             if (is_string($value) && trim($value) !== '') {
-                $notes[] = "{$label} of {$structure->name}: {$value}";
+                $notes[] = "{$label} of {$name}: {$value}";
             }
         }
 
         return $notes;
     }
 
-    /**
-     * SEAM — Handover 07 (attempts) and Handover 10 (mastery).
-     *
-     * `recentMistakes` is named in the frozen LearningContext contract and in
-     * docs/architecture.md §8.2, but the `attempts` table it reads is owned by
-     * Handover 07 and does not exist yet. Returning an empty list is the honest
-     * answer: a student with no recorded attempts genuinely has no recent
-     * mistakes, so the prompt degrades to "no known misconceptions" rather than
-     * to something wrong.
-     *
-     * When `attempts` lands, this becomes:
-     *
-     *   Attempt::query()
-     *       ->where('user_id', $user->getKey())
-     *       ->where('is_correct', false)
-     *       ->when($organ, fn ($q) => $q->whereRelation('structure', 'organ_id', $organ->getKey()))
-     *       ->latest()->limit(5)
-     *       ->with('structure:id,name')
-     *       ->pluck('structure.name')->all();
-     *
-     * Structure NAMES only. The correct answer never enters the prompt
-     * (invariant 4) — a tutor that knows the right answer is one paraphrase
-     * away from giving it away.
-     *
-     * @return list<string>
-     */
-    private function recentMistakesFor(User $user, ?Organ $organ): array
+    private function nameIn(Organ|AnatomicalStructure $model, string $locale): string
     {
-        unset($user, $organ);
+        $name = $model->translated('name', $locale);
 
-        return [];
+        return is_string($name) && trim($name) !== '' ? $name : (string) $model->name;
     }
 
     /**
-     * SEAM — Handover 10 (`learning_mastery`).
+     * Structures this student recently picked by mistake.
      *
-     * Body-system slugs the student scores below target on, so the tutor can
-     * connect an answer back to something they are weak on. Empty until the
-     * mastery table exists.
+     * The name recorded is the structure the student *selected* on a wrong
+     * attempt — the one they confused — and never the structure the question
+     * wanted. A student can re-attempt a question, so a tutor that knew the
+     * right answer to a past attempt would be one paraphrase away from giving
+     * it away (invariant 4). Multiple-choice and short-answer mistakes select
+     * no structure and therefore contribute nothing here, by design.
+     *
+     * Scoped to the organ on screen when there is one, so a heart question is
+     * not coloured by a mix-up on the kidney.
      *
      * @return list<string>
      */
-    private function masteryGapsFor(User $user): array
+    public function recentMistakesFor(User $user, ?Organ $organ = null, string $locale = 'en'): array
     {
-        unset($user);
+        $limit = (int) config('ai.personalisation.recent_mistakes', 5);
 
-        return [];
+        if ($limit < 1) {
+            return [];
+        }
+
+        $attempts = Attempt::query()
+            ->forUser($user)
+            ->where('is_correct', false)
+            ->whereNotNull('selected_structure_id')
+            ->whereHas('selectedStructure', static function (Builder $query) use ($organ): void {
+                $query->where('is_published', true);
+
+                if ($organ instanceof Organ) {
+                    $query->where('organ_id', $organ->getKey());
+                }
+            })
+            ->with('selectedStructure:id,name')
+            ->orderByDesc('id')
+            // Over-fetch: several wrong picks of the same structure collapse to
+            // one name below, and the prompt wants distinct confusions.
+            ->limit($limit * 4)
+            ->get();
+
+        TranslationPreloader::load($locale, $attempts->pluck('selectedStructure')->filter()->values());
+
+        $names = [];
+
+        foreach ($attempts as $attempt) {
+            $picked = $attempt->selectedStructure;
+            $name = $picked instanceof AnatomicalStructure ? $this->nameIn($picked, $locale) : null;
+
+            if (is_string($name) && $name !== '' && ! in_array($name, $names, true)) {
+                $names[] = $name;
+            }
+
+            if (count($names) >= $limit) {
+                break;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Body-system slugs this student scores below target on, weakest first.
+     *
+     * Read from `learning_mastery`, which MasteryService maintains; only
+     * systems the student has actually attempted count — an untouched system is
+     * unknown, not weak, and naming it would tell the tutor something false.
+     *
+     * @return list<string>
+     */
+    public function masteryGapsFor(User $user): array
+    {
+        $target = (float) config('ai.personalisation.mastery_target', 60);
+
+        $rows = LearningMastery::query()
+            ->forUser($user)
+            ->ofType(TopicType::System)
+            ->where('attempts', '>', 0)
+            ->where('mastery_score', '<', $target)
+            ->orderBy('mastery_score')
+            ->limit((int) config('ai.personalisation.mastery_gaps', 3))
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $slugs = BodySystem::query()
+            ->whereKey($rows->pluck('topic_id')->all())
+            ->pluck('slug', 'id');
+
+        $gaps = [];
+
+        foreach ($rows as $row) {
+            $slug = $slugs->get($row->topic_id);
+
+            if (is_string($slug) && $slug !== '') {
+                $gaps[] = $slug;
+            }
+        }
+
+        return $gaps;
     }
 }

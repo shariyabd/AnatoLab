@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * How a mission's steps are validated, and therefore how it is scored.
  *
@@ -19,6 +21,8 @@ namespace App\Enums;
  */
 enum MissionType: string
 {
+    use TranslatesLabel;
+
     /**
      * An ordered walk. Step *n* is graded against step *n*'s target, so the
      * same three structures clicked in the wrong order is a different result
@@ -32,14 +36,6 @@ enum MissionType: string
      * not penalised for it.
      */
     case Identify = 'identify';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::TracePathway => 'Trace the pathway',
-            self::Identify => 'Find them all',
-        };
-    }
 
     /** Whether the order the steps are answered in affects the score. */
     public function isOrdered(): bool

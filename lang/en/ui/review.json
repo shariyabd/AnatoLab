@@ -1,0 +1,104 @@
+{
+  "head_title": "Review",
+  "eyebrow": "Spaced repetition",
+  "heading": "Review",
+  "back": "Back to dashboard",
+  "progress_label": "Session progress",
+  "position": "{current} / {total}",
+  "loading": "Loading your cards…",
+  "error_title": "Your cards did not load",
+  "error_fallback": "Please try again.",
+  "retry": "Try again",
+  "empty": {
+    "start_title": "Start your deck",
+    "caught_up_title": "All caught up",
+    "deck_empty": "Your deck is empty. Add the structures you find hardest and we will space them out so they stick.",
+    "nothing_due": "Nothing is due right now.",
+    "nothing_due_next": "Nothing is due right now — your next card is due {when}.",
+    "add_weak": "Add my weak areas",
+    "explore": "Explore anatomy",
+    "in_deck": "In deck",
+    "reviewed_today": "Reviewed today"
+  },
+  "keys": {
+    "space": "Space",
+    "flip": "flip",
+    "grade": "grade"
+  },
+  "card": {
+    "question_label": "Question",
+    "answer_label": "Answer",
+    "new": "New",
+    "relearning": "Relearning",
+    "identify_question": "What is this structure?",
+    "function_question": "What does the {name} do?",
+    "identify_hint": "It is highlighted on the model. Name it, then flip to check.",
+    "function_hint": "Recall its job in the body, then flip to check.",
+    "show_answer": "Show answer",
+    "function": "Function",
+    "about": "About",
+    "how_well": "How well did you remember it?",
+    "grade_group": "Grade your recall",
+    "grade_aria": "{grade}, next review in {interval} (key {key})"
+  },
+  "grades": {
+    "again": "Again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy"
+  },
+  "interval": {
+    "short": {
+      "minute": "{count}m",
+      "hour": "{count}h",
+      "day": "{count}d",
+      "month": "{count}mo",
+      "year": "{count}y"
+    },
+    "long": {
+      "minute": "{count} minute|{count} minutes",
+      "hour": "{count} hour|{count} hours",
+      "day": "{count} day|{count} days",
+      "month": "{count} month|{count} months",
+      "year": "{count} year|{count} years"
+    }
+  },
+  "due": {
+    "soon": "soon",
+    "now": "now",
+    "minutes": "in {count} minute|in {count} minutes",
+    "hours": "in {count} hour|in {count} hours",
+    "tomorrow": "tomorrow",
+    "date": "on {date}"
+  },
+  "viewer": {
+    "loading": "Loading the {organ}…",
+    "unavailable": "The 3D model is unavailable here, but the card still works — recall the structure from the prompt.",
+    "retry": "Try loading the model again"
+  },
+  "summary": {
+    "eyebrow": "Session complete",
+    "reviewed": "{count} card reviewed|{count} cards reviewed",
+    "body": "You recalled {percent} of them. Cards you marked “{again}” come back in ten minutes; the rest are spaced out so you see them just before you would forget.",
+    "xp_earned": "XP earned",
+    "streak": "Streak",
+    "streak_hint": "day|days",
+    "level": "Level",
+    "xp_total": "{xp} XP total",
+    "grades_label": "Grades given",
+    "grade_count": "{grade} · {count}",
+    "new_badge": "New badge",
+    "back": "Back to dashboard",
+    "more": "Review {count} more|Review {count} more",
+    "explore": "Explore anatomy"
+  },
+  "errors": {
+    "network": "We could not reach the server. Check your connection.",
+    "generic": "Something went wrong. Please try again.",
+    "throttled": "Slow down a little — too many requests.",
+    "load_failed": "Your cards could not be loaded.",
+    "grade_failed": "That grade was not saved.",
+    "add_failed": "Cards could not be added.",
+    "all_in_deck": "Every structure worth drilling is already in your deck — nice work."
+  }
+}

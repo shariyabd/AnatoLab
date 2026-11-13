@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref, type Ref } from 'vue'
+import { defineComponent, h, nextTick, ref, watch, type Ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { useAnatomyViewer } from './useAnatomyViewer'
 import { createOrgan } from '@/anatomy/testing/fixtures'
@@ -45,6 +45,8 @@ vi.mock('@/anatomy', () => {
       this.calls.push(`loadOrgan:${organ.id}`)
     }
 
+    readonly hidden = new Set<string>()
+
     dispose(): void {
       this.disposeCount += 1
     }
@@ -63,6 +65,28 @@ vi.mock('@/anatomy', () => {
     }
     prefetchOrgan(url: string): void {
       this.calls.push(`prefetchOrgan:${url}`)
+    }
+    setLayer(layer: string): void {
+      this.calls.push(`setLayer:${layer}`)
+    }
+    isolateStructure(id: string | null): void {
+      this.calls.push(`isolateStructure:${String(id)}`)
+    }
+    setCrossSection(enabled: boolean, axisOrOptions?: unknown, offset?: number): void {
+      this.calls.push(
+        `setCrossSection:${String(enabled)}:${JSON.stringify(axisOrOptions ?? null)}:${String(offset)}`,
+      )
+    }
+    setLabelsVisible(visible: boolean): void {
+      this.calls.push(`setLabelsVisible:${String(visible)}`)
+    }
+    setStructureVisible(id: string, visible: boolean): void {
+      this.calls.push(`setStructureVisible:${id}:${String(visible)}`)
+      if (visible) this.hidden.delete(id)
+      else this.hidden.add(id)
+    }
+    getHiddenStructures(): string[] {
+      return [...this.hidden]
     }
   }
 
@@ -164,9 +188,15 @@ describe('useAnatomyViewer', () => {
     hoisted.instances.length = 0
     const { api, viewer } = mountHost()
 
-    viewer.emit('load:failed', { reason: 'model-not-found', detail: 'Missing.' })
+    viewer.emit('load:failed', {
+      reason: 'model-not-found',
+      detail: 'Missing.',
+    })
 
-    expect(api.failure.value).toEqual({ reason: 'model-not-found', detail: 'Missing.' })
+    expect(api.failure.value).toEqual({
+      reason: 'model-not-found',
+      detail: 'Missing.',
+    })
     expect(api.isLoading.value).toBe(false)
   })
 
@@ -174,7 +204,10 @@ describe('useAnatomyViewer', () => {
     hoisted.instances.length = 0
     const { api, viewer } = mountHost()
 
-    viewer.emit('capability:degraded', { capability: 'isolate', reason: 'Single mesh.' })
+    viewer.emit('capability:degraded', {
+      capability: 'isolate',
+      reason: 'Single mesh.',
+    })
 
     expect(api.degraded.value?.capability).toBe('isolate')
   })
@@ -197,7 +230,10 @@ describe('useAnatomyViewer', () => {
       defineComponent({
         setup() {
           const container = ref<HTMLElement | null>(null)
-          api = useAnatomyViewer({ container, on: { 'structure:picked': picked } })
+          api = useAnatomyViewer({
+            container,
+            on: { 'structure:picked': picked },
+          })
           return () => h('div', { ref: container })
         },
       }),
@@ -205,7 +241,10 @@ describe('useAnatomyViewer', () => {
     void api
 
     const structure = createOrgan().structures[0]!
-    viewerAt(-1).emit('structure:picked', { structure, pointer: { x: 1, y: 2 } })
+    viewerAt(-1).emit('structure:picked', {
+      structure,
+      pointer: { x: 1, y: 2 },
+    })
 
     expect(picked).toHaveBeenCalledOnce()
   })
@@ -259,5 +298,156 @@ describe('useAnatomyViewer', () => {
 
     expect(() => api.selectStructure('str_aorta')).not.toThrow()
     expect(viewer.calls).not.toContain('selectStructure:str_aorta')
+  })
+})
+
+describe('useAnatomyViewer — wave 10', () => {
+  it('reloads when the organ ref changes', async () => {
+    hoisted.instances.length = 0
+    const organ = ref<OrganDto | null>(createOrgan())
+    const { viewer } = mountHost({ organ })
+
+    organ.value = createOrgan({ id: 'org_brain', slug: 'brain' })
+    await nextTick()
+
+    expect(viewer.calls.filter((call) => call.startsWith('loadOrgan'))).toEqual([
+      'loadOrgan:org_heart',
+      'loadOrgan:org_brain',
+    ])
+  })
+
+  it('loads once when the host also loads on the same change', async () => {
+    hoisted.instances.length = 0
+    const organ = ref<OrganDto | null>(createOrgan())
+    let api: Composable | null = null
+
+    mount(
+      defineComponent({
+        setup() {
+          const container = ref<HTMLElement | null>(null)
+          api = useAnatomyViewer({ container, organ })
+          // What ViewerStage does: its own watcher, registered after the composable's.
+          watch(organ, (next) => {
+            if (next !== null) void api!.loadOrgan(next)
+          })
+          return () => h('div', { ref: container })
+        },
+      }),
+    )
+
+    organ.value = createOrgan({ id: 'org_brain', slug: 'brain' })
+    await nextTick()
+
+    expect(viewerAt(-1).calls.filter((call) => call === 'loadOrgan:org_brain')).toHaveLength(1)
+  })
+
+  it('reloads a new object for the same organ, whose structures may have changed', async () => {
+    hoisted.instances.length = 0
+    const organ = ref<OrganDto | null>(createOrgan())
+    const { viewer } = mountHost({ organ })
+
+    organ.value = {
+      ...createOrgan(),
+      structures: createOrgan().structures.slice(0, 1),
+    }
+    await nextTick()
+
+    expect(viewer.calls.filter((call) => call === 'loadOrgan:org_heart')).toHaveLength(2)
+  })
+
+  it('lets a failed load be retried with the same organ', async () => {
+    hoisted.instances.length = 0
+    const organ = createOrgan()
+    const { api, viewer } = mountHost({ organ: ref(organ) })
+
+    viewer.emit('load:failed', { reason: 'network', detail: 'Offline.' })
+    await api.loadOrgan(organ)
+
+    expect(viewer.calls.filter((call) => call === 'loadOrgan:org_heart')).toHaveLength(2)
+  })
+
+  it('clears a degraded notice when a new organ loads', async () => {
+    hoisted.instances.length = 0
+    const { api, viewer } = mountHost()
+    viewer.emit('capability:degraded', {
+      capability: 'isolate',
+      reason: 'Single mesh.',
+    })
+
+    await api.loadOrgan(createOrgan())
+
+    expect(api.degraded.value).toBeNull()
+  })
+
+  it('clears a layer or section notice once the view leaves that mode', () => {
+    hoisted.instances.length = 0
+    const { api, viewer } = mountHost()
+    const solid = {
+      layer: 'solid' as const,
+      labels: false,
+      section: { enabled: false, axis: 'x' as const, offset: 0 },
+      autoRotate: false,
+    }
+
+    viewer.emit('capability:degraded', {
+      capability: 'layers',
+      reason: 'Wireframe.',
+    })
+    viewer.emit('view:changed', { ...solid, layer: 'wireframe' })
+    expect(api.degraded.value?.capability).toBe('layers')
+    viewer.emit('view:changed', solid)
+    expect(api.degraded.value).toBeNull()
+
+    viewer.emit('capability:degraded', {
+      capability: 'crossSection',
+      reason: 'Shell.',
+    })
+    viewer.emit('view:changed', solid)
+    expect(api.degraded.value).toBeNull()
+    expect(api.viewState.value).toEqual(solid)
+  })
+
+  it('clears an isolate notice when isolation is released', () => {
+    hoisted.instances.length = 0
+    const { api, viewer } = mountHost()
+    viewer.emit('capability:degraded', {
+      capability: 'isolate',
+      reason: 'Single mesh.',
+    })
+
+    api.isolateStructure('str_aorta')
+    expect(api.degraded.value?.capability).toBe('isolate')
+
+    api.isolateStructure(null)
+    expect(api.degraded.value).toBeNull()
+  })
+
+  it('returns a promise from focusStructure', async () => {
+    hoisted.instances.length = 0
+    const { api } = mountHost()
+
+    await expect(api.focusStructure('str_aorta')).resolves.toBeUndefined()
+  })
+
+  it('forwards the new view commands and mirrors hidden structures', () => {
+    hoisted.instances.length = 0
+    const { api, viewer } = mountHost()
+
+    api.setLabelsVisible(true)
+    api.setCrossSection(true, { axis: 'y', offset: 0.5 })
+    api.setCrossSection(true, 'z', 0.1)
+    api.setStructureVisible('str_aorta', false)
+
+    expect(viewer.calls).toEqual([
+      'setLabelsVisible:true',
+      'setCrossSection:true:{"axis":"y","offset":0.5}:undefined',
+      'setCrossSection:true:"z":0.1',
+      'setStructureVisible:str_aorta:false',
+    ])
+    expect(api.hiddenStructures.value).toEqual(['str_aorta'])
+    expect(api.getHiddenStructures()).toEqual(['str_aorta'])
+
+    api.setStructureVisible('str_aorta', true)
+    expect(api.hiddenStructures.value).toEqual([])
   })
 })

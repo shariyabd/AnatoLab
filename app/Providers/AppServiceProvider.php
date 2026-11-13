@@ -110,6 +110,15 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('ai', fn (Request $request): Limit => Limit::perMinute(
             (int) config('ai.limits.requests_per_minute', 10)
         )->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // Named, not `throttle:90,1`: a numeric throttle keys by user alone, so
+        // every numeric throttle in the app would share one counter.
+        RateLimiter::for('exam-integrity', fn (Request $request): Limit => Limit::perMinute(90)
+            ->by('integrity:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // The public certificate page is a DB lookup anyone can trigger.
+        RateLimiter::for('certificates', fn (Request $request): Limit => Limit::perMinute(60)
+            ->by('certificates:'.$request->ip()));
     }
 
     /**

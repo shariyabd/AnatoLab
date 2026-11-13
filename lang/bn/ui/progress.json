@@ -1,0 +1,85 @@
+{
+  "chart": {
+    "show_chart": "চার্ট দেখান",
+    "show_table": "টেবিল আকারে দেখান",
+    "day": "দিন",
+    "less": "কম",
+    "more": "বেশি"
+  },
+  "heatmap": {
+    "active_days": "{count} দিন সক্রিয়|{count} দিন সক্রিয়",
+    "activities_in_weeks": "{weeks} সপ্তাহে {count}টি কার্যক্রম|{weeks} সপ্তাহে {count}টি কার্যক্রম",
+    "cell": "{date}: {count}টি কার্যক্রম|{date}: {count}টি কার্যক্রম",
+    "aria": "কার্যক্রমের হিটম্যাপ: গত {weeks} সপ্তাহে {active} দিন সক্রিয়, মোট {total}টি কার্যক্রম।",
+    "table_caption": "দৈনিক শেখার কার্যক্রম, গত {weeks} সপ্তাহ",
+    "col_activities": "কার্যক্রম"
+  },
+  "accuracy": {
+    "summary": "{count}টি উত্তরের {percent} সঠিক|{count}টি উত্তরের {percent} সঠিক",
+    "no_answers": "গত {days} দিনে কোনো উত্তর দেওয়া হয়নি",
+    "empty": "কুইজ দিন — দিনে দিনে আপনার নির্ভুলতা এখানে চার্টে ফুটে উঠবে।",
+    "aria": "গত {days} দিনের নির্ভুলতা: সব মিলিয়ে {percent}।",
+    "point": "{date}: {count}টি উত্তরের {percent} সঠিক|{date}: {count}টি উত্তরের {percent} সঠিক",
+    "table_caption": "দৈনিক কুইজ নির্ভুলতা, গত {days} দিন",
+    "col_answers": "উত্তর",
+    "col_correct": "সঠিক",
+    "col_accuracy": "নির্ভুলতা"
+  },
+  "achievements": {
+    "earned_count": "{count}টির মধ্যে {earned}টি অর্জিত",
+    "earned_sr": "(অর্জিত)",
+    "locked_sr": "(এখনো অর্জিত হয়নি)",
+    "earned_on": "অর্জিত: {date}",
+    "progress_label": "{name}: অগ্রগতি",
+    "progress_value": "{current} / {target}"
+  },
+  "activity_feed": {
+    "empty": "এখনো কিছু নেই — কোনো অঙ্গ খুলুন বা একটি পাঠ শুরু করুন, এখানে দেখা যাবে।"
+  },
+  "mastery": {
+    "aria": "{name}: দক্ষতা",
+    "not_started": "এখনো শুরু হয়নি",
+    "detail": "{attempts}টি উত্তরের {correct}টি সঠিক · {total}টি গঠনের {covered}টি দেখা হয়েছে"
+  },
+  "flashcards": {
+    "eyebrow": "ফ্ল্যাশকার্ড",
+    "due_now": "এখন {count}টি কার্ড বাকি|এখন {count}টি কার্ড বাকি",
+    "caught_up": "সব কার্ড দেখা শেষ",
+    "start_deck": "একটি ডেক শুরু করুন",
+    "empty_body": "যে গঠনগুলো আপনার কাছে সবচেয়ে কঠিন, সেগুলোর জন্য বিরতি দিয়ে পুনরাবৃত্তি।",
+    "deck_line": "ডেকে {total}টি কার্ড · আজ {today}টি পুনরালোচনা হয়েছে",
+    "next": "পরের কার্ড {when} আসবে।",
+    "start_review": "পুনরালোচনা শুরু করুন",
+    "open_review": "পুনরালোচনা খুলুন",
+    "build_deck": "আমার ডেক তৈরি করুন"
+  },
+  "exams": {
+    "eyebrow": "পরীক্ষা",
+    "heading": "সাম্প্রতিক পরীক্ষা",
+    "view_all": "সব দেখুন",
+    "mode_exam": "পরীক্ষা",
+    "mode_practice": "অনুশীলন",
+    "questions": "{count}টি প্রশ্ন|{count}টি প্রশ্ন",
+    "in_progress": "চলমান",
+    "finished": "শেষ হয়েছে",
+    "passed": "উত্তীর্ণ",
+    "not_passed": "উত্তীর্ণ হয়নি",
+    "scored_sr": ", প্রাপ্ত নম্বর {percent} শতাংশ",
+    "new_session": "নতুন সেশন শুরু করুন",
+    "empty_title": "এখনো কোনো পরীক্ষা নেই",
+    "empty_body": "সময় ধরে পরীক্ষা বা অনুশীলন দিন, আপনার নম্বর এখানে দেখা যাবে।",
+    "go": "পরীক্ষায় যান"
+  },
+  "recommendation": {
+    "badge": "প্রস্তাবিত",
+    "start": "{activity} শুরু করুন"
+  },
+  "weak": {
+    "detail": "{organ} · {attempts} বারের মধ্যে {correct} বার সঠিক",
+    "aria": "{name}: দক্ষতা",
+    "review": "পুনরালোচনা",
+    "explore": "অন্বেষণ",
+    "ask_tutor": "টিউটরকে জিজ্ঞেস করুন",
+    "add_failed": "কার্ডটি যোগ করা যায়নি।"
+  }
+}

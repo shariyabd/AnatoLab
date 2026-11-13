@@ -7,8 +7,14 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Assessment\QuizResource;
 use App\Http\Resources\Assessment\QuizSummaryResource;
+use App\Http\Resources\Quiz\QuizStatResource;
+use App\Models\User;
 use App\Services\Assessment\AssessmentService;
+use App\Services\Assessment\QuizStat;
+use App\Services\Assessment\QuizStatsService;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -35,10 +41,15 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class QuizController extends Controller
 {
-    public function __construct(private readonly AssessmentService $assessment) {}
+    public function __construct(
+        private readonly AssessmentService $assessment,
+        private readonly QuizStatsService $stats,
+    ) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $student = $request->user();
+
         return Inertia::render('Quiz/Index', [
             // ->resolve() rather than the collection itself: Inertia would
             // otherwise serialise a JsonResource through its HTTP response and
@@ -46,14 +57,22 @@ final class QuizController extends Controller
             // because a summary card nests no other Resource — the case
             // `payload()` exists for.
             'quizzes' => fn (): array => QuizSummaryResource::collection(
-                $this->assessment->listQuizzes()
+                $this->assessment->listQuizzes(App::getLocale())
             )->resolve(),
+            // The student's own record per organ, keyed by slug. An organ the
+            // student has never answered on is absent, not zero.
+            'stats' => fn (): array => $student instanceof User
+                ? array_map(
+                    static fn (QuizStat $stat): array => (new QuizStatResource($stat))->resolve(),
+                    $this->stats->forUser($student),
+                )
+                : [],
         ]);
     }
 
     public function show(string $quiz): Response
     {
-        $found = $this->assessment->findPublishedQuiz($quiz);
+        $found = $this->assessment->findPublishedQuiz($quiz, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published quiz matches that slug.');

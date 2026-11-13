@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Missions;
 
 use App\Http\Resources\Anatomy\OrganSummaryResource;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Services\Assessment\MissionDefinition;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,17 +31,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class MissionSummaryResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         $mission = $this->resource->mission;
 
         return [
             'slug' => $mission->slug,
-            'title' => $mission->title,
-            'description' => $mission->description,
+            'title' => $mission->translated('title'),
+            'description' => $mission->translated('description'),
             'type' => $mission->type->value,
             'typeLabel' => $mission->type->label(),
             'difficulty' => $mission->difficulty,

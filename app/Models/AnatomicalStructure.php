@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use App\Observers\AnatomicalStructureObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,6 +54,8 @@ class AnatomicalStructure extends Model
     /** @use HasFactory<\Database\Factories\AnatomicalStructureFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -72,6 +75,19 @@ class AnatomicalStructure extends Model
         'metadata',
         'is_published',
     ];
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * The TA term and the scientific name stay Latin.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['name', 'description', 'function', 'location'];
+    }
 
     /**
      * @return array<string, string>

@@ -96,6 +96,37 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/*
+ | Bangla — handover 19 (C3). Noto Sans Bengali partners Inter, Noto Serif
+ | Bengali partners Fraunces and Spectral. Both are SIL OFL 1.1 variable fonts
+ | (weight 400–700), self-hosted, Bengali subset only; licences ride alongside
+ | the files in resources/fonts/. The unicode-range means an English page never
+ | downloads them: the browser fetches a face only once a Bengali glyph is on
+ | screen. They are wired into the stacks under `:lang(bn)` at the end of this
+ | file.
+ */
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/noto-sans-bengali-bengali-var.woff2') format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA,
+    U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
+}
+
+@font-face {
+  font-family: 'Noto Serif Bengali';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/noto-serif-bengali-bengali-var.woff2') format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA,
+    U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
+}
+
 @theme {
   /* Paper — the whole product sits on warm off-white, never pure grey. */
   --color-paper: #fbf7f3;
@@ -123,6 +154,31 @@
   --color-accent-soft: #fcefea;
   --color-accent-ink: #b44a38; /* 4.70:1 on accent-soft */
 
+  /*
+   | Handover 18 (C7). White on --color-accent measures 3.12:1, so a filled
+   | primary button with a white label cannot use it. accent-strong is the same
+   | coral taken down along its hue to the lightest value that clears 4.5:1 with
+   | white; accent-deep is its hover/pressed step. --color-accent itself stays
+   | for tints, rings and non-text fills.
+   */
+  --color-accent-strong: #c0513c; /* 4.68:1 under on-accent */
+  --color-accent-deep: #a8432f; /* 5.98:1 under on-accent */
+  --color-on-accent: #ffffff;
+
+  /*
+   | Status tones — handover 18 (C7). Each is an ink on its own soft ground,
+   | the same pairing rule as accent-ink on accent-soft. The inks also clear
+   | 4.5:1 on paper and surface, so a bare status word needs no tint behind it.
+   */
+  --color-success-ink: #1f7a4d; /* 4.74:1 on success-soft */
+  --color-success-soft: #e8f5ee;
+  --color-warning-ink: #8a5a00; /* 5.37:1 on warning-soft */
+  --color-warning-soft: #fdf3dc;
+  --color-danger-ink: #b3261e; /* 5.72:1 on danger-soft */
+  --color-danger-soft: #fdecea;
+  --color-info-ink: #1d5fa8; /* 5.62:1 on info-soft */
+  --color-info-soft: #e8f0fb;
+
   /* Functional */
   --color-hotspot: #e8722e;
   --color-hotspot-live: #2563eb;
@@ -132,6 +188,8 @@
   /* Shadows — warm-tinted, never neutral black. */
   --shadow-card: 0 1px 2px rgb(42 35 32 / 0.04), 0 8px 24px rgb(42 35 32 / 0.06);
   --shadow-rail: 0 2px 6px rgb(42 35 32 / 0.06), 0 12px 32px rgb(42 35 32 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(42 35 32 / 0.05), 0 16px 40px rgb(42 35 32 / 0.1);
+  --shadow-overlay: 0 4px 12px rgb(42 35 32 / 0.08), 0 32px 80px rgb(42 35 32 / 0.18);
 
   --radius-card: 1.125rem;
   --radius-tile: 0.75rem;
@@ -183,5 +241,45 @@
    */
   html {
     font-optical-sizing: auto;
+  }
+}
+
+/*
+ | Bangla typography — handover 19 (C3).
+ |
+ | `:lang(bn)` matches every element whose language is Bangla, by attribute or
+ | by inheritance from <html lang="bn">, so redefining the stack tokens here
+ | re-points every `font-display` / `font-body` / `font-ui` utility at once. The
+ | Latin face stays first: its unicode-range is Latin-only, so digits and
+ | English words keep the house faces and every Bengali glyph falls through to
+ | the matching Noto face.
+ |
+ | Metrics: Bengali stacks vowel signs above the headstroke (ি ী ৈ) and below
+ | the baseline (ু ূ ৃ), and conjuncts (ক্ষ, ন্ত্র) grow downward. The Latin scale's
+ | tight display/title leading (1.1 / 1.2) clips them when a heading wraps, so
+ | those steps open up. Letter-spacing is removed from the tracked label step —
+ | tracking splits a conjunct's glyph cluster and uppercase has no meaning in
+ | the script. Bengali has no italic; synthetic obliques are switched off so an
+ | italic Latin context (the wordmark tagline) keeps Bangla upright.
+ */
+@layer base {
+  :lang(bn) {
+    --font-display:
+      'Fraunces', 'Noto Serif Bengali', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --font-body: 'Spectral', 'Noto Serif Bengali', 'Iowan Old Style', Georgia, serif;
+    --font-ui:
+      'Inter', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: var(--font-ui);
+    --font-serif: var(--font-body);
+
+    --text-display--line-height: 1.35;
+    --text-title--line-height: 1.4;
+    --text-subtitle--line-height: 1.55;
+    --text-body--line-height: 1.8;
+    --text-ui--line-height: 1.6;
+    --text-label--line-height: 1.5;
+    --text-label--letter-spacing: 0;
+
+    font-synthesis-style: none;
   }
 }

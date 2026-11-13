@@ -6,10 +6,19 @@ namespace App\Services\Lessons;
 
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonStatus;
+use App\Enums\LessonStepType;
 use App\Enums\OrganStatus;
+use App\Enums\QuestionType;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\User;
+use App\Services\Assessment\AssessmentService;
+use App\Services\Assessment\AttemptData;
+use App\Services\Progress\GamificationService;
+use App\Support\I18n\Locale;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -42,7 +51,10 @@ final class LessonService
      */
     private const TTL_SECONDS = 3_600;
 
-    public function __construct(private readonly CacheRepository $cache) {}
+    public function __construct(
+        private readonly CacheRepository $cache,
+        private readonly AssessmentService $assessment,
+    ) {}
 
     /**
      * The lesson library, filtered.
@@ -55,7 +67,7 @@ final class LessonService
      *
      * @return Collection<int, Lesson>
      */
-    public function listPublished(LessonFilters $filters = new LessonFilters): Collection
+    public function listPublished(LessonFilters $filters = new LessonFilters, string $locale = 'en'): Collection
     {
         /** @var Collection<int, Lesson> $lessons */
         $lessons = Lesson::query()
@@ -88,6 +100,9 @@ final class LessonService
             ->orderBy('title')
             ->get();
 
+        // Lessons, organs and systems in the requested locale: one query.
+        TranslationPreloader::load($locale, $lessons);
+
         return $lessons;
     }
 
@@ -104,19 +119,19 @@ final class LessonService
      *
      * @return array{organs: list<array{slug: string, name: string}>, systems: list<array{slug: string, name: string}>}
      */
-    public function filterOptions(): array
+    public function filterOptions(string $locale = 'en'): array
     {
-        $lessons = $this->listPublished();
+        $lessons = $this->listPublished(new LessonFilters, $locale);
 
         $organs = [];
         $systems = [];
 
         foreach ($lessons as $lesson) {
             $organ = $lesson->organ;
-            $organs[$organ->slug] = ['slug' => $organ->slug, 'name' => $organ->name];
+            $organs[$organ->slug] = ['slug' => $organ->slug, 'name' => (string) $organ->translated('name', $locale)];
 
             $system = $organ->bodySystem;
-            $systems[$system->slug] = ['slug' => $system->slug, 'name' => $system->name];
+            $systems[$system->slug] = ['slug' => $system->slug, 'name' => (string) $system->translated('name', $locale)];
         }
 
         ksort($organs);
@@ -135,9 +150,9 @@ final class LessonService
      * A miss is deliberately not cached: caching null would let a 404 issued a
      * second before publication survive for an hour.
      */
-    public function findPublishedBySlug(string $slug): ?Lesson
+    public function findPublishedBySlug(string $slug, string $locale = 'en'): ?Lesson
     {
-        $key = self::lessonKey($slug);
+        $key = self::lessonKey($slug, $locale);
         $cached = $this->cache->get($key);
 
         if ($cached instanceof Lesson) {
@@ -152,6 +167,7 @@ final class LessonService
             ->first();
 
         if ($lesson instanceof Lesson) {
+            TranslationPreloader::load($locale, $lesson);
             $this->cache->put($key, $lesson, self::TTL_SECONDS);
         }
 
@@ -279,16 +295,176 @@ final class LessonService
         );
     }
 
+    /*
+    |---------------------------------------------------------------------------
+    | Knowledge checks (handover 18, W2-PAGES-B)
+    |---------------------------------------------------------------------------
+    |
+    | A knowledge-check step's payload is `{prompt, reference}`. The graded
+    | question behind it is a published MCQ with `lesson_id` set to the lesson
+    | and `metadata.reference` equal to the step's reference (OrganLessonSeeder,
+    | LessonCheckpointSeeder). Its options reach the client as ids and labels
+    | only; the key stays in `question_options.is_correct` and is read by
+    | AssessmentService, the one class that grades (invariant 4).
+    |
+    | Never cached: the lesson model is cached for an hour and shared by every
+    | student, and a question edited in the admin must not wait out that hour.
+    */
+
+    /**
+     * The graded question behind each knowledge-check step, keyed by step index.
+     *
+     * Bound by reference first and by prompt text second, the two keys the
+     * seeders write. A step with no published MCQ behind it is simply absent,
+     * and the page shows it as an ungraded self-check.
+     *
+     * One query for the whole lesson, options eager-loaded.
+     *
+     * @return array<int, Question>
+     */
+    public function checkpointsFor(Lesson $lesson, string $locale = 'en'): array
+    {
+        $checks = array_filter(
+            LessonSteps::of($lesson),
+            static fn (array $step): bool => $step['type'] === LessonStepType::KnowledgeCheck,
+        );
+
+        if ($checks === []) {
+            return [];
+        }
+
+        $questions = Question::query()
+            ->published()
+            ->where('lesson_id', $lesson->getKey())
+            ->where('type', QuestionType::Mcq)
+            ->with('options')
+            ->orderBy('id')
+            ->get();
+
+        TranslationPreloader::load($locale, $questions);
+
+        $bound = [];
+
+        foreach ($checks as $step) {
+            $reference = $step['payload']['reference'] ?? null;
+            $prompt = $step['payload']['prompt'] ?? null;
+
+            $question = $questions->first(
+                static fn (Question $candidate): bool => is_string($reference)
+                    && ($candidate->metadata['reference'] ?? null) === $reference,
+            ) ?? $questions->first(
+                static fn (Question $candidate): bool => is_string($prompt) && $candidate->question === $prompt,
+            );
+
+            if ($question instanceof Question && $question->options->isNotEmpty()) {
+                $bound[$step['index']] = $question;
+            }
+        }
+
+        return $bound;
+    }
+
+    /**
+     * Grade one knowledge-check answer, record it, and say how it went.
+     *
+     * Written through AssessmentService::recordAttempt(), so a lesson check is
+     * an ordinary attempt: it feeds mastery and XP exactly as a quiz answer
+     * does, and the correct label is revealed only because an attempt was
+     * recorded first (docs/architecture.md §9).
+     *
+     * @throws KnowledgeCheckUnavailable when the step is not a graded knowledge check
+     * @throws InvalidKnowledgeCheckOption when the option belongs to another question
+     */
+    public function checkKnowledge(
+        User $user,
+        Lesson $lesson,
+        int $stepIndex,
+        int $optionId,
+        string $locale = 'en',
+    ): KnowledgeCheckResult {
+        $question = $this->checkpointsFor($lesson, $locale)[$stepIndex] ?? null;
+
+        if ($question === null) {
+            throw new KnowledgeCheckUnavailable("Step [{$stepIndex}] of [{$lesson->slug}] is not a graded knowledge check.");
+        }
+
+        $belongs = $question->options->contains(
+            static fn (QuestionOption $option): bool => (int) $option->getKey() === $optionId,
+        );
+
+        if (! $belongs) {
+            throw new InvalidKnowledgeCheckOption('That option is not one of this question\'s answers.');
+        }
+
+        $answer = new AttemptData(questionId: (int) $question->getKey(), selectedOptionId: $optionId, locale: $locale);
+
+        // One recorded attempt per check. Once the key has been revealed a
+        // repeat is graded for the student's benefit but not written, so the
+        // check cannot be replayed for XP (App\Services\Progress\GamificationService).
+        if ($this->assessment->hasFreeAttempt($user, $question)) {
+            return new KnowledgeCheckResult(
+                wasCorrect: $this->assessment->gradeWithoutRecording($user, $question, $answer),
+                correctLabel: $this->assessment->correctAnswerLabel($question, $locale),
+                explanation: self::text($question->translated('explanation', $locale)),
+            );
+        }
+
+        $result = $this->assessment->recordAttempt($user, $question, $answer);
+
+        return new KnowledgeCheckResult(
+            wasCorrect: $result->isCorrect,
+            correctLabel: $this->assessment->correctAnswerLabel($question, $locale),
+            explanation: $result->explanation,
+        );
+    }
+
+    /**
+     * What to study after this lesson: the next unfinished lesson, preferring
+     * the same organ, then the same body system, then anything.
+     *
+     * Library order (organ, then title) within each tier, so the suggestion is
+     * stable from one visit to the next.
+     */
+    public function nextLessonFor(User $user, Lesson $lesson, string $locale = 'en'): ?Lesson
+    {
+        $library = $this->listPublished(new LessonFilters, $locale);
+        $progress = $this->progressForLessons($user, $library);
+
+        $candidates = $library->reject(
+            static fn (Lesson $candidate): bool => $candidate->is($lesson)
+                || ($progress[$candidate->getKey()] ?? null)?->status === LessonProgressStatus::Completed,
+        );
+
+        $systemId = $lesson->organ->body_system_id;
+
+        return $candidates->first(static fn (Lesson $candidate): bool => $candidate->organ_id === $lesson->organ_id)
+            ?? $candidates->first(static fn (Lesson $candidate): bool => $candidate->organ->body_system_id === $systemId)
+            ?? $candidates->first();
+    }
+
+    /**
+     * XP a student earns for finishing a lesson, for the celebration screen.
+     *
+     * Read from GamificationService rather than restated, so the number the
+     * page promises is the number the ledger awards.
+     */
+    public function completionXp(): int
+    {
+        return GamificationService::XP_PER_LESSON;
+    }
+
     public function forgetLesson(Lesson $lesson): void
     {
-        $this->cache->forget(self::lessonKey($lesson->slug));
+        foreach (Locale::values() as $locale) {
+            $this->cache->forget(self::lessonKey($lesson->slug, $locale));
 
-        // The slug may have just changed; the entry under the old one would
-        // otherwise serve stale content for the rest of the hour.
-        $originalSlug = $lesson->getOriginal('slug');
+            // The slug may have just changed; the entry under the old one would
+            // otherwise serve stale content for the rest of the hour.
+            $originalSlug = $lesson->getOriginal('slug');
 
-        if (is_string($originalSlug) && $originalSlug !== $lesson->slug) {
-            $this->cache->forget(self::lessonKey($originalSlug));
+            if (is_string($originalSlug) && $originalSlug !== $lesson->slug) {
+                $this->cache->forget(self::lessonKey($originalSlug, $locale));
+            }
         }
     }
 
@@ -337,9 +513,20 @@ final class LessonService
         return $progress;
     }
 
-    private static function lessonKey(string $slug): string
+    /**
+     * English keeps the key it always had; other locales are suffixed, and
+     * each is cached with its own translations loaded (handover 19, C3).
+     */
+    private static function lessonKey(string $slug, string $locale = 'en'): string
     {
-        return 'lesson:'.$slug;
+        $resolved = Locale::fromLoose($locale) ?? Locale::default();
+
+        return $resolved->isDefault() ? 'lesson:'.$slug : 'lesson:'.$slug.':'.$resolved->value;
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return is_string($value) ? $value : null;
     }
 
     /*

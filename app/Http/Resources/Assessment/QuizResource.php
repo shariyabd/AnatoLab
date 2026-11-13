@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Assessment;
 
 use App\Http\Resources\Anatomy\OrganResource;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Services\Assessment\Quiz;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,16 +26,20 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class QuizResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         $organ = $this->resource->organ;
 
         return [
             'slug' => $organ->slug,
-            'title' => $organ->name.' quiz',
+            'title' => __('content.quiz_title', ['organ' => (string) $organ->translated('name')]),
             'questionCount' => $this->resource->questions->count(),
             'organ' => new OrganResource($organ),
             'questions' => QuestionResource::collection($this->resource->questions),

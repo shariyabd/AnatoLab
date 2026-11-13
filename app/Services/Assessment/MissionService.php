@@ -14,6 +14,8 @@ use App\Models\MissionAttempt;
 use App\Models\Organ;
 use App\Models\User;
 use App\Services\Anatomy\AnatomyService;
+use App\Support\I18n\Phrase;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
@@ -63,7 +65,7 @@ final class MissionService
      *
      * @return Collection<int, MissionDefinition>
      */
-    public function listPublished(): Collection
+    public function listPublished(string $locale = 'en'): Collection
     {
         $missions = Mission::query()
             ->published()
@@ -83,9 +85,12 @@ final class MissionService
             ->orderBy('title')
             ->get();
 
+        // Missions, organs, systems and structures in the locale, one query.
+        TranslationPreloader::load($locale, $missions);
+
         /** @var Collection<int, MissionDefinition> $definitions */
         $definitions = $missions
-            ->map(fn (Mission $mission): ?MissionDefinition => $this->define($mission, $mission->organ))
+            ->map(fn (Mission $mission): ?MissionDefinition => $this->define($mission, $mission->organ, $locale))
             ->filter()
             ->values();
 
@@ -106,7 +111,7 @@ final class MissionService
      * `organ:{slug}` payload the explore and quiz pages already paid for
      * (docs/architecture.md §11).
      */
-    public function findPublishedBySlug(string $slug): ?MissionDefinition
+    public function findPublishedBySlug(string $slug, string $locale = 'en'): ?MissionDefinition
     {
         $mission = Mission::query()
             ->published()
@@ -118,13 +123,15 @@ final class MissionService
             return null;
         }
 
-        $organ = $this->anatomy->findPublishedOrganBySlug($mission->organ->slug);
+        $organ = $this->anatomy->findPublishedOrganBySlug($mission->organ->slug, $locale);
 
         if ($organ === null) {
             return null;
         }
 
-        return $this->define($mission, $organ);
+        TranslationPreloader::load($locale, $mission);
+
+        return $this->define($mission, $organ, $locale);
     }
 
     /**
@@ -140,9 +147,16 @@ final class MissionService
      * The response names the right structure for the first missed step only.
      * `MissionStepResult` sets out why that limit exists and why it is the
      * same trade docs/architecture.md §9 already makes for a quiz.
+     *
+     * `$locale` is the language of the feedback sentence (handover 19); it is
+     * passed in, never read from the request (invariant 1).
      */
-    public function score(User $student, MissionDefinition $definition, MissionAttemptData $data): MissionResult
-    {
+    public function score(
+        User $student,
+        MissionDefinition $definition,
+        MissionAttemptData $data,
+        string $locale = 'en',
+    ): MissionResult {
         $configuration = $definition->configuration;
         $outcomes = $this->grade($definition, $data);
 
@@ -213,7 +227,7 @@ final class MissionService
             maxScore: $configuration->maxScore(),
             completed: $completed,
             steps: $steps,
-            feedback: $this->feedbackFor($definition, $correct, $steps),
+            feedback: $this->feedbackFor($definition, $correct, $steps, $locale),
         );
     }
 
@@ -248,9 +262,9 @@ final class MissionService
      * mission that can be completed by clicking the right name on the wrong
      * organ (App\Services\Anatomy\AnatomyService).
      */
-    private function define(Mission $mission, Organ $organ): ?MissionDefinition
+    private function define(Mission $mission, Organ $organ, string $locale = 'en'): ?MissionDefinition
     {
-        $configuration = MissionConfiguration::fromMission($mission);
+        $configuration = MissionConfiguration::fromMission($mission, $locale);
 
         if ($configuration->stepCount() === 0) {
             return null;
@@ -456,15 +470,13 @@ final class MissionService
      *
      * @param  list<MissionStepResult>  $steps
      */
-    private function feedbackFor(MissionDefinition $definition, int $correct, array $steps): string
+    private function feedbackFor(MissionDefinition $definition, int $correct, array $steps, string $locale): string
     {
         $total = count($steps);
-        $ordered = $definition->mission->type->isOrdered();
+        $kind = $definition->mission->type->isOrdered() ? 'ordered' : 'unordered';
 
         if ($correct === $total) {
-            return $ordered
-                ? "Perfect trace — all {$total} steps in the right order."
-                : "All {$total} found, without a wrong turn.";
+            return Phrase::get("missions.feedback.{$kind}.perfect", ['total' => $total], $locale);
         }
 
         $firstMiss = null;
@@ -476,17 +488,16 @@ final class MissionService
             }
         }
 
-        $opening = $ordered
-            ? "{$correct} of {$total} steps traced correctly."
-            : "{$correct} of {$total} found.";
+        $opening = Phrase::get("missions.feedback.{$kind}.partial", ['correct' => $correct, 'total' => $total], $locale);
 
         if ($firstMiss === null) {
             return $opening;
         }
 
-        return $ordered
-            ? "{$opening} The pathway breaks at step {$firstMiss}."
-            : "{$opening} Step {$firstMiss} is still open.";
+        return Phrase::get("missions.feedback.{$kind}.first_miss", [
+            'opening' => $opening,
+            'step' => $firstMiss,
+        ], $locale);
     }
 
     /**

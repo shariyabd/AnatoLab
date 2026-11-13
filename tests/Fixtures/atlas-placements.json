@@ -1,0 +1,11 @@
+{
+  "_comment": "Verified Body Atlas placements (handover 18, C6). Checked against the procedural body shell and the real GLB proportions by resources/js/composables/useBodyAtlas.placements.test.ts; tests/Feature/Atlas/AtlasPlacementsTest.php keeps OrganEditorialSeeder in step. Atlas space: y up, soles -5, crown +5, +x patient's left, +z anterior; size = longest axis; rotation in radians.",
+  "heart": { "position": [0.12, 2.3, 0.12], "size": 0.75, "rotation": [0, 0, 0] },
+  "lungs": { "position": [0, 2.58, 0], "size": 1.55, "rotation": [0, 0, 0] },
+  "brain": { "position": [0, 4.42, 0.02], "size": 0.9, "rotation": [0, 1.5708, 0] },
+  "liver": { "position": [-0.14, 1.62, 0.04], "size": 0.85, "rotation": [0, 0, 0] },
+  "kidneys": { "position": [0, 1.45, -0.15], "size": 0.95, "rotation": [0, 0, 0] },
+  "pancreas": { "position": [0.1, 1.35, -0.05], "size": 0.9, "rotation": [0, 0, 0] },
+  "intestine": { "position": [0, 0.55, 0.1], "size": 1.5, "rotation": [0, 0, 0] },
+  "eyeball": { "position": [-0.17, 4.33, 0.41], "size": 0.14, "rotation": [0, 0, 0], "mirror": true }
+}

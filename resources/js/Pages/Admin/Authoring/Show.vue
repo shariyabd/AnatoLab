@@ -2,9 +2,23 @@
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import AdminPage from '@/Components/Admin/AdminPage.vue'
+import Icon from '@/Components/Atelier/Icon.vue'
 import StatusBadge from '@/Components/Admin/StatusBadge.vue'
+import TranslationTabs from '@/Components/Admin/TranslationTabs.vue'
+import { seedTranslations } from '@/Components/Admin/translations'
+import {
+  UiBadge,
+  UiButton,
+  UiCard,
+  UiEmptyState,
+  UiInput,
+  UiModal,
+  UiSkeleton,
+  UiTextarea,
+} from '@/Components/Ui'
 import { useAnatomyViewer } from '@/composables/useAnatomyViewer'
-import type { AdminStructure, AuthoringContext, OrganDto } from '@/types/admin'
+import { useI18n } from '@/i18n'
+import type { AdminStructure, AuthoringContext, ContentTranslation, OrganDto } from '@/types/admin'
 
 /**
  * The hotspot authoring tool — handover 13's highest-value screen.
@@ -26,12 +40,27 @@ import type { AdminStructure, AuthoringContext, OrganDto } from '@/types/admin'
  *
  * The viewer is reached only through `useAnatomyViewer`, the single bridge
  * between Vue and `resources/js/anatomy/` (invariant 3).
+ *
+ * Each structure's text is edited in a dialog with an English | বাংলা tab
+ * (handover 19, C4): English writes the base columns, Bangla the translation.
  */
 const props = defineProps<{
   organ: OrganDto
   structures: AdminStructure[]
   authoring: AuthoringContext
+  /** locale → structure id → that structure's translation payload. */
+  translations?: Record<string, Record<string, ContentTranslation>>
 }>()
+
+const { t, n, locale } = useI18n()
+
+/** A structure as a reader of the admin's language knows it; English otherwise. */
+function displayName(structure: AdminStructure): string {
+  const payload = props.translations?.[locale.value]?.[structure.id]
+  const name = payload?.fields.find((field) => field.field === 'name')?.value ?? ''
+
+  return name.trim() !== '' ? name : structure.name
+}
 
 const container = ref<HTMLElement | null>(null)
 
@@ -46,6 +75,7 @@ const organRef = computed(() => props.organ)
 const viewer = useAnatomyViewer({
   container,
   organ: organRef,
+  structureIndexLabel: computed(() => t('explore.stage.structure_index')),
   // Author mode from the first frame: markers stop responding to picks and the
   // cursor becomes a crosshair, so a click means "author here" and never
   // "select this".
@@ -55,7 +85,7 @@ const viewer = useAnatomyViewer({
       const point: [number, number, number] = [position[0], position[1], position[2]]
 
       if (movingStructureId.value !== null) {
-        moveAnchor(movingStructureId.value, point)
+        void moveAnchor(movingStructureId.value, point)
         return
       }
 
@@ -85,7 +115,9 @@ const staleAnchors = computed(() =>
 )
 
 function formatPoint(point: readonly [number, number, number]): string {
-  return point.map((axis) => axis.toFixed(3)).join(', ')
+  return point
+    .map((axis) => n(axis, { minimumFractionDigits: 3, maximumFractionDigits: 3 }))
+    .join(', ')
 }
 
 /** Derive a slug from the name so the admin types one field, not two. */
@@ -111,23 +143,53 @@ function createStructure(): void {
 /**
  * Move an existing marker.
  *
- * A bare `router.patch` rather than a form submit, and the response is JSON
- * rather than a redirect: the model stays loaded while the dot moves, and a
- * full Inertia visit would re-download the GLB to change three numbers.
+ * A plain `fetch`, not `router.patch`: the anchor endpoint answers with JSON
+ * so the model stays loaded while the dot moves, and an Inertia visit given a
+ * JSON body throws its "must receive a valid Inertia response" overlay. Once
+ * the write lands, only the `structures` prop is reloaded.
  */
-function moveAnchor(structureId: string, point: [number, number, number]): void {
-  router.patch(
-    `/admin/structures/${structureId}/anchor`,
-    { anchor_position: point },
-    {
-      preserveScroll: true,
-      preserveState: true,
-      onFinish: () => {
-        movingStructureId.value = null
-        router.reload({ only: ['structures'] })
+const moving = ref(false)
+const moveError = ref<string | null>(null)
+
+async function moveAnchor(structureId: string, point: [number, number, number]): Promise<void> {
+  moving.value = true
+  moveError.value = null
+
+  try {
+    const response = await fetch(`/admin/structures/${structureId}/anchor`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': csrfToken(),
+        'X-Requested-With': 'XMLHttpRequest',
       },
-    },
-  )
+      body: JSON.stringify({ anchor_position: point }),
+    })
+
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { message?: string } | null
+      moveError.value = body?.message ?? t('admin.authoring.move_failed')
+
+      return
+    }
+
+    movingStructureId.value = null
+    router.reload({ only: ['structures'] })
+  } catch {
+    moveError.value = t('admin.authoring.move_offline')
+  } finally {
+    moving.value = false
+  }
+}
+
+function toggleMove(structureId: string): void {
+  moveError.value = null
+  movingStructureId.value = movingStructureId.value === structureId ? null : structureId
+}
+
+function csrfToken(): string {
+  return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? ''
 }
 
 function togglePublished(structure: AdminStructure): void {
@@ -137,20 +199,94 @@ function togglePublished(structure: AdminStructure): void {
     { preserveScroll: true },
   )
 }
+
+/*
+ * Editing a structure's text: name, TA term, description, function,
+ * location, difficulty — and their Bangla translation. The anchor is not
+ * touched here; "Move" is how a marker moves.
+ */
+const editing = ref<AdminStructure | null>(null)
+
+const editForm = useForm<{
+  slug: string
+  name: string
+  ta_term: string
+  description: string
+  function: string
+  location: string
+  difficulty: number
+  translations: ReturnType<typeof seedTranslations>
+}>({
+  slug: '',
+  name: '',
+  ta_term: '',
+  description: '',
+  function: '',
+  location: '',
+  difficulty: 1,
+  translations: {},
+})
+
+const editOpen = computed({
+  get: () => editing.value !== null,
+  set: (open: boolean) => {
+    if (!open) editing.value = null
+  },
+})
+
+const editTranslations = computed<ContentTranslation[]>(() => {
+  const structure = editing.value
+  if (structure === null) return []
+
+  return Object.values(props.translations ?? {}).flatMap((byId) => {
+    const payload = byId[structure.id]
+
+    return payload === undefined ? [] : [payload]
+  })
+})
+
+const editSources = computed(() => ({
+  name: editForm.name,
+  description: editForm.description,
+  function: editForm.function,
+  location: editForm.location,
+}))
+
+function startEdit(structure: AdminStructure): void {
+  editing.value = structure
+  editForm.clearErrors()
+  editForm.slug = structure.slug
+  editForm.name = structure.name
+  editForm.ta_term = structure.taTerm ?? ''
+  editForm.description = structure.description ?? ''
+  editForm.function = structure.function ?? ''
+  editForm.location = structure.location ?? ''
+  editForm.difficulty = structure.difficulty
+  editForm.translations = seedTranslations(editTranslations.value)
+}
+
+function saveEdit(): void {
+  const structure = editing.value
+  if (structure === null) return
+
+  editForm.put(`/admin/structures/${structure.id}`, {
+    preserveScroll: true,
+    onSuccess: () => {
+      editing.value = null
+    },
+  })
+}
 </script>
 
 <template>
   <AdminPage
-    :title="`Author hotspots — ${organ.name}`"
-    description="Click the model to place a structure. Coordinates are stored in the model's normalised pivot space."
+    :title="t('admin.authoring.title', { name: organ.name })"
+    :description="t('admin.authoring.description')"
   >
     <template #actions>
-      <a
-        :href="`/admin/organs/${organ.slug}/edit`"
-        class="rounded-md border border-[var(--color-border-subtle)] px-3 py-2 text-sm"
-      >
-        Edit organ
-      </a>
+      <UiButton :href="`/admin/organs/${organ.slug}/edit`" variant="secondary" icon="edit">
+        {{ t('admin.authoring.edit_organ') }}
+      </UiButton>
     </template>
 
     <!--
@@ -158,215 +294,365 @@ function togglePublished(structure: AdminStructure): void {
       table is authored in that space; showing it is how an admin knows what the
       numbers below mean (invariant 5).
     -->
-    <div
-      class="mb-4 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm"
-    >
-      <div class="flex flex-wrap gap-x-6 gap-y-1">
-        <span>
-          <span class="text-[var(--color-ink-muted)]">Pivot space:</span>
-          FIT_SIZE = {{ authoring.fitSize }}
-        </span>
-        <span>
-          <span class="text-[var(--color-ink-muted)]">Model:</span>
-          {{ authoring.currentModel.model_path }}
-        </span>
-        <span>
-          <span class="text-[var(--color-ink-muted)]">Version:</span>
-          {{ authoring.currentModel.model_fingerprint ?? 'file missing on disk' }}
-        </span>
-      </div>
+    <div class="mb-5 flex flex-wrap items-center gap-2">
+      <UiBadge icon="ruler">
+        {{ t('admin.authoring.pivot_space', { size: authoring.fitSize }) }}
+      </UiBadge>
+      <UiBadge icon="cube" class="max-w-full truncate">
+        {{ t('admin.authoring.model', { path: authoring.currentModel.model_path }) }}
+      </UiBadge>
+      <UiBadge
+        :tone="authoring.currentModel.model_fingerprint ? 'neutral' : 'danger'"
+        icon="tag"
+        class="max-w-full truncate"
+      >
+        {{
+          t('admin.authoring.version', {
+            fingerprint:
+              authoring.currentModel.model_fingerprint ?? t('admin.authoring.file_missing'),
+          })
+        }}
+      </UiBadge>
     </div>
 
     <div
       v-if="staleAnchors.length > 0"
-      class="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+      class="mb-5 flex items-start gap-3 rounded-tile bg-[var(--color-warning-soft)] px-4 py-3 text-ui text-[var(--color-warning-ink)]"
       role="alert"
     >
-      <p class="font-medium">
-        {{ staleAnchors.length }}
-        {{ staleAnchors.length === 1 ? 'anchor was' : 'anchors were' }} not authored against this
-        model file.
-      </p>
-      <p class="mt-1 text-[var(--color-ink-muted)]">
-        Their coordinates may no longer point at the right anatomy. Re-place them by selecting
-        “Move” and clicking the correct spot.
-      </p>
+      <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+      <div>
+        <p class="font-medium">
+          {{ t('admin.authoring.stale_title', { count: staleAnchors.length }) }}
+        </p>
+        <p class="mt-1">{{ t('admin.authoring.stale_body') }}</p>
+      </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
-      <div>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <div class="min-w-0">
         <div
-          ref="container"
-          class="aspect-square w-full overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-sunken)]"
-        />
+          class="relative aspect-square w-full overflow-hidden rounded-card border bg-[var(--color-surface-sunk)] shadow-card"
+          :class="
+            movingStructureId !== null
+              ? 'border-[var(--color-accent-strong)]'
+              : 'border-[var(--color-hairline)]'
+          "
+        >
+          <div ref="container" class="absolute inset-0" />
+          <UiSkeleton
+            v-if="viewer.isLoading.value"
+            class="pointer-events-none absolute inset-0"
+            width="100%"
+            height="100%"
+            rounded="card"
+          />
+        </div>
 
-        <p v-if="viewer.isLoading.value" class="mt-2 text-sm text-[var(--color-ink-muted)]">
-          Loading the model…
+        <p
+          v-if="viewer.isLoading.value"
+          class="mt-3 text-ui text-[var(--color-ink-muted)]"
+          aria-live="polite"
+        >
+          {{ t('admin.authoring.loading') }}
         </p>
 
-        <p v-else-if="viewer.failure.value !== null" class="mt-2 text-sm text-rose-500">
-          The model could not be loaded, so nothing can be authored against it:
-          {{ viewer.failure.value.detail }}
+        <p
+          v-else-if="viewer.failure.value !== null"
+          class="mt-3 flex items-start gap-2 text-ui text-[var(--color-danger-ink)]"
+          role="alert"
+        >
+          <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+          {{ t('admin.authoring.load_failed', { detail: viewer.failure.value.detail }) }}
         </p>
 
-        <p v-else-if="!viewer.isAvailable.value" class="mt-2 text-sm text-rose-500">
-          This browser cannot run WebGL. Authoring needs the 3D view.
+        <p
+          v-else-if="!viewer.isAvailable.value"
+          class="mt-3 flex items-start gap-2 text-ui text-[var(--color-danger-ink)]"
+          role="alert"
+        >
+          <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+          {{ t('admin.authoring.no_webgl') }}
         </p>
 
-        <p v-else class="mt-2 text-sm text-[var(--color-ink-muted)]">
-          <template v-if="movingStructureId !== null">
-            Click the model to move the selected marker.
+        <p
+          v-else-if="moveError !== null"
+          class="mt-3 flex items-start gap-2 text-ui text-[var(--color-danger-ink)]"
+          role="alert"
+        >
+          <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
+          {{ moveError }}
+        </p>
+
+        <p
+          v-else
+          class="mt-3 flex items-center gap-2 text-ui text-[var(--color-ink-soft)]"
+          aria-live="polite"
+        >
+          <Icon name="crosshair" class="size-4 text-[var(--color-accent-strong)]" />
+          <template v-if="moving">{{ t('admin.authoring.moving') }}</template>
+          <template v-else-if="movingStructureId !== null">
+            {{ t('admin.authoring.click_to_move') }}
           </template>
-          <template v-else> Click anywhere on the model to place a new structure. </template>
+          <template v-else>{{ t('admin.authoring.click_to_place') }}</template>
         </p>
       </div>
 
-      <div class="space-y-6">
-        <section
-          class="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] p-4"
-        >
-          <h2 class="font-medium">New structure</h2>
+      <div class="space-y-5">
+        <UiCard>
+          <h2 class="font-display text-[1.25rem] font-semibold">
+            {{ t('admin.authoring.new_structure') }}
+          </h2>
 
-          <p v-if="pendingPoint === null" class="mt-2 text-sm text-[var(--color-ink-muted)]">
-            Click the model to capture a coordinate.
+          <p v-if="pendingPoint === null" class="mt-2 text-ui text-[var(--color-ink-muted)]">
+            {{ t('admin.authoring.capture_hint') }}
           </p>
 
-          <form v-else class="mt-3 space-y-3" @submit.prevent="createStructure">
-            <p class="rounded bg-[var(--color-surface-sunken)] px-2 py-1 font-mono text-xs">
+          <form v-else class="mt-4 space-y-4" novalidate @submit.prevent="createStructure">
+            <p
+              class="rounded-tile bg-[var(--color-surface-sunk)] px-3 py-2 font-mono text-[0.75rem] text-[var(--color-ink-soft)]"
+            >
               [{{ formatPoint(pendingPoint) }}]
             </p>
 
-            <label class="block text-sm">
-              <span class="text-[var(--color-ink-muted)]">Name</span>
-              <input
-                v-model="form.name"
-                type="text"
-                required
-                class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-                @blur="syncSlug"
-              />
-            </label>
-            <p v-if="form.errors.name" class="text-xs text-rose-500">{{ form.errors.name }}</p>
+            <UiInput
+              id="author-name"
+              v-model="form.name"
+              :label="t('admin.common.name')"
+              required
+              :error="form.errors.name ?? null"
+              @blur="syncSlug"
+            />
+            <UiInput
+              id="author-slug"
+              v-model="form.slug"
+              :label="t('admin.common.slug')"
+              required
+              class="font-mono"
+              :error="form.errors.slug ?? null"
+            />
+            <UiInput
+              id="author-ta-term"
+              v-model="form.ta_term"
+              :label="t('admin.authoring.ta_term')"
+              :error="form.errors.ta_term ?? null"
+            />
+            <UiInput
+              id="author-difficulty"
+              v-model.number="form.difficulty"
+              :label="t('admin.common.difficulty_1_5')"
+              type="number"
+              min="1"
+              max="5"
+              :error="form.errors.difficulty ?? null"
+            />
 
-            <label class="block text-sm">
-              <span class="text-[var(--color-ink-muted)]">Slug</span>
-              <input
-                v-model="form.slug"
-                type="text"
-                required
-                class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5 font-mono text-xs"
-              />
-            </label>
-            <p v-if="form.errors.slug" class="text-xs text-rose-500">{{ form.errors.slug }}</p>
-
-            <label class="block text-sm">
-              <span class="text-[var(--color-ink-muted)]">Terminologia Anatomica term</span>
-              <input
-                v-model="form.ta_term"
-                type="text"
-                class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-              />
-            </label>
-
-            <label class="block text-sm">
-              <span class="text-[var(--color-ink-muted)]">Difficulty (1–5)</span>
-              <input
-                v-model.number="form.difficulty"
-                type="number"
-                min="1"
-                max="5"
-                class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-              />
-            </label>
-
-            <p v-if="form.errors.anchor_position" class="text-xs text-rose-500">
+            <p
+              v-if="form.errors.anchor_position"
+              class="text-[0.8125rem] text-[var(--color-danger-ink)]"
+            >
               {{ form.errors.anchor_position }}
             </p>
 
-            <div class="flex gap-2">
-              <button
-                type="submit"
-                :disabled="form.processing"
-                class="rounded-md bg-[var(--color-accent)] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-              >
-                Save hotspot
-              </button>
-              <button
-                type="button"
-                class="rounded-md border border-[var(--color-border-subtle)] px-3 py-1.5 text-sm"
-                @click="pendingPoint = null"
-              >
-                Discard
-              </button>
+            <div class="flex flex-wrap gap-2">
+              <UiButton type="submit" icon="map-pin" :loading="form.processing">
+                {{ t('admin.authoring.save_hotspot') }}
+              </UiButton>
+              <UiButton variant="ghost" @click="pendingPoint = null">
+                {{ t('admin.authoring.discard') }}
+              </UiButton>
             </div>
 
-            <p class="text-xs text-[var(--color-ink-muted)]">
-              Saved unpublished. Publish it below once the metadata is right.
+            <p class="text-[0.8125rem] text-[var(--color-ink-muted)]">
+              {{ t('admin.authoring.saved_unpublished') }}
             </p>
           </form>
-        </section>
+        </UiCard>
 
-        <section
-          class="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] p-4"
-        >
-          <h2 class="font-medium">
-            Structures
-            <span class="text-sm font-normal text-[var(--color-ink-muted)]">
-              ({{ structures.length }})
-            </span>
-          </h2>
+        <UiCard padding="none">
+          <template #header>
+            <h2 class="font-display text-[1.25rem] font-semibold">
+              {{ t('admin.authoring.structures') }}
+              <span class="font-ui text-ui font-normal text-[var(--color-ink-muted)]">
+                ({{ n(structures.length) }})
+              </span>
+            </h2>
+          </template>
 
-          <ul class="mt-3 space-y-3">
-            <li v-for="structure in structures" :key="structure.id" class="text-sm">
+          <ul
+            v-if="structures.length > 0"
+            class="max-h-[32rem] divide-y divide-[var(--color-hairline)] overflow-y-auto"
+          >
+            <li
+              v-for="structure in structures"
+              :key="structure.id"
+              class="px-5 py-3.5 text-ui"
+              :class="movingStructureId === structure.id ? 'bg-[var(--color-accent-soft)]' : ''"
+            >
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="font-medium">{{ structure.name }}</p>
-                  <p class="font-mono text-xs text-[var(--color-ink-muted)]">
+                <div class="min-w-0">
+                  <p class="font-medium">{{ displayName(structure) }}</p>
+                  <p class="font-mono text-[0.75rem] text-[var(--color-ink-muted)]">
                     [{{ formatPoint(structure.anchorPosition) }}]
                   </p>
                 </div>
                 <StatusBadge
                   :status="structure.isPublished ? 'published' : 'draft'"
-                  :label="structure.isPublished ? 'Published' : 'Draft'"
+                  :label="
+                    structure.isPublished ? t('admin.common.published') : t('admin.common.draft')
+                  "
                 />
               </div>
 
-              <p v-if="!structure.anchorMatchesCurrentModel" class="mt-1 text-xs text-amber-600">
-                <template v-if="structure.authoredAgainst === null">
-                  No authoring record — placed before this tool existed.
-                </template>
-                <template v-else>
-                  Authored against {{ structure.authoredAgainst.modelPath }} at FIT_SIZE
-                  {{ structure.authoredAgainst.fitSize }}.
-                </template>
+              <p
+                v-if="!structure.anchorMatchesCurrentModel"
+                class="mt-1.5 flex items-start gap-1 text-[0.75rem] text-[var(--color-warning-ink)]"
+              >
+                <Icon name="alert" class="mt-px size-3.5 shrink-0" />
+                <span>
+                  <template v-if="structure.authoredAgainst === null">
+                    {{ t('admin.authoring.no_record') }}
+                  </template>
+                  <template v-else>
+                    {{
+                      t('admin.authoring.authored_against', {
+                        path: structure.authoredAgainst.modelPath ?? t('admin.dash'),
+                        size: structure.authoredAgainst.fitSize ?? t('admin.dash'),
+                      })
+                    }}
+                  </template>
+                </span>
               </p>
 
-              <div class="mt-1 flex gap-3 text-xs">
-                <button
-                  type="button"
-                  class="text-[var(--color-ink-muted)] underline hover:text-[var(--color-ink)]"
-                  @click="
-                    movingStructureId = movingStructureId === structure.id ? null : structure.id
-                  "
+              <div class="mt-2 flex flex-wrap gap-1">
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  icon="edit"
+                  :aria-label="t('admin.authoring.edit_named', { name: displayName(structure) })"
+                  @click="startEdit(structure)"
                 >
-                  {{ movingStructureId === structure.id ? 'Cancel move' : 'Move' }}
-                </button>
-                <button
-                  type="button"
-                  class="text-[var(--color-ink-muted)] underline hover:text-[var(--color-ink)]"
-                  @click="togglePublished(structure)"
+                  {{ t('admin.common.edit') }}
+                </UiButton>
+                <UiButton
+                  :variant="movingStructureId === structure.id ? 'soft' : 'ghost'"
+                  size="sm"
+                  icon="move"
+                  :disabled="moving"
+                  :aria-pressed="movingStructureId === structure.id"
+                  @click="toggleMove(structure.id)"
                 >
-                  {{ structure.isPublished ? 'Unpublish' : 'Publish' }}
-                </button>
+                  {{
+                    movingStructureId === structure.id
+                      ? t('admin.authoring.cancel_move')
+                      : t('admin.authoring.move')
+                  }}
+                </UiButton>
+                <UiButton variant="ghost" size="sm" @click="togglePublished(structure)">
+                  {{
+                    structure.isPublished ? t('admin.common.unpublish') : t('admin.common.publish')
+                  }}
+                </UiButton>
               </div>
             </li>
           </ul>
 
-          <p v-if="structures.length === 0" class="mt-2 text-sm text-[var(--color-ink-muted)]">
-            No structures yet. Click the model to add the first one.
-          </p>
-        </section>
+          <UiEmptyState
+            v-else
+            compact
+            icon="map-pin"
+            :title="t('admin.authoring.empty_title')"
+            :description="t('admin.authoring.empty_description')"
+          />
+        </UiCard>
       </div>
     </div>
+
+    <UiModal
+      v-model:open="editOpen"
+      :title="editing ? t('admin.authoring.edit_named', { name: editing.name }) : ''"
+      size="lg"
+      :dismissible="false"
+    >
+      <form
+        id="structure-edit-form"
+        class="space-y-5"
+        novalidate
+        data-testid="structure-edit-form"
+        @submit.prevent="saveEdit"
+      >
+        <TranslationTabs
+          :translations="editTranslations"
+          :values="editForm.translations"
+          :errors="editForm.errors"
+          :sources="editSources"
+          id-prefix="structure"
+        >
+          <div class="grid gap-5 sm:grid-cols-2">
+            <UiInput
+              id="structure-name"
+              v-model="editForm.name"
+              :label="t('admin.common.name')"
+              required
+              :error="editForm.errors.name ?? null"
+            />
+            <UiInput
+              id="structure-slug"
+              v-model="editForm.slug"
+              :label="t('admin.common.slug')"
+              required
+              class="font-mono"
+              :error="editForm.errors.slug ?? null"
+            />
+          </div>
+          <UiInput
+            id="structure-ta-term"
+            v-model="editForm.ta_term"
+            :label="t('admin.authoring.ta_term')"
+            :error="editForm.errors.ta_term ?? null"
+          />
+          <UiTextarea
+            id="structure-description"
+            v-model="editForm.description"
+            :label="t('admin.common.description')"
+            :rows="3"
+            :error="editForm.errors.description ?? null"
+          />
+          <UiTextarea
+            id="structure-function"
+            v-model="editForm.function"
+            :label="t('admin.authoring.function')"
+            :rows="2"
+            :error="editForm.errors.function ?? null"
+          />
+          <div class="grid gap-5 sm:grid-cols-2">
+            <UiInput
+              id="structure-location"
+              v-model="editForm.location"
+              :label="t('admin.authoring.location')"
+              :error="editForm.errors.location ?? null"
+            />
+            <UiInput
+              id="structure-difficulty"
+              v-model.number="editForm.difficulty"
+              :label="t('admin.common.difficulty_1_5')"
+              type="number"
+              min="1"
+              max="5"
+              :error="editForm.errors.difficulty ?? null"
+            />
+          </div>
+        </TranslationTabs>
+      </form>
+
+      <template #footer="{ close }">
+        <UiButton variant="ghost" :disabled="editForm.processing" @click="close">
+          {{ t('admin.common.cancel') }}
+        </UiButton>
+        <UiButton icon="check" :loading="editForm.processing" @click="saveEdit">
+          {{ t('admin.common.save') }}
+        </UiButton>
+      </template>
+    </UiModal>
   </AdminPage>
 </template>

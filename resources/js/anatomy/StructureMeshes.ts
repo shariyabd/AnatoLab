@@ -41,6 +41,8 @@ export class StructureMeshes {
 
   #hover: HoverSwap | null = null
   #isolatedId: StructureId | null = null
+  /** Structures the student has hidden; composes with isolation. */
+  readonly #hidden = new Set<StructureId>()
 
   /**
    * Binds structures to the nodes they name.
@@ -148,9 +150,28 @@ export class StructureMeshes {
    */
   setIsolated(id: StructureId | null): void {
     this.#isolatedId = id
+    this.#applyVisibility()
+  }
 
+  /**
+   * Hides one structure's own geometry. A no-op for a structure with no mesh,
+   * which keeps only its dot hidden — the honest single-mesh equivalent.
+   */
+  setHidden(id: StructureId, hidden: boolean): void {
+    if (!this.#byStructure.has(id)) return
+    if (hidden) {
+      this.#hidden.add(id)
+    } else {
+      this.#hidden.delete(id)
+    }
+    this.#applyVisibility()
+  }
+
+  #applyVisibility(): void {
+    const isolated = this.#isolatedId
     for (const [structureId, object] of this.#byStructure) {
-      object.visible = id === null || structureId === id
+      object.visible =
+        !this.#hidden.has(structureId) && (isolated === null || structureId === isolated)
     }
   }
 
@@ -166,6 +187,7 @@ export class StructureMeshes {
    */
   clear(): void {
     this.#clearHover()
+    this.#hidden.clear()
     this.setIsolated(null)
     this.#byStructure.clear()
     this.#byObject.clear()

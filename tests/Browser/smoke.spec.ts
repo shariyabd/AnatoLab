@@ -13,8 +13,8 @@ import { expect, test } from '@playwright/test'
 test('the landing page offers a way to sign up', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { name: 'AnatoLab', level: 1 })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Get started' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Learn the body by/, level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Start learning free' }).first()).toBeVisible()
 })
 
 test('the login page is reachable and keyboard navigable', async ({ page }) => {

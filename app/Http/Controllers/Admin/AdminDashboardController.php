@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\QuestionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AnatomicalStructure;
 use App\Models\KnowledgeDocument;
@@ -12,6 +11,7 @@ use App\Models\Lesson;
 use App\Models\Mission;
 use App\Models\Organ;
 use App\Models\Question;
+use App\Services\Admin\AdminLookupService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -33,6 +33,8 @@ use Inertia\Response;
  */
 final class AdminDashboardController extends Controller
 {
+    public function __construct(private readonly AdminLookupService $lookups) {}
+
     public function __invoke(Request $request): Response
     {
         Gate::authorize('viewAny', Organ::class);
@@ -105,16 +107,11 @@ final class AdminDashboardController extends Controller
     /**
      * How many AI-generated questions are waiting for approval.
      *
-     * Read here rather than through AssessmentService: it is one indexed count
-     * for a badge, and paginateReviewQueue() would load and hydrate the rows to
-     * discard all but their number.
+     * Null rather than zero so the page renders no badge at all.
      */
     private function awaitingReview(): ?int
     {
-        $count = Question::query()
-            ->where('status', QuestionStatus::Review)
-            ->where('generated_by_ai', true)
-            ->count();
+        $count = $this->lookups->questionsAwaitingReviewCount();
 
         return $count > 0 ? $count : null;
     }

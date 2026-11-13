@@ -10,6 +10,7 @@ use App\Http\Resources\Missions\MissionSummaryResource;
 use App\Services\Assessment\MissionDefinition;
 use App\Services\Assessment\MissionService;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -48,7 +49,7 @@ final class MissionController extends Controller
             // resolving it — the card would reach the page with an `organ` key
             // holding something the `MissionCard` type does not describe.
             'missions' => fn (): array => $this->missions
-                ->listPublished()
+                ->listPublished(App::getLocale())
                 ->map(static fn (MissionDefinition $definition): array => self::payload(
                     new MissionSummaryResource($definition)
                 ))
@@ -58,7 +59,7 @@ final class MissionController extends Controller
 
     public function show(string $mission): Response
     {
-        $found = $this->missions->findPublishedBySlug($mission);
+        $found = $this->missions->findPublishedBySlug($mission, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published mission matches that slug.');

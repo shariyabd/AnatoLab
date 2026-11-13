@@ -7,12 +7,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AuthorAnchorRequest;
 use App\Http\Requests\Admin\StoreStructureRequest;
+use App\Http\Requests\Admin\TranslationRules;
 use App\Http\Requests\Admin\UpdateStructureRequest;
 use App\Http\Resources\Admin\AdminStructureResource;
 use App\Http\Resources\Anatomy\OrganResource;
 use App\Models\AnatomicalStructure;
 use App\Models\Organ;
+use App\Services\Admin\ContentTranslationService;
 use App\Services\Anatomy\AnatomyService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +48,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class HotspotAuthoringController extends Controller
 {
-    public function __construct(private readonly AnatomyService $anatomy) {}
+    public function __construct(
+        private readonly AnatomyService $anatomy,
+        private readonly ContentTranslationService $translations,
+    ) {}
 
     /**
      * The authoring canvas for one organ.
@@ -61,6 +67,12 @@ final class HotspotAuthoringController extends Controller
         Gate::authorize('update', $found);
 
         $structures = $this->anatomy->listAllStructures($found);
+
+        // anchorMatchesCurrentModel() reads `$structure->organ` for any anchor
+        // with an authoring record. Every structure here belongs to $found, so
+        // hand it over rather than lazy-load it — lazy loading is disabled, and
+        // the first hotspot saved from this page turned it into a 500.
+        $structures->each(static fn (AnatomicalStructure $structure) => $structure->setRelation('organ', $found));
 
         /*
          | The viewer takes an OrganDto and OrganResource is the frozen mirror
@@ -94,6 +106,12 @@ final class HotspotAuthoringController extends Controller
              | authored against a re-encoded model may now point at the wrong
              | anatomy, and nothing else in the data would say so.
              */
+            /*
+             | The structure editor's Bangla tab: per structure id, the stored
+             | translation of its text fields for every non-English locale.
+             */
+            'translations' => $this->structureTranslations($structures),
+
             'authoring' => [
                 'fitSize' => (float) config('anatomy.fit_size'),
                 'currentModel' => $this->anatomy->authoringProvenance($found),
@@ -113,14 +131,15 @@ final class HotspotAuthoringController extends Controller
         // anchor and the model it was authored against are written together.
         $structure = $this->anatomy->createStructure($organ, $attributes);
 
-        return back()->with('success', "“{$structure->name}” added as an unpublished hotspot.");
+        return back()->with('success', __('admin.flash.structure.created', ['name' => $structure->translated('name')]));
     }
 
     public function update(UpdateStructureRequest $request, AnatomicalStructure $structure): RedirectResponse
     {
-        $this->anatomy->updateStructure($structure, $request->validated());
+        $this->anatomy->updateStructure($structure, $request->safe()->except('translations'));
+        $this->translations->saveAll($structure, TranslationRules::values($request));
 
-        return back()->with('success', 'Saved.');
+        return back()->with('success', __('admin.flash.saved'));
     }
 
     /**
@@ -150,18 +169,38 @@ final class HotspotAuthoringController extends Controller
 
         $this->anatomy->setStructurePublished($structure, (bool) $validated['is_published']);
 
-        return back()->with('success', $validated['is_published']
-            ? "“{$structure->name}” is now visible on the model."
-            : "“{$structure->name}” is hidden from students.");
+        return back()->with('success', __(
+            $validated['is_published'] ? 'admin.flash.structure.published' : 'admin.flash.structure.unpublished',
+            ['name' => $structure->translated('name')],
+        ));
     }
 
     public function destroy(AnatomicalStructure $structure): RedirectResponse
     {
         Gate::authorize('delete', $structure);
 
+        $name = $structure->translated('name');
+
         $this->anatomy->deleteStructure($structure);
 
-        return back()->with('success', "“{$structure->name}” deleted.");
+        return back()->with('success', __('admin.flash.structure.deleted', ['name' => $name]));
+    }
+
+    /**
+     * locale => structure id => that structure's translation payload.
+     *
+     * @param  Collection<int, AnatomicalStructure>  $structures
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private function structureTranslations(Collection $structures): array
+    {
+        $payloads = [];
+
+        foreach (ContentTranslationService::editableLocales() as $locale) {
+            $payloads[$locale] = $this->translations->structurePayloads($structures, $locale);
+        }
+
+        return $payloads;
     }
 
     /**

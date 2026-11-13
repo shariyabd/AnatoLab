@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
 import ViewerStage from '@/Components/Anatomy/ViewerStage.vue'
 import MissionSummary from '@/Components/Missions/MissionSummary.vue'
 import StepPanel from '@/Components/Missions/StepPanel.vue'
 import StepTrail from '@/Components/Missions/StepTrail.vue'
+import { UiBadge, UiButton, UiCard } from '@/Components/Ui'
 import { useMission } from '@/composables/useMission'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
+import { useSound } from '@/composables/useSound'
+import { useI18n } from '@/i18n'
 import type { MissionDto, StructureDto, StructureId } from '@/types/missions'
 
 /**
@@ -45,10 +50,13 @@ const props = defineProps<{
   mission: MissionDto
 }>()
 
+const { t, intlLocale } = useI18n()
+
 const stage = useTemplateRef<InstanceType<typeof ViewerStage>>('stage')
 const prefersReducedMotion = usePrefersReducedMotion()
 
 const run = useMission(props.mission)
+const { play } = useSound()
 
 const organ = computed(() => props.mission.organ)
 const structures = computed<readonly StructureDto[]>(() => props.mission.organ.structures)
@@ -83,104 +91,150 @@ watch(run.reviewed, (step) => {
   }
 })
 
+/**
+ * The run's result arrives in one piece; so does its sound. A neutral 'select' on
+ * every pick says "recorded" without saying right or wrong — the walk must not
+ * be steerable by ear either.
+ */
+watch(run.outcome, (outcome) => {
+  if (outcome === null) return
+  play(outcome.completed ? 'complete' : outcome.correctCount > 0 ? 'tick' : 'wrong')
+})
+
 function onPicked(structure: StructureDto): void {
   if (!running.value) return
+  play('select')
   run.commit(structure.id)
 }
 
 function onPickStructure(structureId: StructureId): void {
   if (!running.value) return
+  play('select')
   run.commit(structureId)
+}
+
+function runAgain(): void {
+  run.restart()
+  stage.value?.resetView()
 }
 </script>
 
 <template>
-  <Head :title="`Mission · ${mission.title}`" />
+  <Head :title="t('missions.show_head_title', { title: mission.title })" />
 
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-    <div class="space-y-3">
-      <div>
-        <h1 class="text-xl font-semibold tracking-tight">{{ mission.title }}</h1>
-        <p v-if="mission.description" class="mt-1 text-sm text-[var(--color-ink-muted)]">
-          {{ mission.description }}
+  <div class="atelier-fade-in space-y-6">
+    <header class="space-y-2">
+      <Link
+        href="/missions"
+        class="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-ink)]"
+      >
+        <Icon name="arrow-left" class="size-4" />
+        {{ t('missions.show.all_missions') }}
+      </Link>
+      <SectionLabel :dot-color="mission.organ.accentColor">{{ mission.organ.name }}</SectionLabel>
+      <h1
+        class="font-display text-[2rem] leading-[1.1] font-semibold tracking-[-0.015em] sm:text-[2.5rem]"
+      >
+        {{ mission.title }}
+      </h1>
+      <p
+        v-if="mission.description"
+        class="max-w-2xl font-body text-subtitle text-[var(--color-ink-soft)]"
+      >
+        {{ mission.description }}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <UiBadge tone="accent" size="sm" :icon="mission.ordered ? 'route' : 'target'">
+          {{ mission.typeLabel }}
+        </UiBadge>
+        <UiBadge size="sm">{{ t('missions.meta.steps', { count: mission.stepCount }) }}</UiBadge>
+        <UiBadge size="sm" icon="star">{{
+          t('missions.meta.points', { count: mission.maxScore })
+        }}</UiBadge>
+        <UiBadge size="sm">{{ t('missions.meta.level', { level: mission.difficulty }) }}</UiBadge>
+      </div>
+    </header>
+
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-6">
+      <UiCard padding="none" class="self-start overflow-hidden lg:sticky lg:top-24">
+        <ViewerStage
+          ref="stage"
+          :organ="organ"
+          mode="mission"
+          :show-callout="false"
+          :reduced-motion="prefersReducedMotion"
+          class="aspect-[4/3] w-full"
+          @picked="onPicked"
+        />
+      </UiCard>
+
+      <div class="min-w-0 space-y-4">
+        <StepPanel
+          v-if="run.current.value"
+          :step="run.current.value"
+          :index="run.index.value"
+          :total="run.total.value"
+          :structures="structures"
+          :ordered="mission.ordered"
+          :disabled="!running"
+          :hint-shown="run.hintShown.value"
+          :can-go-back="run.index.value > 0"
+          :points-correct="mission.scoring.correct"
+          :points-after-hint="mission.scoring.afterHint"
+          @pick="onPickStructure"
+          @skip="run.skip"
+          @back="run.back"
+          @show-hint="run.showHint"
+        />
+
+        <p
+          v-else-if="run.phase.value === 'submitting'"
+          role="status"
+          class="flex items-center gap-2 text-ui text-[var(--color-ink-soft)]"
+        >
+          <Icon name="loader" class="size-4 animate-spin motion-reduce:animate-none" />
+          {{ t('missions.show.checking') }}
         </p>
-      </div>
 
-      <ViewerStage
-        ref="stage"
-        :organ="organ"
-        mode="mission"
-        :show-callout="false"
-        :reduced-motion="prefersReducedMotion"
-        class="aspect-[4/3] w-full"
-        @picked="onPicked"
-      />
-    </div>
+        <MissionSummary
+          v-if="run.outcome.value"
+          :outcome="run.outcome.value"
+          :max-score="mission.maxScore"
+        />
 
-    <div class="space-y-5">
-      <StepPanel
-        v-if="run.current.value"
-        :step="run.current.value"
-        :index="run.index.value"
-        :total="run.total.value"
-        :structures="structures"
-        :ordered="mission.ordered"
-        :disabled="!running"
-        :hint-shown="run.hintShown.value"
-        :can-go-back="run.index.value > 0"
-        @pick="onPickStructure"
-        @skip="run.skip"
-        @back="run.back"
-        @show-hint="run.showHint"
-      />
+        <div v-if="run.outcome.value" class="flex flex-wrap gap-2">
+          <UiButton icon="refresh" @click="runAgain">{{ t('missions.show.run_again') }}</UiButton>
+          <UiButton variant="secondary" icon="compass" :href="`/explore/${mission.organ.slug}`">
+            {{
+              t('missions.show.explore_organ', {
+                organ: mission.organ.name.toLocaleLowerCase(intlLocale),
+              })
+            }}
+          </UiButton>
+        </div>
 
-      <p
-        v-else-if="run.phase.value === 'submitting'"
-        role="status"
-        class="text-sm text-[var(--color-ink-muted)]"
-      >
-        Checking the run…
-      </p>
-
-      <MissionSummary
-        v-if="run.outcome.value"
-        :outcome="run.outcome.value"
-        :max-score="mission.maxScore"
-      />
-
-      <StepTrail
-        :prompts="prompts"
-        :picks="run.picks.value"
-        :structures="structures"
-        :outcome="run.outcome.value"
-        :active-index="run.phase.value === 'running' ? run.index.value : run.reviewIndex.value"
-        @select="run.review"
-      />
-
-      <div v-if="run.outcome.value" class="flex gap-2">
-        <button
-          type="button"
-          class="rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-[var(--color-accent-ink)]"
-          @click="run.restart"
+        <p
+          v-if="run.error.value"
+          role="alert"
+          class="rounded-tile bg-[var(--color-danger-soft)] px-4 py-3 text-[0.8125rem] text-[var(--color-danger-ink)]"
         >
-          Run it again
-        </button>
+          {{ run.error.value }}
+        </p>
 
-        <Link
-          :href="`/explore/${mission.organ.slug}`"
-          class="rounded-md border border-[var(--color-border-subtle)] px-3 py-2 text-sm font-medium"
-        >
-          Explore the {{ mission.organ.name.toLowerCase() }}
-        </Link>
+        <section aria-labelledby="mission-trail" class="space-y-2">
+          <h2 id="mission-trail" class="atelier-eyebrow">
+            {{ t('missions.show.pathway_heading') }}
+          </h2>
+          <StepTrail
+            :prompts="prompts"
+            :picks="run.picks.value"
+            :structures="structures"
+            :outcome="run.outcome.value"
+            :active-index="run.phase.value === 'running' ? run.index.value : run.reviewIndex.value"
+            @select="run.review"
+          />
+        </section>
       </div>
-
-      <p
-        v-if="run.error.value"
-        role="alert"
-        class="rounded-md border border-[var(--color-danger)] px-3 py-2 text-xs text-[var(--color-danger)]"
-      >
-        {{ run.error.value }}
-      </p>
     </div>
   </div>
 </template>

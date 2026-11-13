@@ -8,27 +8,25 @@
  * (docs/architecture.md §5.4 rule 2). Nothing in this file compares an id to
  * an answer, because nothing in this file has ever seen one.
  *
- * Three behaviours are reproduced from the audited implementation, which got
- * the interaction design right even though its scoring was client-side and
- * ephemeral (docs/project-context.md §2.4):
+ * Behaviours worth stating:
  *
  * - **Fisher–Yates**, so every question is asked once per round in a fresh
  *   order. A `sort(() => Math.random() - 0.5)` is not a shuffle: it is biased
  *   and, with some comparison sorts, not even a permutation.
- * - **A wrong answer dwells longer than a right one** — 2.4 s against 1.2 s —
- *   because there is an explanation to read, and being marched on before
- *   finishing it is how a learner stops reading them.
+ * - **The student moves on, not a timer** (handover 18). The audited version
+ *   dwelt 1.2 s on a hit and 2.4 s on a miss and then advanced by itself; a
+ *   learner still reading the explanation was marched on regardless. The
+ *   verdict now stays until `advance()` is called — the page's Continue
+ *   button, or Enter.
  * - **Timing starts when the question appears**, not when the round does.
+ * - **Every verdict is kept for the end-of-round review**, in words: what was
+ *   answered, what was right, and why. It is assembled from the server's own
+ *   verdicts, so it exists only for questions already graded.
  */
 
-import { computed, onScopeDispose, ref, shallowRef } from 'vue'
-import type { AttemptVerdict, QuizDto, QuizQuestion } from '@/types/quiz'
-
-/** Long enough to register the green ring, short enough not to stall a run. */
-const CORRECT_DWELL_MS = 1_200
-
-/** Twice as long: there is an explanation, and a revealed answer, to take in. */
-const INCORRECT_DWELL_MS = 2_400
+import { computed, ref, shallowRef } from 'vue'
+import { useI18n } from '@/i18n'
+import type { AttemptVerdict, QuizDto, QuizQuestion, QuizReviewItem } from '@/types/quiz'
 
 export type QuizPhase = 'answering' | 'revealing' | 'finished'
 
@@ -44,6 +42,7 @@ export interface QuizRoundOptions {
 
 export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
   const now = options.now ?? (() => performance.now())
+  const { t } = useI18n()
 
   /** `shallowRef`: questions are plain frozen objects from a page prop. */
   const order = shallowRef<readonly QuizQuestion[]>(shuffle(quiz.questions))
@@ -55,9 +54,10 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
   const answeredCount = ref(0)
   const hintShown = ref(false)
   const hintUsed = ref(false)
+  /** The round so far, one entry per graded answer, for the end-of-round review. */
+  const history = shallowRef<readonly QuizReviewItem[]>([])
 
   let startedAt = now()
-  let dwellTimer: ReturnType<typeof setTimeout> | null = null
 
   const total = computed(() => order.value.length)
   /**
@@ -72,6 +72,9 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
   )
   const isLast = computed(() => index.value >= total.value - 1)
 
+  /** A verdict is on screen and the student may move on. */
+  const canContinue = computed(() => phase.value === 'revealing' && verdict.value !== null)
+
   /** What the student clicked on the model, for the red flash on a miss. */
   const lastPickedStructureId = shallowRef<string | null>(null)
 
@@ -85,12 +88,6 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
     if (verdict.value === null) return null
     return { picked: lastPickedStructureId.value, correct: verdict.value.correctStructureId }
   })
-
-  function clearDwell(): void {
-    if (dwellTimer === null) return
-    clearTimeout(dwellTimer)
-    dwellTimer = null
-  }
 
   function beginQuestion(): void {
     verdict.value = null
@@ -108,8 +105,12 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
     hintUsed.value = true
   }
 
+  /**
+   * Move past a graded question. A no-op until the verdict is in: advancing
+   * mid-grading would drop an answer the server is still recording.
+   */
   function advance(): void {
-    clearDwell()
+    if (!canContinue.value) return
 
     if (isLast.value) {
       phase.value = 'finished'
@@ -122,11 +123,11 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
   }
 
   function restart(): void {
-    clearDwell()
     order.value = shuffle(quiz.questions)
     index.value = 0
     correctCount.value = 0
     answeredCount.value = 0
+    history.value = []
     phase.value = quiz.questions.length === 0 ? 'finished' : 'answering'
     beginQuestion()
   }
@@ -172,7 +173,7 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
       })
 
       if (!response.ok) {
-        error.value = await messageFor(response)
+        error.value = await messageFor(response, t)
         // Back to answering: the attempt was never recorded, so the student
         // has not spent it and may try again.
         phase.value = 'answering'
@@ -184,21 +185,60 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
       answeredCount.value += 1
       if (payload.data.isCorrect) correctCount.value += 1
 
-      dwellTimer = setTimeout(
-        advance,
-        payload.data.isCorrect ? CORRECT_DWELL_MS : INCORRECT_DWELL_MS,
-      )
+      history.value = [
+        ...history.value,
+        {
+          question,
+          wasCorrect: payload.data.isCorrect,
+          yourAnswer: answerLabel(question, pick),
+          correctAnswer: correctLabel(question, payload.data),
+          explanation: payload.data.explanation,
+          hintUsed: hintUsed.value,
+        },
+      ]
     } catch {
       // fetch rejects only for a transport failure — it resolves on 4xx and
       // 5xx. So this really is "the network went away".
-      error.value =
-        'We could not send that answer. Check your connection and try again — nothing ' +
-        'has been recorded.'
+      error.value = t('quiz.errors.network')
       phase.value = 'answering'
     }
   }
 
-  onScopeDispose(clearDwell)
+  /** What was answered, in words. */
+  function answerLabel(
+    question: QuizQuestion,
+    pick: { structureId?: string | null; optionId?: string | null; text?: string },
+  ): string | null {
+    if (pick.optionId != null) {
+      return question.options.find((option) => option.id === pick.optionId)?.label ?? null
+    }
+
+    if (pick.structureId != null) {
+      return (
+        quiz.organ.structures.find((structure) => structure.id === pick.structureId)?.name ?? null
+      )
+    }
+
+    const text = pick.text?.trim() ?? ''
+
+    return text === '' ? null : text
+  }
+
+  /** The right answer, in words — only ever read off a verdict already returned. */
+  function correctLabel(question: QuizQuestion, graded: AttemptVerdict): string | null {
+    if (graded.correctOptionId !== null) {
+      return question.options.find((option) => option.id === graded.correctOptionId)?.label ?? null
+    }
+
+    if (graded.correctStructureId !== null) {
+      return (
+        quiz.organ.structures.find((structure) => structure.id === graded.correctStructureId)
+          ?.name ?? null
+      )
+    }
+
+    return null
+  }
 
   return {
     // state
@@ -214,6 +254,9 @@ export function useQuiz(quiz: QuizDto, options: QuizRoundOptions = {}) {
     answeredCount,
     hintShown,
     hintUsed,
+    history,
+    canContinue,
+    isLast,
 
     // commands
     answer,
@@ -252,18 +295,10 @@ function shuffle<T>(items: readonly T[]): readonly T[] {
 }
 
 /** Turns a failed response into something a student can act on. */
-async function messageFor(response: Response): Promise<string> {
-  if (response.status === 429) {
-    return 'That is a lot of answers very quickly — give it a moment and try again.'
-  }
-
-  if (response.status === 401 || response.status === 419) {
-    return 'Your session expired. Reload the page and log in again to keep going.'
-  }
-
-  if (response.status === 404) {
-    return 'That question is no longer part of this quiz. Reload the page for a fresh round.'
-  }
+async function messageFor(response: Response, t: (key: string) => string): Promise<string> {
+  if (response.status === 429) return t('quiz.errors.rate')
+  if (response.status === 401 || response.status === 419) return t('quiz.errors.session')
+  if (response.status === 404) return t('quiz.errors.gone')
 
   let message: string | null = null
 
@@ -274,5 +309,5 @@ async function messageFor(response: Response): Promise<string> {
     message = null
   }
 
-  return message ?? 'That answer could not be sent. Try again in a moment.'
+  return message ?? t('quiz.errors.generic')
 }

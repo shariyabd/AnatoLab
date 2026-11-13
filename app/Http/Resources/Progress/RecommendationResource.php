@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Progress;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Services\Progress\Recommendation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,14 +25,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class RecommendationResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'organSlug' => $this->resource->organ->slug,
-            'organName' => $this->resource->organ->name,
+            'organName' => $this->resource->organ->translated('name'),
             'activity' => $this->resource->activity->value,
             'activityLabel' => $this->resource->activity->label(),
             'title' => $this->resource->title,

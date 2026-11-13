@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import Show from './Show.vue'
 import { createOrgan, createStructure } from '@/anatomy/testing/fixtures'
 import { lastFakeViewer, resetFakeViewers } from '@/testing/fakeAnatomyViewer'
+import { setTestLocale } from '@/Components/Lessons/testing/i18nPage'
 import type { MissionDto, MissionOutcome } from '@/types/missions'
 
 /**
@@ -23,7 +24,8 @@ vi.mock('@/anatomy', async () => {
   return createFakeAnatomyModule()
 })
 
-vi.mock('@inertiajs/vue3', () => ({
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: (await import('@/Components/Lessons/testing/i18nPage')).useTestPage,
   Head: defineComponent({ render: () => null }),
   Link: defineComponent({ render: () => null }),
   router: { visit: vi.fn() },
@@ -109,6 +111,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  setTestLocale('en')
 })
 
 it('mounts the viewer in mission mode', () => {
@@ -369,6 +372,99 @@ it('lets the student try again without recording anything when the run fails to 
   expect(page.text()).toContain('nothing has been recorded')
   // Back on the last step rather than at a dead end.
   expect(page.text()).toContain('Where does it go next?')
+
+  page.unmount()
+})
+
+it('states the hint cost in points before showing the hint', async () => {
+  const page = mount(Show, { props: { mission: MISSION }, attachTo: document.body })
+
+  await page
+    .findAll('button')
+    .find((candidate) => candidate.text().includes('Need a hint?'))
+    ?.trigger('click')
+
+  expect(page.text()).toContain('worth 6 points instead of 10')
+  expect(page.text()).not.toContain('A receiving chamber.')
+
+  await page
+    .findAll('button')
+    .find((candidate) => candidate.text().includes('Show the hint'))
+    ?.trigger('click')
+
+  expect(page.text()).toContain('A receiving chamber.')
+
+  page.unmount()
+})
+
+it('puts the structure list on screen when asked to answer from a list', async () => {
+  const page = mount(Show, { props: { mission: MISSION }, attachTo: document.body })
+
+  expect(page.find('ul.sr-only').exists()).toBe(true)
+
+  await page.find('[role="switch"]').trigger('click')
+
+  expect(page.find('ul.sr-only').exists()).toBe(false)
+  expect(page.findAll('button').some((candidate) => candidate.text() === AORTA.name)).toBe(true)
+
+  page.unmount()
+})
+
+it('runs and reviews a mission in Bangla, with Bangla digits throughout', async () => {
+  setTestLocale('bn')
+  respondWith({
+    score: 10,
+    correctCount: 1,
+    firstMissedStep: 0,
+    feedback: '২টি ধাপের মধ্যে ১টি ঠিকভাবে অনুসরণ করেছেন।',
+    perStep: [
+      {
+        index: 0,
+        outcome: 'wrong',
+        outcomeLabel: 'এটি নয়',
+        points: 0,
+        prompt: 'রক্ত প্রথমে কোথায় পৌঁছায়?',
+        explanation: null,
+        selectedStructureId: VENTRICLE.id,
+        revealedStructureId: ATRIUM.id,
+      },
+      {
+        index: 1,
+        outcome: 'correct',
+        outcomeLabel: 'সঠিক',
+        points: 10,
+        prompt: 'এরপর কোথায় যায়?',
+        explanation: null,
+        selectedStructureId: VENTRICLE.id,
+        revealedStructureId: null,
+      },
+    ],
+  })
+  const page = mount(Show, { props: { mission: MISSION }, attachTo: document.body })
+
+  expect(page.text()).toContain('ধাপ ১/২')
+  expect(page.text()).toContain('ক্রম গুরুত্বপূর্ণ')
+  expect(page.text()).toContain('২০ পয়েন্ট')
+  expect(page.text()).toContain('স্তর ২')
+
+  await page
+    .findAll('button')
+    .find((candidate) => candidate.text().includes('ইঙ্গিত লাগবে?'))
+    ?.trigger('click')
+  expect(page.text()).toContain('ইঙ্গিত দেখলে এই ধাপে ১০ পয়েন্টের বদলে ৬ পয়েন্ট পাবেন।')
+
+  const viewer = lastFakeViewer()
+  viewer.emit('structure:picked', { structure: VENTRICLE, pointer: { x: 0, y: 0 } })
+  await nextTick()
+  viewer.emit('structure:picked', { structure: VENTRICLE, pointer: { x: 0, y: 0 } })
+  await settle()
+
+  expect(page.text()).toContain('চেষ্টাটি সংরক্ষিত হয়েছে')
+  expect(page.text()).toContain('/২০ পয়েন্ট')
+  expect(page.text()).toContain('২টি ধাপের মধ্যে ১টি সঠিক।')
+  expect(page.text()).toContain('এটি নয় · ০ পয়েন্ট')
+  expect(page.text()).toContain('সঠিকটি ছিল: Left Atrium।')
+  expect(page.text()).not.toMatch(/Step|pts|points|You chose/)
 
   page.unmount()
 })

@@ -64,15 +64,41 @@ import gsap from 'gsap'
 import { FIT_SIZE, MAX_CAMERA_DISTANCE_FACTOR } from './constants'
 import { AnatomyAssetManager, type LoadedOrganModel, type ModelLoader } from './AssetManager'
 import { HotspotLayer, type HotspotScreenPosition } from './HotspotLayer'
+import { LabelLayer } from './LabelLayer'
 import { StructureMeshes } from './StructureMeshes'
+import { isTissueMaterial } from './tissue'
 import { TypedEmitter } from './emitter'
 import { disposeObject3D, disposeMaterial } from './dispose'
 import { probeWebGL, type WebGLProbe } from './webgl'
 import { SHADOW_INK } from './palette'
 import { GUIDED_TOUR_ID, buildGuidedTour, type AnimationStep } from './animation'
 import type { SimulationState, VisualDirectives } from './simulation'
+import {
+  DEFAULT_SPLIT,
+  PathologyController,
+  boundsOf,
+  clampSplit,
+  collectMeshes,
+  defaultSeed,
+  dividerX,
+  hitsDivider,
+  isPathologyPreset,
+  renderSplit,
+  splitFromClientX,
+  supportsScissor,
+  toVector,
+  type PathologySubject,
+} from './pathology'
 import type {
+  AppliedCondition,
+  CompareModeOptions,
+  CompareState,
+  ConditionOptions,
+  ConditionState,
+  ConditionTargetMode,
+  CrossSectionOptions,
   OrganDto,
+  SectionAxis,
   StructureDto,
   StructureId,
   Unsubscribe,
@@ -83,15 +109,35 @@ import type {
   ViewerLayer,
   ViewerMode,
   ViewerOptions,
+  ViewState,
 } from './types'
+
+/** Vertical field of view on a landscape or square stage. */
+const CAMERA_FOV = 42
+
+/**
+ * On a portrait stage (a phone) the *horizontal* view is held at what a square
+ * stage shows, by widening the vertical one. Without this, every framing below
+ * — tuned so the FIT_SIZE cube fits a square — would crop the organ's sides
+ * on a tall canvas.
+ */
+function fovFor(aspect: number): number {
+  if (aspect >= 1 || aspect <= 0) return CAMERA_FOV
+  const half = (CAMERA_FOV * Math.PI) / 360
+  return (Math.atan(Math.tan(half) / aspect) * 360) / Math.PI
+}
 
 /** Default framing: far enough out that the whole FIT_SIZE cube is in frame. */
 const DEFAULT_CAMERA_DISTANCE = FIT_SIZE * 1.55
 const MIN_CAMERA_DISTANCE = FIT_SIZE * 0.55
 const MAX_CAMERA_DISTANCE = FIT_SIZE * MAX_CAMERA_DISTANCE_FACTOR
 
-/** How close a fly-to gets to the structure it is framing. */
-const FOCUS_DISTANCE = FIT_SIZE * 0.85
+/**
+ * How close a fly-to gets to the structure it is framing. Close enough to read
+ * as "this one", far enough that the rest of the organ stays in view as
+ * context rather than filling the stage edge to edge.
+ */
+const FOCUS_DISTANCE = FIT_SIZE * 1.1
 
 /** Keep drawing this long after an interaction so damping settles visibly. */
 const SETTLE_MS = 450
@@ -106,7 +152,15 @@ const SETTLE_MS = 450
  */
 const CAMERA_TWEEN_S = 0.7
 const CROSSFADE_S = 0.35
+/**
+ * A zoom step eases rather than jumps, but only just: a button press should
+ * feel like it moved the camera, not like it queued an animation.
+ */
+const ZOOM_TWEEN_S = 0.22
+const ZOOM_IN_FACTOR = 0.8
+const ZOOM_OUT_FACTOR = 1.25
 const ISOLATED_OPACITY = 0.35
+const ISOLATED_GROUND_OPACITY = 0.25
 
 /**
  * The contact shadow, sized as a multiple of the model's own footprint.
@@ -137,6 +191,13 @@ const CONTACT_SHADOW_NAME = 'contact-shadow'
  */
 const ORGAN_TINT_STRENGTH = 0.18
 const ORGAN_TINT_SATURATION = 0.35
+
+/**
+ * How long a condition takes to reach a new intensity (handover 19 C5). Long
+ * enough to read as the organ *changing*, short enough that a slider feels
+ * attached to it. Instant under reduced motion.
+ */
+const CONDITION_TWEEN_S = 0.4
 
 /** Pointer travel, in pixels, above which a press is an orbit and not a click. */
 const CLICK_SLOP_PX = 6
@@ -177,22 +238,30 @@ export interface ViewerDependencies {
   readonly probeWebGL?: () => WebGLProbe
 }
 
-type MaterialRecord = {
-  readonly material: Material & {
-    color?: Color
-    emissive?: Color
-    opacity: number
-    transparent: boolean
-    depthWrite: boolean
-    wireframe?: boolean
-    clippingPlanes?: Plane[] | null
-  }
+type ViewerMaterial = Material & {
+  color?: Color
+  emissive?: Color
+  opacity: number
+  transparent: boolean
+  depthWrite: boolean
+  wireframe?: boolean
+  clippingPlanes?: Plane[] | null
+}
+
+/**
+ * What a material looked like the first time this viewer saw it, organ tint
+ * included. Every later change — isolation fade, simulation tint, crossfade,
+ * section — is measured against this and undone back to it.
+ */
+type MaterialBaseline = {
   readonly color: Color | null
   readonly emissive: Color | null
   readonly opacity: number
   readonly transparent: boolean
   readonly depthWrite: boolean
 }
+
+type MaterialRecord = MaterialBaseline & { readonly material: ViewerMaterial }
 
 export class AnatomyViewer {
   readonly #container: HTMLElement
@@ -206,8 +275,12 @@ export class AnatomyViewer {
   readonly #hotspots: HotspotLayer
   readonly #structureMeshes = new StructureMeshes()
   readonly #assets: AnatomyAssetManager
+  readonly #labels: LabelLayer
   readonly #raycaster = new Raycaster()
   readonly #clipPlane = new Plane(new Vector3(-1, 0, 0), 0)
+  /** One array, shared by every clipped material, so toggling allocates nothing. */
+  readonly #clipPlanes = [this.#clipPlane]
+  readonly #scratch = new Vector3()
 
   #renderer: WebGLRenderer | null = null
   #canvas: HTMLCanvasElement | null = null
@@ -219,25 +292,42 @@ export class AnatomyViewer {
   #model: LoadedOrganModel | null = null
   #materials: MaterialRecord[] = []
   /**
-   * Materials the organ tint has already been blended into.
+   * Every material's baseline, keyed by the material itself.
    *
    * The asset manager keeps three models resident, so revisiting an organ hands
-   * back the same material objects. Without this the tint would compound on
-   * every visit and the heart would walk towards its own accent colour one
-   * navigation at a time.
+   * back the same material objects — possibly still faded by an isolation, cut
+   * by a section, or half-way through a crossfade. Taking the baseline from
+   * whatever state they arrive in would make that state permanent, and blending
+   * the organ tint on every visit would walk the heart towards its own accent
+   * colour one navigation at a time. So the baseline is taken once, the first
+   * time a material is seen, and every visit starts by restoring to it.
    */
-  readonly #tinted = new WeakSet<Material>()
+  readonly #baselines = new WeakMap<Material, MaterialBaseline>()
   #mode: ViewerMode
   #layer: ViewerLayer = 'solid'
   #selectedId: StructureId | null = null
   #isolatedId: StructureId | null = null
-  #crossSectionOn = false
+  /** Normalised offset; the plane itself is derived per organ in `#applySection`. */
+  #section: { enabled: boolean; axis: SectionAxis; offset: number } = {
+    enabled: false,
+    axis: 'x',
+    offset: 0,
+  }
+  #lastView: ViewState | null = null
 
   #rafId: number | null = null
   #dirty = true
   #busyUntil = 0
   #visible = true
-  #tweening = false
+  /** Tweens in flight. A count, because a zoom can overlap a fly-to. */
+  #tweens = 0
+  /** The distance an in-flight zoom is heading for, so repeated presses compound. */
+  #zoomDistance: number | null = null
+  /** Cancels an outgoing organ's fade, keyed by its root. See `#crossfadeOut`. */
+  readonly #crossfades = new Map<Object3D, () => void>()
+  #loadToken = 0
+  #viewWidth = 1
+  #viewHeight = 1
   #animationToken = 0
   #hoveredId: StructureId | null = null
   #hoverChip: HTMLElement | null = null
@@ -249,6 +339,18 @@ export class AnatomyViewer {
   #resizeObserver: ResizeObserver | null = null
   #intersectionObserver: IntersectionObserver | null = null
 
+  /** Healthy vs unhealthy (handover 19 C5). See `applyCondition`. */
+  readonly #pathology = new PathologyController()
+  #condition: AppliedCondition | null = null
+  /** Asked for while an organ was still loading; applied once it is on stage. */
+  #pendingCondition: ConditionOptions | null = null
+  #compare: CompareState = { enabled: false, split: DEFAULT_SPLIT }
+  /** Tweened by gsap; mirrored into the shader uniforms on every update. */
+  readonly #conditionTween = { value: 0 }
+  #conditionToken = 0
+  /** The load token of the organ now on stage; differs from `#loadToken` mid-load. */
+  #attachedToken = 0
+
   #available: boolean
   #disposed = false
 
@@ -258,7 +360,7 @@ export class AnatomyViewer {
     this.#reducedMotion = options.reducedMotion === true
     this.#mode = options.initialMode ?? 'explore'
 
-    this.#camera = new PerspectiveCamera(42, 1, 0.1, 200)
+    this.#camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 200)
     this.#camera.position.set(0, FIT_SIZE * 0.25, DEFAULT_CAMERA_DISTANCE)
 
     this.#hotspots = new HotspotLayer({
@@ -270,14 +372,15 @@ export class AnatomyViewer {
       onIndexFocus: (structure) => this.highlightStructure(structure?.id ?? null),
     })
 
+    this.#labels = new LabelLayer(container)
+
     const probe = (deps.probeWebGL ?? probeWebGL)()
     this.#available = probe.available
 
-    this.#assets = new AnatomyAssetManager({
-      createLoader: deps.createLoader,
-    })
-
     if (!this.#available) {
+      this.#assets = new AnatomyAssetManager({
+        createLoader: deps.createLoader,
+      })
       // Deferred: the caller cannot have subscribed yet — `on()` is only
       // reachable after the constructor returns. Emitting synchronously here
       // would drop the event on the floor for every consumer.
@@ -289,7 +392,16 @@ export class AnatomyViewer {
       return
     }
 
-    this.#buildScene(deps)
+    const renderer = this.#buildScene(deps)
+
+    // Built after the renderer so textures get the GPU's real anisotropy limit.
+    // Without it every map is sampled with a plain trilinear filter and shimmers
+    // at the grazing angles an orbiting camera spends most of its time at.
+    this.#assets = new AnatomyAssetManager({
+      createLoader: deps.createLoader,
+      maxAnisotropy: readMaxAnisotropy(renderer),
+      tissueMaterials: true,
+    })
   }
 
   // ---------------------------------------------------------------- content
@@ -314,7 +426,8 @@ export class AnatomyViewer {
     }
 
     const startedAt = nowMs()
-    const previous = this.#model
+    this.#loadToken += 1
+    const token = this.#loadToken
 
     let model: LoadedOrganModel
     try {
@@ -323,11 +436,33 @@ export class AnatomyViewer {
       })
     } catch (error) {
       const failure = classifyLoadFailure(error)
+      if (token === this.#loadToken) {
+        // The organ on stage stays; a condition meant for the one that failed
+        // does not carry over to it.
+        this.#attachedToken = token
+        this.#pendingCondition = null
+      }
       this.#emitter.emit('load:failed', failure)
       return
     }
 
     if (this.#disposed) return
+    // A newer request overtook this one while it downloaded. Attaching it now
+    // would put the organ the student navigated away from back on the stage.
+    if (token !== this.#loadToken) return
+
+    const previous = this.#model
+    const previousMaterials = this.#materials
+
+    // Revisited while it was still fading out: stop the fade so it cannot
+    // finish by removing the organ that is now on screen.
+    this.#crossfades.get(model.root)?.()
+    // Hand the outgoing mesh its own material back before anything reads it.
+    this.#structureMeshes.clear()
+    // A condition belongs to the organ it was applied to. Dropped before the
+    // new organ's materials are collected, so no patched clone can become a
+    // baseline, and before the old organ fades, so it fades out healthy.
+    this.#dropCondition(true)
 
     this.#model = model
     this.#assets.retain(organ.modelUrl)
@@ -347,16 +482,24 @@ export class AnatomyViewer {
     // organ, which is what makes every capability below fall back to dots with
     // no branch of its own (handover 17).
     this.#structureMeshes.attach(organ.structures, model.root)
+    this.#labels.setStructures(this.#hotspots.structures)
 
     // The hover tint still needs the accent — the markers no longer do.
     this.#accentColor = organ.accentColor
 
+    // Selection, isolation and hidden structures belong to the organ that just
+    // left. View settings — layer, section, labels — belong to the student and
+    // carry over, re-applied against this organ's own geometry.
     this.#selectedId = null
     this.#isolatedId = null
     this.#hotspots.setSolo(null)
     this.#hotspots.setSelected(null)
+    this.#labels.setSelected(null)
+    this.#setGroundOpacity(1)
 
     this.#positionGround(model)
+    this.#applySection()
+    this.#reannounceDegradedView()
     this.resetView()
     // Prime the markers before the first frame: a pick or a callout query that
     // arrives between load and the next render would otherwise read default
@@ -364,8 +507,13 @@ export class AnatomyViewer {
     this.#camera.updateMatrixWorld()
     this.#hotspots.update(this.#camera)
 
+    this.#attachedToken = token
+    const pendingCondition = this.#pendingCondition
+    this.#pendingCondition = null
+    if (pendingCondition !== null) this.applyCondition(pendingCondition)
+
     if (previous !== null && previous !== model) {
-      await this.#crossfadeOut(previous)
+      await this.#crossfadeOut(previous, previousMaterials)
     }
 
     this.#requestRender()
@@ -403,12 +551,24 @@ export class AnatomyViewer {
     const structure = id === null ? null : this.#hotspots.structureById(id)
     this.#selectedId = structure?.id ?? null
     this.#hotspots.setSelected(this.#selectedId)
+    this.#labels.setSelected(this.#selectedId)
+    // No keep-awake for the selection pulse: the loop already stays up while
+    // `hotspots.isAnimating`, and stops the frame the ring finishes.
     this.#requestRender()
     this.#emitter.emit('structure:selected', { structure })
   }
 
   getSelectedStructure(): StructureDto | null {
     return this.#selectedId === null ? null : this.#hotspots.structureById(this.#selectedId)
+  }
+
+  /**
+   * The accessible name of the keyboard structure index. The library ships an
+   * English default and never localises; the host passes its own wording.
+   */
+  setStructureIndexLabel(label: string): void {
+    if (this.#disposed) return
+    this.#hotspots.setIndexLabel(label)
   }
 
   /**
@@ -433,15 +593,19 @@ export class AnatomyViewer {
     this.#requestRender()
   }
 
-  /** Camera fly-to plus selection. Resolves when the camera has arrived. */
-  focusStructure(id: StructureId): void {
-    if (this.#disposed) return
+  /**
+   * Camera fly-to plus selection. Resolves when the camera has arrived — or
+   * when a later camera move interrupts it, so an awaiting lesson step never
+   * hangs. Resolves immediately for an unknown id or under reduced motion.
+   */
+  focusStructure(id: StructureId): Promise<void> {
+    if (this.#disposed) return Promise.resolve()
     const structure = this.#hotspots.structureById(id)
-    if (structure === null) return
+    if (structure === null) return Promise.resolve()
 
     this.selectStructure(id)
     const target = this.#hotspots.positionOf(id)
-    if (target !== null) void this.#flyTo(target, FOCUS_DISTANCE)
+    return target === null ? Promise.resolve() : this.#flyTo(target, FOCUS_DISTANCE)
   }
 
   /**
@@ -479,23 +643,23 @@ export class AnatomyViewer {
 
     if (canHideGeometry) {
       this.#structureMeshes.setIsolated(this.#isolatedId)
-      this.#setGroundOpacity(0.25)
-      this.focusStructure(this.#isolatedId)
+      this.#setGroundOpacity(ISOLATED_GROUND_OPACITY)
+      void this.focusStructure(this.#isolatedId)
       this.#requestRender()
       return
     }
 
     this.#setOrganOpacity(ISOLATED_OPACITY)
-    this.#setGroundOpacity(0.25)
-    this.focusStructure(this.#isolatedId)
+    this.#setGroundOpacity(ISOLATED_GROUND_OPACITY)
+    void this.focusStructure(this.#isolatedId)
 
     this.#emitter.emit('capability:degraded', {
       capability: 'isolate',
       reason: this.#structureMeshes.isPerStructure
         ? 'This structure has no mesh of its own in the model, so the other structures are ' +
           'dimmed rather than hidden.'
-        : 'This model is a single mesh with no per-structure geometry, so other structures ' +
-          'are dimmed rather than hidden (docs/project-context.md §2.2).',
+        : 'This model is a single mesh, one continuous surface, so the other structures ' +
+          'are dimmed rather than hidden.',
     })
   }
 
@@ -517,19 +681,50 @@ export class AnatomyViewer {
     )
   }
 
+  /**
+   * One dolly step towards or away from the orbit target.
+   *
+   * Eased over a fifth of a second, and instant under reduced motion. A press
+   * during a running zoom compounds from where that zoom is *heading*, not from
+   * where the camera happens to be mid-ease, so three quick presses always
+   * travel three steps.
+   */
   zoom(direction: 1 | -1): void {
     if (this.#disposed || this.#controls === null) return
 
-    const target = this.#controls.target
-    const offset = this.#camera.position.clone().sub(target)
+    const controls = this.#controls
+    const offset = this.#scratch.copy(this.#camera.position).sub(controls.target)
+    const from = this.#zoomDistance ?? offset.length()
     const distance = clamp(
-      offset.length() * (direction === 1 ? 0.8 : 1.25),
+      from * (direction === 1 ? ZOOM_IN_FACTOR : ZOOM_OUT_FACTOR),
       MIN_CAMERA_DISTANCE,
       MAX_CAMERA_DISTANCE,
     )
-    this.#camera.position.copy(target).addScaledVector(offset.normalize(), distance)
-    this.#controls.update()
-    this.#requestRender()
+    if (offset.lengthSq() === 0) offset.set(0, 0, 1)
+    const destination = controls.target.clone().addScaledVector(offset.normalize(), distance)
+
+    if (this.#reducedMotion) {
+      this.#camera.position.copy(destination)
+      controls.update()
+      this.#requestRender()
+      return
+    }
+
+    this.#zoomDistance = distance
+    gsap.killTweensOf(this.#camera.position)
+    void this.#tween(this.#camera.position, {
+      x: destination.x,
+      y: destination.y,
+      z: destination.z,
+      duration: ZOOM_TWEEN_S,
+      ease: 'power2.out',
+      onUpdate: () => this.#requestRender(),
+    }).then(() => {
+      if (this.#zoomDistance === distance) this.#zoomDistance = null
+      if (this.#disposed) return
+      this.#controls?.update()
+      this.#requestRender()
+    })
   }
 
   /**
@@ -542,6 +737,7 @@ export class AnatomyViewer {
     if (this.#disposed || this.#controls === null) return
     this.#controls.autoRotate = enabled && !this.#reducedMotion
     this.#requestRender()
+    this.#emitViewChanged()
   }
 
   /**
@@ -573,40 +769,96 @@ export class AnatomyViewer {
 
     if (layer === 'section') {
       this.setCrossSection(true)
-    } else if (this.#crossSectionOn) {
+    } else if (this.#section.enabled) {
       this.setCrossSection(false)
     }
 
     this.#requestRender()
+    this.#emitViewChanged()
   }
 
   /**
    * One global clipping plane across the organ. Reduced semantics
    * (docs/architecture.md §5.3): the models are surface shells with no modelled
    * interior, so the cut reveals the inside of the shell, not chambers.
+   *
+   * Two call shapes (handover 18 C5):
+   *
+   * - `setCrossSection(enabled, { axis, offset })` — `offset` normalised to the
+   *   organ's bounds, -1..1. Omitted fields keep their current value, so a
+   *   slider can move the offset without restating the axis.
+   * - `setCrossSection(enabled, axis, offset)` — the original signature, with
+   *   `offset` a plane constant in FIT_SIZE pivot space. Simulation directives
+   *   use it. It is converted to the normalised form against the current organ.
+   *
+   * The cut outlives an organ switch: the plane is re-derived from each new
+   * organ's bounds and re-applied to its materials, and markers on the clipped
+   * side are hidden.
    */
-  setCrossSection(enabled: boolean, axis: 'x' | 'y' | 'z' = 'x', offset = 0): void {
+  setCrossSection(
+    enabled: boolean,
+    axisOrOptions?: SectionAxis | CrossSectionOptions,
+    offset?: number,
+  ): void {
     if (this.#disposed || !this.#available) return
 
-    this.#crossSectionOn = enabled
-    this.#clipPlane.normal.set(axis === 'x' ? -1 : 0, axis === 'y' ? -1 : 0, axis === 'z' ? -1 : 0)
-    this.#clipPlane.constant = offset
+    const wasEnabled = this.#section.enabled
+    let axis = this.#section.axis
+    let normalised = this.#section.offset
 
-    for (const record of this.#materials) {
-      record.material.clippingPlanes = enabled ? [this.#clipPlane] : null
-      record.material.needsUpdate = true
+    if (typeof axisOrOptions === 'string') {
+      axis = axisOrOptions
+      const { centre, half } = this.#extentAlong(axis)
+      normalised = ((offset ?? 0) - centre) / half
+    } else if (axisOrOptions !== undefined) {
+      axis = axisOrOptions.axis ?? axis
+      normalised = axisOrOptions.offset ?? normalised
     }
 
-    if (enabled) {
-      this.#emitter.emit('capability:degraded', {
-        capability: 'crossSection',
-        reason:
-          'The cut is whole-organ and the model is a hollow surface shell, so it exposes ' +
-          'the inside of the shell rather than internal structures.',
-      })
+    this.#section = {
+      enabled,
+      axis,
+      offset: Number.isFinite(normalised) ? clamp(normalised, -1, 1) : 0,
     }
+    this.#applySection()
+
+    // Announced on the way in, not on every slider step: the caveat does not
+    // change as the plane moves.
+    if (enabled && !wasEnabled) this.#announceSectionDegraded()
 
     this.#requestRender()
+    this.#emitViewChanged()
+  }
+
+  /**
+   * Labels mode: a name chip for every visible structure, with a leader line to
+   * its dot. Chips fade with the same occlusion test as the dots, hide with
+   * hidden or clipped structures, and step aside for one another.
+   */
+  setLabelsVisible(visible: boolean): void {
+    if (this.#disposed) return
+    this.#labels.setVisible(visible)
+    this.#requestRender()
+    this.#emitViewChanged()
+  }
+
+  /**
+   * Hides or shows one structure. Its dot and label always go; on a
+   * per-structure organ its mesh node goes too. A single-mesh organ has no
+   * geometry to hide for one structure, so there the dot and label are all it
+   * can mean (docs/project-context.md §2.2). Reset on every organ load.
+   */
+  setStructureVisible(id: StructureId, visible: boolean): void {
+    if (this.#disposed) return
+    if (this.#hotspots.structureById(id) === null) return
+
+    this.#hotspots.setHidden(id, !visible)
+    this.#structureMeshes.setHidden(id, !visible)
+    this.#requestRender()
+  }
+
+  getHiddenStructures(): readonly StructureId[] {
+    return this.#hotspots.hiddenIds
   }
 
   // ------------------------------------------------------------------ modes
@@ -730,10 +982,147 @@ export class AnatomyViewer {
       }
     }
     if (directives.focus !== null && directives.focus !== undefined) {
-      this.focusStructure(directives.focus)
+      void this.focusStructure(directives.focus)
     }
 
     this.#requestRender()
+  }
+
+  // -------------------------------------------------------------- pathology
+
+  /**
+   * Shows what a condition does to this organ (handover 19 C5): one of the
+   * eighteen presets, generated from the healthy mesh and labelled illustrative
+   * by the host (decision D4).
+   *
+   * - `intensity` 0–1 eases over ~400 ms (instant under reduced motion).
+   *   Calling again with the same preset, target and seed only retunes it.
+   * - `target` limits the effect: to that structure's own geometry on a
+   *   per-structure organ, or to a soft region around its anchor on a single
+   *   mesh. An unknown target falls back to the whole organ and says so.
+   * - `seed` fixes the random layout; omitted, each preset has its own.
+   *
+   * Called mid-load, it waits for the organ that is arriving.
+   */
+  applyCondition(options: ConditionOptions): void {
+    if (this.#disposed || !this.#available) return
+
+    if (!isPathologyPreset(options.preset)) {
+      this.#emitter.emit('capability:degraded', {
+        capability: 'condition',
+        reason: `"${String(options.preset)}" is not a known condition preset, so nothing was shown.`,
+      })
+      return
+    }
+
+    if (this.#model === null || this.#loadToken !== this.#attachedToken) {
+      this.#pendingCondition = options
+      return
+    }
+
+    const preset = options.preset
+    const intensity = Number.isFinite(options.intensity) ? clamp(options.intensity, 0, 1) : 1
+    const seed =
+      options.seed !== undefined && Number.isFinite(options.seed)
+        ? Math.floor(Math.abs(options.seed))
+        : defaultSeed(preset)
+    const target =
+      options.target === undefined || options.target === null || options.target === ''
+        ? null
+        : options.target
+
+    const current = this.#condition
+    const retune =
+      current !== null &&
+      this.#pathology.active &&
+      current.preset === preset &&
+      current.target === target &&
+      current.seed === seed
+
+    if (retune) {
+      this.#condition = { ...current, intensity }
+    } else {
+      this.#releaseHover()
+      const resolved = this.#conditionSubject(target)
+      this.#pathology.apply({ preset, subject: resolved.subject, seed })
+      this.#conditionTween.value = 0
+      this.#condition = { preset, intensity, target, targetMode: resolved.mode, seed }
+
+      if (resolved.missing) {
+        this.#emitter.emit('capability:degraded', {
+          capability: 'condition',
+          reason:
+            'The structure this condition affects is not part of this model, so it is shown ' +
+            'across the whole organ.',
+        })
+      }
+    }
+
+    this.#tweenCondition(intensity)
+    this.#emitConditionChanged()
+  }
+
+  /** Eases the condition back to healthy, then restores the organ's own materials exactly. */
+  clearCondition(): void {
+    if (this.#disposed) return
+    this.#pendingCondition = null
+    if (this.#condition === null && !this.#pathology.active) return
+
+    this.#condition = null
+    this.#emitConditionChanged()
+    this.#tweenCondition(0, () => this.#dropCondition(false))
+  }
+
+  /**
+   * Split-screen compare on the same canvas: healthy left of the divider, the
+   * condition right of it. `split` is the divider's position, 0–1 across the
+   * canvas, and is kept when omitted. The host draws the handle — see
+   * `compareSplitFromClientX` and `getCompareDividerX`.
+   *
+   * Costs a second pass only while enabled *and* a condition is showing.
+   */
+  setCompareMode(options: CompareModeOptions): void {
+    if (this.#disposed) return
+    const next: CompareState = {
+      enabled: options.enabled,
+      split: options.split === undefined ? this.#compare.split : clampSplit(options.split),
+    }
+    if (next.enabled === this.#compare.enabled && next.split === this.#compare.split) return
+
+    this.#compare = next
+    this.#requestRender()
+    this.#emitConditionChanged()
+  }
+
+  getConditionState(): ConditionState {
+    return { condition: this.#condition, compare: { ...this.#compare } }
+  }
+
+  /** A pointer's `clientX` as a compare split, 0–1 across the canvas. */
+  compareSplitFromClientX(clientX: number): number {
+    const canvas = this.#canvas
+    if (canvas === null) return this.#compare.split
+    const rect = canvas.getBoundingClientRect()
+    return splitFromClientX(clientX, { left: rect.left, width: rect.width || this.#viewWidth })
+  }
+
+  /** The divider's x in CSS pixels from the canvas's left edge, or null when compare is off. */
+  getCompareDividerX(): number | null {
+    if (!this.#compare.enabled) return null
+    return dividerX(this.#compare.split, this.#viewWidth)
+  }
+
+  /** True when `clientX` is within `tolerance` px of the divider — for the host's drag start. */
+  hitsCompareDivider(clientX: number, tolerance?: number): boolean {
+    const canvas = this.#canvas
+    if (!this.#compare.enabled || canvas === null) return false
+    const rect = canvas.getBoundingClientRect()
+    return hitsDivider(
+      clientX,
+      { left: rect.left, width: rect.width || this.#viewWidth },
+      this.#compare.split,
+      tolerance,
+    )
   }
 
   // ----------------------------------------------------------------- events
@@ -790,6 +1179,8 @@ export class AnatomyViewer {
 
     gsap.killTweensOf(this.#camera.position)
     if (this.#controls !== null) gsap.killTweensOf(this.#controls.target)
+    for (const cancel of [...this.#crossfades.values()]) cancel()
+    this.#crossfades.clear()
 
     this.#resizeObserver?.disconnect()
     this.#intersectionObserver?.disconnect()
@@ -811,11 +1202,19 @@ export class AnatomyViewer {
     this.#controls = null
 
     this.#hotspots.dispose()
+    this.#labels.dispose()
 
     // Restores the hovered mesh's own material and disposes the clone this
     // viewer made. Everything else in the registry belongs to the model and is
     // the asset manager's to free, below.
     this.#structureMeshes.clear()
+
+    // Originals back on every mesh before the asset manager frees them; the
+    // patched clones and any stones or cysts are this viewer's own to free.
+    gsap.killTweensOf(this.#conditionTween)
+    this.#pathology.dispose()
+    this.#condition = null
+    this.#pendingCondition = null
 
     this.#hoverChip?.remove()
     this.#hoverChip = null
@@ -857,7 +1256,7 @@ export class AnatomyViewer {
 
   // ------------------------------------------------------------- internals
 
-  #buildScene(deps: ViewerDependencies): void {
+  #buildScene(deps: ViewerDependencies): WebGLRenderer {
     const canvas = document.createElement('canvas')
     canvas.className = 'anatomy-viewer__canvas'
     canvas.style.display = 'block'
@@ -874,7 +1273,7 @@ export class AnatomyViewer {
     configureColorPipeline(renderer)
     this.#renderer = renderer
 
-    this.#scene.add(this.#modelGroup, this.#hotspots.group)
+    this.#scene.add(this.#modelGroup, this.#hotspots.group, this.#pathology.group)
     this.#buildLighting(renderer)
     this.#buildGround()
     this.#mountStructureList()
@@ -909,6 +1308,7 @@ export class AnatomyViewer {
 
     this.#resize()
     this.#startLoop()
+    return renderer
   }
 
   #buildLighting(renderer: WebGLRenderer): void {
@@ -1030,14 +1430,47 @@ export class AnatomyViewer {
     if (typeof document !== 'undefined' && document.hidden) return
 
     const busy = nowMs() < this.#busyUntil
-    const animating = controls.autoRotate || this.#tweening || this.#hotspots.isAnimating
+    const animating = controls.autoRotate || this.#tweens > 0 || this.#hotspots.isAnimating
 
     if (!this.#dirty && !busy && !animating) return
 
     controls.update()
     this.#hotspots.update(this.#camera)
-    renderer.render(this.#scene, this.#camera)
+
+    const condition = this.#pathology.active
+    if (condition) this.#pathology.sync()
+
+    if (condition && this.#compare.enabled && supportsScissor(renderer)) {
+      renderSplit(
+        renderer,
+        this.#scene,
+        this.#camera,
+        this.#viewWidth,
+        this.#viewHeight,
+        this.#compare.split,
+        this.#pathology,
+      )
+    } else {
+      renderer.render(this.#scene, this.#camera)
+    }
+    this.#updateLabels()
     this.#dirty = false
+  }
+
+  /** Labels follow the markers, inside a drawn frame and never outside one. */
+  #updateLabels(): void {
+    if (!this.#labels.visible) return
+    const centre = this.#scratch
+    if (this.#controls === null) centre.set(0, 0, 0)
+    else centre.copy(this.#controls.target)
+    centre.project(this.#camera)
+    this.#labels.update(
+      this.#hotspots,
+      this.#camera,
+      this.#viewWidth,
+      this.#viewHeight,
+      ((centre.x + 1) / 2) * this.#viewWidth,
+    )
   }
 
   #requestRender(): void {
@@ -1077,7 +1510,10 @@ export class AnatomyViewer {
     const height = Math.max(1, this.#container.clientHeight)
 
     renderer.setSize(width, height, false)
+    this.#viewWidth = width
+    this.#viewHeight = height
     this.#camera.aspect = width / height
+    this.#camera.fov = fovFor(this.#camera.aspect)
     this.#camera.updateProjectionMatrix()
     this.#requestRender()
   }
@@ -1285,12 +1721,15 @@ export class AnatomyViewer {
     if (this.#mode === 'explore') {
       // focusStructure selects as part of flying to it, so calling both would
       // emit structure:selected twice for one keyboard activation.
-      this.focusStructure(structure.id)
+      void this.focusStructure(structure.id)
       return
     }
     // In quiz and mission modes the accessible list is the keyboard equivalent
     // of clicking a dot, so it reports a pick rather than selecting.
-    this.#emitter.emit('structure:picked', { structure, pointer: { x: 0, y: 0 } })
+    this.#emitter.emit('structure:picked', {
+      structure,
+      pointer: { x: 0, y: 0 },
+    })
   }
 
   #toCanvasPixels(event: PointerEvent): { x: number; y: number } | null {
@@ -1389,8 +1828,8 @@ export class AnatomyViewer {
   }
 
   /**
-   * Records the baseline every later material change is measured against, and
-   * applies the organ's accent tint before taking it.
+   * Gathers the organ's materials and restores each to its baseline, taking
+   * the baseline — organ tint included — the first time a material is seen.
    *
    * Order matters. The tint has to be inside the baseline, because a simulation
    * clearing its own tint restores to `record.color` — take the baseline first
@@ -1406,20 +1845,41 @@ export class AnatomyViewer {
       for (const material of materials) {
         if (seen.has(material)) continue
         seen.add(material)
-        const typed = material as MaterialRecord['material']
-        this.#applyOrganTint(typed, accentColor)
-        records.push({
-          material: typed,
-          color: typed.color?.clone() ?? null,
-          emissive: typed.emissive?.clone() ?? null,
-          opacity: typed.opacity,
-          transparent: typed.transparent,
-          depthWrite: typed.depthWrite,
-        })
+        const typed = material as ViewerMaterial
+
+        let baseline = this.#baselines.get(material)
+        if (baseline === undefined) {
+          this.#applyOrganTint(typed, accentColor)
+          baseline = {
+            color: typed.color?.clone() ?? null,
+            emissive: typed.emissive?.clone() ?? null,
+            opacity: typed.opacity,
+            transparent: typed.transparent,
+            depthWrite: typed.depthWrite,
+          }
+          this.#baselines.set(material, baseline)
+        }
+
+        records.push({ ...baseline, material: typed })
       }
     })
 
     this.#materials = records
+    this.#resetMaterials(records)
+  }
+
+  /** Everything back to baseline: colour, opacity, depth, and no clipping. */
+  #resetMaterials(records: readonly MaterialRecord[]): void {
+    for (const record of records) {
+      const material = record.material
+      if (record.color !== null) material.color?.copy(record.color)
+      if (record.emissive !== null) material.emissive?.copy(record.emissive)
+      material.opacity = record.opacity
+      material.transparent = record.transparent
+      material.depthWrite = record.depthWrite
+      material.clippingPlanes = null
+      material.needsUpdate = true
+    }
   }
 
   /**
@@ -1429,10 +1889,11 @@ export class AnatomyViewer {
    * anatomical cue these single-mesh models have, and repainting it throws that
    * away for a wash of brand colour (docs/project-context.md §2.2).
    */
-  #applyOrganTint(material: MaterialRecord['material'], accentColor: string): void {
+  #applyOrganTint(material: ViewerMaterial, accentColor: string): void {
     if (material.color === undefined) return
-    if (this.#tinted.has(material)) return
-    this.#tinted.add(material)
+    // A tissue material's colour is the specimen colour (tissue.ts); washing
+    // the organ accent over it would undo exactly what it is for.
+    if (isTissueMaterial(material)) return
 
     const tint = new Color(accentColor)
     const hsl = { h: 0, s: 0, l: 0 }
@@ -1463,6 +1924,211 @@ export class AnatomyViewer {
     this.#requestRender()
   }
 
+  /**
+   * Derives the section plane from the current organ's bounds and applies it —
+   * to the organ's materials, and to the markers, which hide on the cut side.
+   *
+   * The plane keeps everything at or below `centre + offset × half-extent` on
+   * the chosen axis; three clips the side its normal points away from.
+   */
+  #applySection(): void {
+    const { enabled, axis, offset } = this.#section
+    const { centre, half } = this.#extentAlong(axis)
+
+    this.#clipPlane.normal.set(axis === 'x' ? -1 : 0, axis === 'y' ? -1 : 0, axis === 'z' ? -1 : 0)
+    this.#clipPlane.constant = centre + offset * half
+
+    for (const record of this.#materials) {
+      record.material.clippingPlanes = enabled ? this.#clipPlanes : null
+      record.material.needsUpdate = true
+    }
+
+    this.#hotspots.setClipPlane(enabled ? this.#clipPlane : null)
+  }
+
+  /** The current organ's centre and half-extent on one axis; the FIT_SIZE cube before any load. */
+  #extentAlong(axis: SectionAxis): { centre: number; half: number } {
+    const bounds = this.#model?.bounds
+    if (bounds === undefined || bounds.isEmpty()) return { centre: 0, half: FIT_SIZE / 2 }
+
+    const half = (bounds.max[axis] - bounds.min[axis]) / 2
+    return {
+      centre: (bounds.max[axis] + bounds.min[axis]) / 2,
+      half: half > 0 ? half : FIT_SIZE / 2,
+    }
+  }
+
+  #announceSectionDegraded(): void {
+    this.#emitter.emit('capability:degraded', {
+      capability: 'crossSection',
+      reason:
+        'The cut is whole-organ and the model is a hollow surface shell, so it exposes ' +
+        'the inside of the shell rather than internal structures.',
+    })
+  }
+
+  /**
+   * View settings survive an organ switch, and so do their caveats. The host
+   * clears its notices on a new organ; this puts back the ones that still
+   * apply to the organ now on stage, and only those — wireframe on a
+   * per-structure organ is real layering and is not re-announced.
+   */
+  #reannounceDegradedView(): void {
+    if (this.#layer === 'wireframe' && !this.#structureMeshes.isPerStructure) {
+      this.#emitter.emit('capability:degraded', {
+        capability: 'layers',
+        reason:
+          'These models carry no layer information, so this is a wireframe of the whole ' +
+          'organ, not superficial-to-deep anatomical layers.',
+      })
+    }
+    if (this.#section.enabled) this.#announceSectionDegraded()
+  }
+
+  /**
+   * What a condition covers. A target is matched by structure id, slug, then
+   * mesh name, then any node name in the model — `organ_conditions` stores a
+   * node name. Geometry of its own wins; otherwise a single-mesh structure is
+   * a region around its (surface-snapped) marker.
+   */
+  #conditionSubject(target: string | null): {
+    subject: PathologySubject
+    mode: ConditionTargetMode
+    missing: boolean
+  } {
+    const model = this.#model as LoadedOrganModel
+    const whole = (): PathologySubject => ({
+      meshes: collectMeshes(model.root),
+      bounds: model.bounds.clone(),
+      anchor: null,
+      isStructure: false,
+    })
+
+    if (target === null) return { subject: whole(), mode: 'whole', missing: false }
+
+    // Content names targets `<organ>__<structure>` (the C1 node convention).
+    // Single-mesh organs have no node names, so fall back to the bare slug.
+    const bareSlug = target.includes('__') ? target.slice(target.lastIndexOf('__') + 2) : target
+    const structure =
+      this.#hotspots.structures.find(
+        (candidate) =>
+          candidate.id === target ||
+          candidate.slug === target ||
+          candidate.modelObjectName === target,
+      ) ??
+      this.#hotspots.structures.find((candidate) => candidate.slug === bareSlug) ??
+      null
+
+    const nodeName = structure === null ? target : structure.modelObjectName
+    const node =
+      nodeName === null || nodeName === '' ? undefined : model.root.getObjectByName(nodeName)
+    if (node !== undefined) {
+      const meshes = collectMeshes(node)
+      if (meshes.length > 0) {
+        return {
+          subject: { meshes, bounds: boundsOf(meshes), anchor: null, isStructure: true },
+          mode: 'structure',
+          missing: false,
+        }
+      }
+    }
+
+    if (structure !== null) {
+      const anchor =
+        this.#hotspots.positionOf(structure.id)?.clone() ?? toVector(structure.anchorPosition)
+      return { subject: { ...whole(), anchor }, mode: 'region', missing: false }
+    }
+
+    return { subject: whole(), mode: 'whole', missing: true }
+  }
+
+  /** Eases the shader intensity to `target`; `then` runs once it arrives (not if overtaken). */
+  #tweenCondition(target: number, then?: () => void): void {
+    const state = this.#conditionTween
+    gsap.killTweensOf(state)
+    this.#conditionToken += 1
+    const token = this.#conditionToken
+
+    if (this.#reducedMotion || Math.abs(state.value - target) < 1e-4) {
+      state.value = target
+      this.#pathology.setIntensity(target)
+      this.#requestRender()
+      then?.()
+      return
+    }
+
+    void this.#tween(state, {
+      value: target,
+      duration: CONDITION_TWEEN_S,
+      ease: 'power2.out',
+      onUpdate: () => {
+        this.#pathology.setIntensity(state.value)
+        this.#requestRender()
+      },
+    }).then(() => {
+      if (this.#disposed || token !== this.#conditionToken) return
+      then?.()
+    })
+  }
+
+  /**
+   * Restores the organ's own materials and frees the condition. `announce`
+   * emits the change — used when an organ switch drops a condition the host
+   * still thinks is on.
+   */
+  #dropCondition(announce: boolean): void {
+    const wasShowing = this.#condition !== null
+    gsap.killTweensOf(this.#conditionTween)
+    this.#conditionToken += 1
+    this.#conditionTween.value = 0
+    if (this.#pathology.active) {
+      this.#releaseHover()
+      this.#pathology.clear()
+    }
+    this.#condition = null
+    this.#requestRender()
+    if (announce && wasShowing) this.#emitConditionChanged()
+  }
+
+  /**
+   * Drops a per-structure hover clone before materials are swapped, so the
+   * hover cannot later "restore" a patched material that has been disposed.
+   */
+  #releaseHover(): void {
+    this.#structureMeshes.setHovered(null, this.#accentColor)
+    if (this.#hoveredId !== null) this.#applyHover(null)
+  }
+
+  #emitConditionChanged(): void {
+    this.#emitter.emit('condition:changed', this.getConditionState())
+  }
+
+  /** Emits `view:changed` when, and only when, one of its fields moved. */
+  #emitViewChanged(): void {
+    const view: ViewState = {
+      layer: this.#layer,
+      labels: this.#labels.visible,
+      section: { ...this.#section },
+      autoRotate: this.#controls?.autoRotate ?? false,
+    }
+
+    const last = this.#lastView
+    if (
+      last !== null &&
+      last.layer === view.layer &&
+      last.labels === view.labels &&
+      last.autoRotate === view.autoRotate &&
+      last.section.enabled === view.section.enabled &&
+      last.section.axis === view.section.axis &&
+      last.section.offset === view.section.offset
+    ) {
+      return
+    }
+
+    this.#lastView = view
+    this.#emitter.emit('view:changed', view)
+  }
+
   #setGroundOpacity(scale: number): void {
     const shadow = this.#contactShadow?.material
     if (shadow !== undefined && !Array.isArray(shadow)) {
@@ -1489,6 +2155,7 @@ export class AnatomyViewer {
     this.#requestRender()
   }
 
+  /** Undoes an isolation fade. Tint and section are left as they are. */
   #restoreMaterials(): void {
     for (const record of this.#materials) {
       record.material.opacity = record.opacity
@@ -1504,12 +2171,31 @@ export class AnatomyViewer {
    *
    * `depthWrite` goes off for the duration so the two models do not punch holes
    * in each other while both are in the scene — the depth-prepass problem the
-   * audit called out (docs/project-context.md §2.4). Skipped entirely under
-   * reduced motion.
+   * audit called out (docs/project-context.md §2.4). The fade runs from each
+   * material's current opacity, so an organ that was isolated at 35 % does not
+   * flash back to solid first. No fade under reduced motion.
+   *
+   * On every path — faded, skipped, cancelled — the outgoing materials end at
+   * their baseline, with the model's own `transparent` and `depthWrite` and no
+   * clipping plane. The model stays in the LRU cache and must look right the
+   * next time it is shown; forcing `transparent = false` here used to overwrite
+   * a model whose material was authored transparent.
    */
-  async #crossfadeOut(previous: LoadedOrganModel): Promise<void> {
+  async #crossfadeOut(
+    previous: LoadedOrganModel,
+    records: readonly MaterialRecord[],
+  ): Promise<void> {
+    const root = previous.root
+
     const finish = (): void => {
-      this.#modelGroup.remove(previous.root)
+      this.#crossfades.delete(root)
+      if (this.#disposed) return
+      // Revisited mid-fade: `loadOrgan` has already restored and re-applied
+      // everything, and the model is on stage again. Leave it there.
+      if (this.#model === previous) return
+
+      this.#resetMaterials(records)
+      this.#modelGroup.remove(root)
       this.#assets.release(previous.url)
       this.#requestRender()
     }
@@ -1519,41 +2205,52 @@ export class AnatomyViewer {
       return
     }
 
-    const materials: MaterialRecord['material'][] = []
-    previous.root.traverse((object) => {
-      if (!(object instanceof Mesh)) return
-      const list = Array.isArray(object.material) ? object.material : [object.material]
-      for (const material of list) materials.push(material as MaterialRecord['material'])
-    })
-
-    const state = { opacity: 1 }
-    this.#tweening = true
-    await new Promise<void>((resolve) => {
-      gsap.to(state, {
-        opacity: 0,
-        duration: CROSSFADE_S,
-        ease: 'power2.out',
-        onUpdate: () => {
-          for (const material of materials) {
-            material.transparent = true
-            material.depthWrite = false
-            material.opacity = state.opacity
-          }
-          this.#requestRender()
-        },
-        onComplete: () => resolve(),
-      })
-    })
-    this.#tweening = false
-
-    // Restore before releasing: the model stays in the LRU cache and must look
-    // right the next time it is shown.
-    for (const material of materials) {
-      material.opacity = 1
-      material.transparent = false
-      material.depthWrite = true
+    const starts = records.map((record) => record.material.opacity)
+    for (const record of records) {
+      record.material.transparent = true
+      record.material.depthWrite = false
     }
+
+    const state = { fade: 1 }
+    const fading = this.#tween(state, {
+      fade: 0,
+      duration: CROSSFADE_S,
+      ease: 'power2.out',
+      onUpdate: () => {
+        for (let index = 0; index < records.length; index += 1) {
+          const record = records[index] as MaterialRecord
+          record.material.opacity = (starts[index] ?? 1) * state.fade
+        }
+        this.#requestRender()
+      },
+    })
+    this.#crossfades.set(root, () => gsap.killTweensOf(state))
+
+    await fading
     finish()
+  }
+
+  /**
+   * One gsap tween as a promise that settles on completion *or* interruption.
+   *
+   * gsap's own thenable never settles for a killed tween, which would leave an
+   * awaiting `focusStructure` hanging and — because the loop stays awake while
+   * any tween is counted — leave the viewer rendering continuously.
+   */
+  #tween(target: object, vars: gsap.TweenVars): Promise<void> {
+    return new Promise((resolve) => {
+      let settled = false
+      const settle = (): void => {
+        if (settled) return
+        settled = true
+        this.#tweens -= 1
+        this.#requestRender()
+        resolve()
+      }
+
+      this.#tweens += 1
+      gsap.to(target, { ...vars, onComplete: settle, onInterrupt: settle })
+    })
   }
 
   /**
@@ -1580,10 +2277,10 @@ export class AnatomyViewer {
 
     gsap.killTweensOf(this.#camera.position)
     gsap.killTweensOf(controls.target)
-    this.#tweening = true
+    this.#zoomDistance = null
 
     await Promise.all([
-      gsap.to(this.#camera.position, {
+      this.#tween(this.#camera.position, {
         x: destination.x,
         y: destination.y,
         z: destination.z,
@@ -1591,7 +2288,7 @@ export class AnatomyViewer {
         ease: 'power2.out',
         onUpdate: () => this.#requestRender(),
       }),
-      gsap.to(controls.target, {
+      this.#tween(controls.target, {
         x: target.x,
         y: target.y,
         z: target.z,
@@ -1600,7 +2297,7 @@ export class AnatomyViewer {
       }),
     ])
 
-    this.#tweening = false
+    if (this.#disposed) return
     controls.update()
     this.#requestRender()
   }
@@ -1712,12 +2409,31 @@ function classifyLoadFailure(error: unknown): {
   const message = error instanceof Error ? error.message : String(error)
 
   if (/\b404\b|not found/i.test(message)) {
-    return { reason: 'model-not-found', detail: 'The 3D model for this organ is not available.' }
+    return {
+      reason: 'model-not-found',
+      detail: 'The 3D model for this organ is not available.',
+    }
   }
   if (/parse|decode|invalid|unsupported|malformed/i.test(message)) {
-    return { reason: 'decode-failed', detail: 'The 3D model could not be decoded.' }
+    return {
+      reason: 'decode-failed',
+      detail: 'The 3D model could not be decoded.',
+    }
   }
   return { reason: 'network', detail: 'The 3D model could not be downloaded.' }
+}
+
+/**
+ * The GPU's anisotropic filtering limit, or 1 where the renderer cannot say.
+ * A host- or test-supplied renderer may not carry `capabilities` at all.
+ */
+function readMaxAnisotropy(renderer: WebGLRenderer): number {
+  try {
+    const max = renderer.capabilities.getMaxAnisotropy()
+    return Number.isFinite(max) && max >= 1 ? max : 1
+  } catch {
+    return 1
+  }
 }
 
 function clamp(value: number, min: number, max: number): number {

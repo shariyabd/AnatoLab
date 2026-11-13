@@ -1,20 +1,38 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
+import { router } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { UiButton } from '@/Components/Ui'
+import { controlClasses } from '@/Components/Ui/controlClasses'
 import TutorMessage from '@/Components/Tutor/TutorMessage.vue'
+import { toPlainText } from '@/Components/Tutor/markdown'
+import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
+import { useSound } from '@/composables/useSound'
 import { useTutor } from '@/composables/useTutor'
-import type { TutorSubject } from '@/types/tutor'
+import { useTutorI18n } from '@/composables/useTutorI18n'
+import { useTutorPractice } from '@/composables/useTutorPractice'
+import { useVoice } from '@/composables/useVoice'
+import type { TutorConversation, TutorSubject, TutorTurn } from '@/types/tutor'
 
 /**
- * The AI tutor, as a self-contained component.
+ * The AI tutor, as a self-contained component — redesigned for handover 18 (C3).
  *
- * Handover 05 owns Explore.vue and is building it in parallel, so this ships
- * mounted on its own route and drops into the named slot Explore leaves for it
- * (docs/handovers/parallel-execution-plan.md D3). It takes its subject entirely
- * through props: give it the selected organ and structure and it works
- * anywhere, with no knowledge of the viewer, Explore, or a lesson.
+ * It takes its subject entirely through props: give it the selected organ and
+ * structure and it works anywhere (Explore, the tutor workspace, a lesson),
+ * with no knowledge of the viewer. The original five props and the absence of
+ * required emits are unchanged, so every existing host keeps working.
+ *
+ * The conversation is kept per organ: a structure change inserts a small
+ * divider rather than wiping the thread, and coming back to an organ brings
+ * its thread back.
  *
  * It never renders a status code, a provider name, or a stack trace. An outage
  * shows a sentence and leaves everything around it working (PRD §40).
+ *
+ * Handover 19: every string is a `tutor.*` catalog key, replies arrive in the
+ * page's language (the server reads the locale), voice input listens in
+ * Bangla (bn-BD, falling back to bn-IN) when the page is Bangla, and
+ * read-aloud uses a Bangla voice — or says the device has none.
  */
 const props = withDefaults(
   defineProps<{
@@ -24,15 +42,23 @@ const props = withDefaults(
     structureName?: string | null
     /** Rendered in the header; the host page usually knows a better one. */
     heading?: string
+    /** Show the Explain / Hint / Quiz me row. */
+    quickActions?: boolean
   }>(),
   {
     organSlug: null,
     organName: null,
     structureId: null,
     structureName: null,
-    heading: 'Anatomy tutor',
+    heading: undefined,
+    quickActions: true,
   },
 )
+
+const emit = defineEmits<{
+  /** The server id of the current thread, whenever a reply creates or continues one. */
+  (event: 'conversation', id: number): void
+}>()
 
 const subject = (): TutorSubject => ({
   organSlug: props.organSlug,
@@ -41,111 +67,477 @@ const subject = (): TutorSubject => ({
   structureName: props.structureName,
 })
 
-const { turns, isThinking, error, reset, ask, explain, hint } = useTutor(subject)
+const {
+  entries,
+  isThinking,
+  error,
+  conversationId,
+  latestLiveKey,
+  reset,
+  restore,
+  noteContextChange,
+  ask,
+  explain,
+  hint,
+} = useTutor(subject)
+
+const { t, locale, speechLang } = useTutorI18n()
+const { isStarting, practiceAvailable, startPractice } = useTutorPractice()
+const voice = useVoice({ lang: () => speechLang.value })
+const reducedMotion = usePrefersReducedMotion()
+const { play } = useSound()
 
 const draft = ref('')
+const notice = ref<string | null>(null)
+const inputEl = ref<HTMLInputElement | null>(null)
+const scroller = ref<HTMLElement | null>(null)
+const inputId = `tutor-question-${useId()}`
 
+const headingText = computed(() => props.heading ?? t('tutor.panel.heading'))
 const focus = computed(() => props.structureName ?? props.organName ?? null)
-const canExplain = computed(() => props.structureId !== null || props.organSlug !== null)
-const canSend = computed(() => draft.value.trim().length >= 3 && !isThinking.value)
+const contextLabel = computed(() => {
+  if (props.structureName && props.organName) return `${props.structureName} · ${props.organName}`
 
-// A thread is about one structure. Carrying the transcript across a change of
-// selection would hand the model history about the wrong thing.
-watch(
-  () => [props.organSlug, props.structureId],
-  () => reset(),
+  return focus.value
+})
+const hasContext = computed(() => props.structureId !== null || props.organSlug !== null)
+const canSend = computed(() => draft.value.trim().length >= 3 && !isThinking.value)
+const showQuizMe = computed(() => practiceAvailable.value && props.organSlug !== null)
+
+/** English reads a name mid-sentence in lower case; Bangla has no case. */
+const inSentence = (name: string): string => (locale.value === 'en' ? name.toLowerCase() : name)
+
+/** An example that fits what is selected, rather than one fixed heart question. */
+const placeholder = computed(() =>
+  focus.value === null
+    ? t('tutor.panel.placeholder_any')
+    : t('tutor.panel.placeholder_focus', { name: inSentence(focus.value) }),
 )
+
+const starters = computed<string[]>(() => {
+  const name = focus.value
+  if (name === null) return [t('tutor.panel.starter_heart'), t('tutor.panel.starter_lungs')]
+
+  const starters = [
+    t('tutor.panel.starter_what_does', { name: inSentence(name) }),
+    t('tutor.panel.starter_where', { name: inSentence(name) }),
+  ]
+
+  // A whole organ also has a story to tell (handover 19): what harms it.
+  if (props.structureName === null && props.organName !== null) {
+    starters.push(t('tutor.panel.starter_harms', { name: inSentence(props.organName) }))
+  }
+
+  return starters
+})
+
+/* ---- Read aloud ------------------------------------------------------- */
+
+const READ_ALOUD_KEY = 'anatolab.tutor.readAloud'
+
+function loadReadAloud(): boolean {
+  try {
+    return window.localStorage.getItem(READ_ALOUD_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+const readAloud = ref(voice.synthesisSupported && loadReadAloud())
+
+/** Read-aloud is on but the device cannot speak this language (Bangla). */
+const noVoice = computed(() => readAloud.value && !voice.hasVoiceFor(speechLang.value))
+
+function toggleReadAloud(): void {
+  readAloud.value = !readAloud.value
+  if (!readAloud.value) voice.stopSpeaking()
+  try {
+    window.localStorage.setItem(READ_ALOUD_KEY, readAloud.value ? '1' : '0')
+  } catch {
+    // Storage blocked: the toggle still works for this visit.
+  }
+}
+
+/* ---- Context changes -------------------------------------------------- */
+
+watch(
+  () => [props.organSlug, props.structureId] as const,
+  ([organ, structure], [previousOrgan, previousStructure]) => {
+    notice.value = null
+    if (organ !== previousOrgan || structure === previousStructure) return
+
+    noteContextChange(
+      t('tutor.panel.now_asking_about', { name: focus.value ?? t('tutor.panel.whole_organ') }),
+    )
+  },
+)
+
+/* ---- New replies ------------------------------------------------------ */
+
+watch(latestLiveKey, (key) => {
+  if (key === null) return
+  voice.stopSpeaking()
+  play('tick')
+
+  const reply = entries.value.find((entry) => entry.key === key)
+  if (readAloud.value && reply !== undefined && reply.role === 'assistant') {
+    voice.speak(toPlainText((reply as TutorTurn).content), speechLang.value)
+  }
+})
+
+watch(conversationId, (id) => {
+  if (id !== null) emit('conversation', id)
+})
+
+function scrollToEnd(): void {
+  void nextTick(() => {
+    const el = scroller.value
+    if (el === null) return
+    if (typeof el.scrollTo === 'function') {
+      el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion.value ? 'auto' : 'smooth' })
+    } else {
+      el.scrollTop = el.scrollHeight
+    }
+  })
+}
+
+watch(() => [entries.value.length, isThinking.value, error.value], scrollToEnd)
+
+/* ---- Actions ---------------------------------------------------------- */
+
+async function send(question: string): Promise<void> {
+  voice.stopSpeaking()
+  notice.value = null
+  await ask(question)
+}
 
 async function submit(): Promise<void> {
   if (!canSend.value) return
 
   const question = draft.value.trim()
   draft.value = ''
-  await ask(question)
+  await send(question)
 }
+
+async function runExplain(): Promise<void> {
+  voice.stopSpeaking()
+  notice.value = null
+  await explain()
+}
+
+async function runHint(): Promise<void> {
+  voice.stopSpeaking()
+  notice.value = null
+  const question = draft.value.trim()
+  draft.value = ''
+  await hint(question)
+}
+
+async function quizMe(): Promise<void> {
+  if (props.organSlug === null || isStarting.value) return
+
+  notice.value = null
+  const outcome = await startPractice({
+    organSlug: props.organSlug,
+    structureId: props.structureId,
+  })
+
+  if (outcome.ok) {
+    play('whoosh')
+    router.visit(`/exams/${encodeURIComponent(outcome.session.sessionId)}`)
+    return
+  }
+
+  notice.value = outcome.message
+}
+
+function toggleMic(): void {
+  if (voice.isListening.value) {
+    voice.stopListening()
+    return
+  }
+
+  play('select')
+  voice.startListening((transcript) => {
+    if (transcript.trim().length >= 3) {
+      draft.value = ''
+      void send(transcript.trim())
+    } else {
+      draft.value = transcript
+    }
+  })
+}
+
+function focusInput(): void {
+  inputEl.value?.focus()
+}
+
+function startNewThread(): void {
+  voice.stopSpeaking()
+  notice.value = null
+  reset()
+}
+
+function restoreConversation(conversation: TutorConversation): void {
+  voice.stopSpeaking()
+  notice.value = null
+  restore(conversation)
+  scrollToEnd()
+}
+
+const inputValue = computed(() => (voice.isListening.value ? voice.interim.value : draft.value))
+
+function onInput(event: Event): void {
+  draft.value = (event.target as HTMLInputElement).value
+}
+
+defineExpose({ ask: send, explain: runExplain, quizMe, focusInput, restoreConversation })
 </script>
 
 <template>
   <section
-    class="flex h-full flex-col rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]"
-    aria-label="Anatomy tutor"
+    class="flex h-full min-h-0 flex-col overflow-hidden rounded-card border border-[var(--color-hairline)] bg-[var(--color-paper)] shadow-card"
+    :aria-label="t('tutor.panel.aria')"
+    :lang="locale"
   >
-    <header class="border-b border-[var(--color-border-subtle)] px-4 py-3">
-      <h2 class="text-sm font-semibold tracking-tight">{{ heading }}</h2>
-      <p class="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-        <template v-if="focus">Asking about {{ focus }}</template>
-        <template v-else>Select a structure to give the tutor context</template>
-      </p>
+    <header
+      class="flex items-start gap-3 border-b border-[var(--color-hairline)] bg-[var(--color-surface)] px-4 py-3 sm:px-5"
+    >
+      <span
+        class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-strong)] text-[var(--color-on-accent)]"
+        aria-hidden="true"
+      >
+        <Icon name="sparkles" class="size-4.5" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <h2 class="font-display text-[1.125rem] leading-tight font-semibold tracking-[-0.01em]">
+          {{ headingText }}
+        </h2>
+        <p
+          class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[var(--color-surface-sunk)] px-2.5 py-0.5 text-[0.75rem] text-[var(--color-ink-soft)]"
+          data-context-chip
+        >
+          <span
+            class="size-1.5 shrink-0 rounded-full"
+            :class="focus ? 'bg-[var(--color-accent)]' : 'bg-[var(--color-hairline-strong)]'"
+            aria-hidden="true"
+          />
+          <span class="truncate">
+            <template v-if="contextLabel">{{
+              t('tutor.panel.asking_about', { label: contextLabel })
+            }}</template>
+            <template v-else>{{ t('tutor.panel.no_context') }}</template>
+          </span>
+        </p>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1">
+        <UiButton
+          v-if="voice.synthesisSupported"
+          variant="ghost"
+          size="sm"
+          :icon="readAloud ? 'volume' : 'volume-off'"
+          :aria-pressed="readAloud ? 'true' : 'false'"
+          :aria-label="readAloud ? t('tutor.panel.read_aloud_on') : t('tutor.panel.read_aloud_off')"
+          :title="
+            readAloud ? t('tutor.panel.read_aloud_title_on') : t('tutor.panel.read_aloud_title_off')
+          "
+          data-read-aloud
+          @click="toggleReadAloud"
+        />
+        <UiButton
+          v-if="entries.length > 0"
+          variant="ghost"
+          size="sm"
+          icon="refresh"
+          :aria-label="t('tutor.panel.new_conversation_aria')"
+          :title="t('tutor.panel.new_conversation')"
+          @click="startNewThread"
+        />
+      </div>
     </header>
 
-    <div class="flex-1 overflow-y-auto px-4 py-3">
-      <p v-if="turns.length === 0" class="text-sm text-[var(--color-ink-muted)]">
-        Ask why something is shaped the way it is, what it does, or how it connects to the rest of
-        the organ. The tutor explains how the body works — it is not a doctor and cannot answer
-        questions about your own health.
-      </p>
+    <div ref="scroller" class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+      <div v-if="entries.length === 0 && !isThinking" class="flex flex-col items-start gap-3 py-2">
+        <p class="font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink-soft)]">
+          {{ t('tutor.panel.intro') }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="starter in starters"
+            :key="starter"
+            type="button"
+            class="rounded-full border border-dashed border-[var(--color-hairline-strong)] px-3 py-1.5 text-left text-[0.8125rem] text-[var(--color-ink-soft)] transition-colors duration-[var(--duration-quick)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)] disabled:opacity-55"
+            :disabled="isThinking"
+            @click="send(starter)"
+          >
+            {{ starter }}
+          </button>
+        </div>
+      </div>
 
-      <ul v-else class="space-y-3">
-        <TutorMessage
-          v-for="turn in turns"
-          :key="turn.key"
-          :turn="turn"
-          @follow-up="(question) => ask(question)"
-        />
+      <ul class="space-y-4" :aria-label="t('tutor.panel.conversation')">
+        <template v-for="entry in entries" :key="entry.key">
+          <li
+            v-if="entry.role === 'divider'"
+            class="flex items-center gap-3 text-[0.75rem] text-[var(--color-ink-muted)]"
+            data-divider
+          >
+            <span class="h-px flex-1 bg-[var(--color-hairline)]" aria-hidden="true" />
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="crosshair" class="size-3.5" />
+              {{ entry.label }}
+            </span>
+            <span class="h-px flex-1 bg-[var(--color-hairline)]" aria-hidden="true" />
+          </li>
+          <TutorMessage
+            v-else
+            :turn="entry"
+            :animate="entry.key === latestLiveKey"
+            :reduced-motion="reducedMotion"
+            @follow-up="(question) => send(question)"
+            @revealed="scrollToEnd"
+          />
+        </template>
+
+        <li v-if="isThinking" class="flex items-center gap-3" data-typing>
+          <span
+            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)]"
+            aria-hidden="true"
+          >
+            <Icon name="bot" class="size-4" />
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-full border border-[var(--color-hairline)] bg-[var(--color-surface)] px-3.5 py-2.5"
+            aria-hidden="true"
+          >
+            <span
+              v-for="dot in 3"
+              :key="dot"
+              class="size-1.5 animate-bounce rounded-full bg-[var(--color-ink-muted)] motion-reduce:animate-none"
+              :style="{ animationDelay: `${(dot - 1) * 140}ms` }"
+            />
+          </span>
+          <span class="sr-only">{{ t('tutor.panel.thinking') }}</span>
+        </li>
       </ul>
-
-      <p v-if="isThinking" class="mt-3 text-sm text-[var(--color-ink-muted)]" aria-live="polite">
-        Thinking…
-      </p>
 
       <p
         v-if="error"
-        class="mt-3 rounded-md border border-[var(--color-danger)] px-3 py-2 text-sm text-[var(--color-danger)]"
+        class="mt-4 flex items-start gap-2 rounded-tile bg-[var(--color-danger-soft)] px-3 py-2.5 text-ui text-[var(--color-danger-ink)]"
         role="alert"
       >
+        <Icon name="alert" class="mt-0.5 size-4 shrink-0" />
         {{ error }}
       </p>
     </div>
 
-    <footer class="border-t border-[var(--color-border-subtle)] px-4 py-3">
-      <div class="mb-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="rounded-md border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs disabled:opacity-50"
-          :disabled="!canExplain || isThinking"
-          @click="explain()"
+    <footer
+      class="border-t border-[var(--color-hairline)] bg-[var(--color-surface)] px-4 py-3 sm:px-5"
+    >
+      <p
+        v-if="notice"
+        class="mb-2.5 flex items-start gap-2 rounded-tile bg-[var(--color-info-soft)] px-3 py-2 text-[0.8125rem] text-[var(--color-info-ink)]"
+        role="status"
+        data-notice
+      >
+        <Icon name="info" class="mt-0.5 size-3.5 shrink-0" />
+        {{ notice }}
+      </p>
+
+      <p
+        v-if="noVoice"
+        class="mb-2.5 flex items-start gap-2 text-[0.75rem] text-[var(--color-ink-muted)]"
+        role="status"
+        data-no-voice
+      >
+        <Icon name="volume-off" class="mt-0.5 size-3.5 shrink-0" />
+        {{ t('tutor.panel.no_voice') }}
+      </p>
+
+      <div v-if="quickActions" class="mb-2.5 flex flex-wrap gap-1.5" data-quick-actions>
+        <UiButton
+          variant="soft"
+          size="sm"
+          icon="sparkles"
+          :disabled="!hasContext || isThinking"
+          data-action="explain"
+          @click="runExplain"
         >
-          Explain this
-        </button>
-        <button
-          type="button"
-          class="rounded-md border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs disabled:opacity-50"
-          :disabled="!canExplain || isThinking"
-          @click="hint(draft.trim())"
+          {{ t('tutor.panel.explain') }}
+        </UiButton>
+        <UiButton
+          variant="soft"
+          size="sm"
+          icon="lightbulb"
+          :disabled="!hasContext || isThinking"
+          data-action="hint"
+          @click="runHint"
         >
-          Give me a hint
-        </button>
+          {{ t('tutor.panel.hint') }}
+        </UiButton>
+        <UiButton
+          v-if="showQuizMe"
+          variant="soft"
+          size="sm"
+          icon="target"
+          :loading="isStarting"
+          :disabled="isThinking"
+          data-action="quiz"
+          @click="quizMe"
+        >
+          {{ t('tutor.panel.quiz_me') }}
+        </UiButton>
       </div>
 
-      <form class="flex gap-2" @submit.prevent="submit">
-        <label class="sr-only" for="tutor-question">Ask the tutor a question</label>
-        <input
-          id="tutor-question"
-          v-model="draft"
-          type="text"
-          maxlength="500"
-          autocomplete="off"
-          placeholder="Why is its wall thicker?"
-          class="min-w-0 flex-1 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)] px-3 py-2 text-sm"
+      <form class="flex items-center gap-2" @submit.prevent="submit">
+        <label class="sr-only" :for="inputId">{{ t('tutor.panel.input_label') }}</label>
+        <div class="relative min-w-0 flex-1">
+          <input
+            :id="inputId"
+            ref="inputEl"
+            :value="inputValue"
+            type="text"
+            maxlength="500"
+            autocomplete="off"
+            :readonly="voice.isListening.value"
+            :placeholder="voice.isListening.value ? t('tutor.panel.listening') : placeholder"
+            :class="[controlClasses(false), 'h-10 px-3.5']"
+            @input="onInput"
+          />
+        </div>
+        <UiButton
+          v-if="voice.recognitionSupported"
+          :variant="voice.isListening.value ? 'primary' : 'secondary'"
+          :icon="voice.isListening.value ? 'mic-off' : 'mic'"
+          :aria-pressed="voice.isListening.value ? 'true' : 'false'"
+          :aria-label="
+            voice.isListening.value ? t('tutor.panel.mic_stop') : t('tutor.panel.mic_start')
+          "
+          :disabled="isThinking"
+          data-mic
+          @click="toggleMic"
         />
-        <button
+        <UiButton
           type="submit"
-          class="rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-[var(--color-accent-ink)] disabled:opacity-50"
+          icon="send"
+          :aria-label="t('tutor.panel.send')"
           :disabled="!canSend"
-        >
-          Ask
-        </button>
+        />
       </form>
+
+      <p
+        v-if="voice.isListening.value || voice.listenError.value"
+        class="mt-2 text-[0.75rem]"
+        :class="
+          voice.listenError.value
+            ? 'text-[var(--color-danger-ink)]'
+            : 'text-[var(--color-ink-muted)]'
+        "
+        aria-live="polite"
+      >
+        {{ voice.listenError.value ?? t('tutor.panel.listening_hint') }}
+      </p>
     </footer>
   </section>
 </template>

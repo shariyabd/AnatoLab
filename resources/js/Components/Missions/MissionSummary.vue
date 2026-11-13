@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { UiCard, UiProgressRing } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
 import type { MissionOutcome } from '@/types/missions'
 
 /**
@@ -19,6 +22,8 @@ const props = defineProps<{
   maxScore: number
 }>()
 
+const { t, n } = useI18n()
+
 const percent = computed(() =>
   props.maxScore === 0 ? 0 : Math.round((props.outcome.score / props.maxScore) * 100),
 )
@@ -29,45 +34,60 @@ const percent = computed(() =>
     role="status": an outcome confirmation, announced when the reader reaches a
     natural break. "alert" would interrupt mid-sentence.
   -->
-  <section
+  <UiCard
     role="status"
-    class="rounded-lg border-2 bg-[var(--color-surface-raised)] px-4 py-3"
-    :class="
-      outcome.completed ? 'border-[var(--color-success)]' : 'border-[var(--color-border-subtle)]'
-    "
+    padding="md"
+    :tone="outcome.completed ? 'accent' : 'surface'"
+    class="relative overflow-hidden motion-safe:[animation:atelier-pop-in_var(--duration-slow)_var(--ease-atelier)_both]"
   >
-    <p
-      class="text-sm font-semibold"
-      :class="outcome.completed ? 'text-[var(--color-success)]' : 'text-[var(--color-ink)]'"
-    >
-      <template v-if="outcome.completed">Mission complete</template>
-      <template v-else>Run recorded</template>
-    </p>
+    <div class="flex items-center gap-4">
+      <UiProgressRing
+        :value="outcome.score"
+        :max="Math.max(maxScore, 1)"
+        :size="76"
+        :stroke="7"
+        :tone="outcome.completed ? 'success' : percent >= 50 ? 'accent' : 'warning'"
+        :show-value="false"
+        :label="t('missions.summary.score_label')"
+      >
+        <Icon
+          v-if="outcome.completed"
+          name="trophy"
+          class="size-7 text-[var(--color-success-ink)] motion-safe:[animation:atelier-pop-in_var(--duration-slow)_var(--ease-atelier)_both]"
+        />
+        <span v-else class="text-[0.9375rem] font-semibold tabular-nums">{{
+          n(percent / 100, { style: 'percent' })
+        }}</span>
+      </UiProgressRing>
 
-    <p class="mt-1 text-2xl font-semibold tabular-nums">
-      {{ outcome.score
-      }}<span class="text-base text-[var(--color-ink-muted)]">/{{ maxScore }}</span>
-    </p>
-
-    <div
-      class="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-border-subtle)]"
-      role="progressbar"
-      :aria-valuenow="percent"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-label="Score"
-    >
-      <div
-        class="h-full rounded-full bg-[var(--color-accent)]"
-        :style="{ width: `${String(percent)}%` }"
-      />
+      <div class="min-w-0">
+        <p
+          class="font-display text-[1.375rem] leading-tight font-semibold"
+          :class="outcome.completed ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink)]'"
+        >
+          <template v-if="outcome.completed">{{ t('missions.summary.complete') }}</template>
+          <template v-else>{{ t('missions.summary.recorded') }}</template>
+        </p>
+        <p class="mt-1 font-display text-[1.75rem] leading-none font-semibold tabular-nums">
+          {{ n(outcome.score)
+          }}<span class="text-[1rem] text-[var(--color-ink-muted)]">{{
+            t('missions.summary.score_of', { max: maxScore })
+          }}</span>
+        </p>
+      </div>
     </div>
 
-    <p class="mt-2 text-sm leading-relaxed">{{ outcome.feedback }}</p>
-
-    <p class="mt-1 text-xs text-[var(--color-ink-muted)]">
-      {{ outcome.correctCount }} of {{ outcome.perStep.length }} steps correct. Pick a step below to
-      walk back through it.
+    <p class="mt-4 font-body text-body leading-relaxed text-[var(--color-ink)]">
+      {{ outcome.feedback }}
     </p>
-  </section>
+
+    <p class="mt-1 text-[0.8125rem] text-[var(--color-ink-soft)]">
+      {{
+        t('missions.summary.steps_correct', {
+          correct: outcome.correctCount,
+          total: outcome.perStep.length,
+        })
+      }}
+    </p>
+  </UiCard>
 </template>

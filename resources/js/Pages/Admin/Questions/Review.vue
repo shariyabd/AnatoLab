@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
 import AdminPage from '@/Components/Admin/AdminPage.vue'
+import AdminPagination from '@/Components/Admin/AdminPagination.vue'
+import { UiBadge, UiButton, UiCard, UiEmptyState } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
 import type { AdminQuestion, Paginated } from '@/types/admin'
 
 /**
@@ -15,99 +20,165 @@ import type { AdminQuestion, Paginated } from '@/types/admin'
  * admin area implies the field would be asserting authorization it did not
  * check (invariant 4, docs/architecture.md §14).
  *
+ * Handover 18 adds who a question was generated for: the Quizmaster agent
+ * writes practice questions for one student and stamps them, and
+ * AdminQuestionResource resolves that to `generatedFor`.
+ *
  * Approving is a POST to `questions.publish`, the only path a question takes to
  * `published`.
  */
-defineProps<{ questions: Paginated<AdminQuestion> }>()
-
-function approve(question: AdminQuestion): void {
-  router.post(`/admin/questions/${question.id}/publish`, {}, { preserveScroll: true })
+type ReviewQuestion = AdminQuestion & {
+  /** Present from handover 18: the student an AI practice question was written for. */
+  readonly generatedFor?: { readonly id: string; readonly name: string } | null
 }
 
-function sendBackToDraft(question: AdminQuestion): void {
+defineProps<{ questions: Paginated<ReviewQuestion> }>()
+
+const { t } = useI18n()
+
+const pending = ref<string | null>(null)
+
+function approve(question: ReviewQuestion): void {
+  pending.value = question.id
+  router.post(
+    `/admin/questions/${question.id}/publish`,
+    {},
+    { preserveScroll: true, onFinish: () => (pending.value = null) },
+  )
+}
+
+function sendBackToDraft(question: ReviewQuestion): void {
+  pending.value = question.id
   router.patch(
     `/admin/questions/${question.id}/status`,
     { status: 'draft' },
-    { preserveScroll: true },
+    { preserveScroll: true, onFinish: () => (pending.value = null) },
   )
 }
 </script>
 
 <template>
-  <AdminPage
-    title="AI review queue"
-    description="Generated questions cannot reach a student until someone here approves them."
-  >
-    <p v-if="questions.data.length === 0" class="text-sm text-[var(--color-ink-muted)]">
-      Nothing is waiting for review.
-    </p>
+  <AdminPage :title="t('admin.review.title')" :description="t('admin.review.description')">
+    <template #actions>
+      <UiBadge v-if="questions.meta.total > 0" tone="warning" icon="clock">
+        {{ t('admin.review.waiting', { count: questions.meta.total }) }}
+      </UiBadge>
+    </template>
 
-    <ul class="space-y-4">
-      <li
-        v-for="question in questions.data"
-        :key="question.id"
-        class="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] p-4"
+    <UiCard v-if="questions.data.length === 0">
+      <UiEmptyState
+        icon="check-circle"
+        :title="t('admin.review.empty_title')"
+        :description="t('admin.review.empty_description')"
       >
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <p class="font-medium">{{ question.question }}</p>
-            <p class="mt-1 text-xs text-[var(--color-ink-muted)]">
-              {{ question.typeLabel }} · difficulty {{ question.difficulty }}
-              <template v-if="question.organ"> · {{ question.organ.name }}</template>
-            </p>
+        <template #actions>
+          <UiButton href="/admin/questions" variant="secondary">
+            {{ t('admin.review.back_to_bank') }}
+          </UiButton>
+        </template>
+      </UiEmptyState>
+    </UiCard>
+
+    <ul v-else class="space-y-4">
+      <li v-for="question in questions.data" :key="question.id">
+        <UiCard padding="lg">
+          <div class="flex flex-wrap items-center gap-2">
+            <UiBadge v-if="question.generatedByAi" tone="info" icon="sparkles" size="sm">
+              {{ t('admin.common.ai_generated') }}
+            </UiBadge>
+            <UiBadge
+              v-if="question.generatedFor"
+              tone="accent"
+              icon="user"
+              size="sm"
+              data-testid="generated-for"
+            >
+              {{ t('admin.review.practice_for', { name: question.generatedFor.name }) }}
+            </UiBadge>
+            <UiBadge size="sm">{{ question.typeLabel }}</UiBadge>
+            <UiBadge size="sm">
+              {{ t('admin.review.difficulty', { level: question.difficulty }) }}
+            </UiBadge>
+            <UiBadge v-if="question.organ" size="sm" icon="cube">{{ question.organ.name }}</UiBadge>
           </div>
-          <span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700">
-            AI generated
-          </span>
-        </div>
 
-        <!--
-          The answer key. Absent — not null — when the policy denied it, so
-          `v-if` is checking authorization, not emptiness.
-        -->
-        <div v-if="question.options !== undefined" class="mt-3">
-          <p class="text-xs font-medium text-[var(--color-ink-muted)]">Options</p>
-          <ul class="mt-1 space-y-1 text-sm">
-            <li v-for="option in question.options" :key="option.id" class="flex gap-2">
-              <span :class="option.isCorrect ? 'font-medium text-emerald-600' : ''">
-                {{ option.label }}. {{ option.value }}
-                <template v-if="option.isCorrect"> ✓ correct</template>
-              </span>
-            </li>
-          </ul>
-        </div>
+          <p class="mt-4 font-display text-[1.25rem] leading-snug font-semibold">
+            {{ question.question }}
+          </p>
 
-        <p v-if="question.correctStructureName" class="mt-3 text-sm text-emerald-600">
-          Answer: {{ question.correctStructureName }}
-        </p>
+          <!--
+            The answer key. Absent — not null — when the policy denied it, so
+            `v-if` is checking authorization, not emptiness.
+          -->
+          <div v-if="question.options !== undefined" class="mt-4">
+            <p class="text-label uppercase text-[var(--color-ink-soft)]">
+              {{ t('admin.review.options') }}
+            </p>
+            <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+              <li
+                v-for="option in question.options"
+                :key="option.id"
+                class="flex items-start gap-2 rounded-tile border px-3 py-2 text-ui"
+                :class="
+                  option.isCorrect
+                    ? 'border-transparent bg-[var(--color-success-soft)] font-medium text-[var(--color-success-ink)]'
+                    : 'border-[var(--color-hairline)] text-[var(--color-ink-soft)]'
+                "
+              >
+                <!-- `label` is the text the student reads; `value` is its key. -->
+                <span class="flex-1">{{ option.label }}</span>
+                <span v-if="option.isCorrect" class="inline-flex items-center gap-1">
+                  <Icon name="check" class="size-4" />
+                  {{ t('admin.review.correct') }}
+                </span>
+              </li>
+            </ul>
+          </div>
 
-        <p v-if="question.explanation" class="mt-3 text-sm text-[var(--color-ink-muted)]">
-          {{ question.explanation }}
-        </p>
-
-        <div class="mt-4 flex gap-2">
-          <button
-            type="button"
-            class="rounded-md bg-[var(--color-accent)] px-3 py-1.5 text-sm font-medium text-white"
-            @click="approve(question)"
+          <p
+            v-if="question.correctStructureName"
+            class="mt-4 inline-flex items-center gap-2 rounded-tile bg-[var(--color-success-soft)] px-3 py-2 text-ui font-medium text-[var(--color-success-ink)]"
           >
-            Approve and publish
-          </button>
-          <a
-            :href="`/admin/questions/${question.id}/edit`"
-            class="rounded-md border border-[var(--color-border-subtle)] px-3 py-1.5 text-sm"
+            <Icon name="crosshair" class="size-4" />
+            {{ t('admin.review.answer', { name: question.correctStructureName }) }}
+          </p>
+
+          <p
+            v-if="question.explanation"
+            class="mt-4 border-l-2 border-[var(--color-hairline-strong)] pl-3 text-ui text-[var(--color-ink-soft)]"
           >
-            Edit first
-          </a>
-          <button
-            type="button"
-            class="rounded-md border border-[var(--color-border-subtle)] px-3 py-1.5 text-sm"
-            @click="sendBackToDraft(question)"
-          >
-            Send back to draft
-          </button>
-        </div>
+            {{ question.explanation }}
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-2">
+            <UiButton
+              icon="check"
+              sound="correct"
+              :loading="pending === question.id"
+              @click="approve(question)"
+            >
+              {{ t('admin.review.approve') }}
+            </UiButton>
+            <UiButton
+              :href="`/admin/questions/${question.id}/edit`"
+              variant="secondary"
+              icon="edit"
+            >
+              {{ t('admin.review.edit_first') }}
+            </UiButton>
+            <UiButton
+              variant="ghost"
+              icon="undo"
+              :disabled="pending === question.id"
+              @click="sendBackToDraft(question)"
+            >
+              {{ t('admin.review.send_back') }}
+            </UiButton>
+          </div>
+        </UiCard>
       </li>
     </ul>
+
+    <AdminPagination :page="questions" />
   </AdminPage>
 </template>

@@ -28,6 +28,9 @@ final readonly class TutorRequestData
      * @param  int|null  $structureId  what is selected, if anything
      * @param  int|null  $conversationId  thread to continue; ownership is checked
      *                                    in the service, never trusted from here
+     * @param  int|null  $questionId  the quiz question a hint is for. Only its
+     *                                stem and option labels ever reach a prompt;
+     *                                visibility is checked in the service
      */
     public function __construct(
         public TutorTask $task,
@@ -35,6 +38,7 @@ final readonly class TutorRequestData
         public ?string $organSlug = null,
         public ?int $structureId = null,
         public ?int $conversationId = null,
+        public ?int $questionId = null,
     ) {}
 
     /**
@@ -48,6 +52,13 @@ final readonly class TutorRequestData
             organSlug: isset($validated['organSlug']) ? (string) $validated['organSlug'] : null,
             structureId: isset($validated['structureId']) ? (int) $validated['structureId'] : null,
             conversationId: isset($validated['conversationId']) ? (int) $validated['conversationId'] : null,
+            // Handover 18 C3 names the field `question_id`; the tutor's other
+            // fields are camelCase, so both spellings are accepted.
+            questionId: match (true) {
+                isset($validated['questionId']) => (int) $validated['questionId'],
+                isset($validated['question_id']) => (int) $validated['question_id'],
+                default => null,
+            },
         );
     }
 }

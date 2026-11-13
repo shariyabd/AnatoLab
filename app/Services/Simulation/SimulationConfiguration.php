@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Simulation;
 
+use App\Support\I18n\Phrase;
 use InvalidArgumentException;
 
 /**
@@ -57,10 +58,11 @@ final readonly class SimulationConfiguration
 
     /**
      * @param  array<string, mixed>  $raw
+     * @param  string  $locale  only for the default baseline label, when the author wrote none
      *
      * @throws InvalidArgumentException
      */
-    public static function fromArray(array $raw): self
+    public static function fromArray(array $raw, string $locale = 'en'): self
     {
         $initialState = self::initialState($raw['initial_state'] ?? null);
         $variables = self::variables($initialState, $raw['variables'] ?? null);
@@ -84,7 +86,7 @@ final readonly class SimulationConfiguration
             actions: $actions,
             thresholds: $thresholds,
             explanations: self::explanations($raw['explanations'] ?? null),
-            baselineLabel: self::baselineLabel($raw['baseline_label'] ?? null),
+            baselineLabel: self::baselineLabel($raw['baseline_label'] ?? null, $locale),
         );
     }
 
@@ -292,8 +294,10 @@ final readonly class SimulationConfiguration
     /**
      * @param  mixed  $raw
      */
-    private static function baselineLabel($raw): string
+    private static function baselineLabel($raw, string $locale): string
     {
-        return is_string($raw) && trim($raw) !== '' ? trim($raw) : 'Working normally';
+        return is_string($raw) && trim($raw) !== ''
+            ? trim($raw)
+            : Phrase::get('simulation.baseline_label', [], $locale);
     }
 }

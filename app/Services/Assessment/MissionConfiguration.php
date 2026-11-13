@@ -6,6 +6,7 @@ namespace App\Services\Assessment;
 
 use App\Enums\MissionStepOutcome;
 use App\Models\Mission;
+use App\Support\I18n\LocalizedJson;
 
 /**
  * `missions.configuration`, parsed — the steps and the scoring table.
@@ -45,9 +46,15 @@ final readonly class MissionConfiguration
         public int $wrongPoints = self::DEFAULT_WRONG,
     ) {}
 
-    public static function fromMission(Mission $mission): self
+    /**
+     * Prompts, hints and explanations come from the locale's translation;
+     * targets and scoring always from the English row (handover 19, C3), so a
+     * translation can never move a step's answer.
+     */
+    public static function fromMission(Mission $mission, string $locale = 'en'): self
     {
-        $configuration = $mission->configuration;
+        $localised = LocalizedJson::field($mission, 'configuration', $locale);
+        $configuration = is_array($localised) ? $localised : [];
 
         /** @var array<array-key, mixed> $rawSteps */
         $rawSteps = is_array($configuration['steps'] ?? null) ? $configuration['steps'] : [];

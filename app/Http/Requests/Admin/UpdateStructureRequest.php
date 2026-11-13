@@ -38,7 +38,16 @@ final class UpdateStructureRequest extends AdminRequest
             'location' => ['nullable', 'string', 'max:255'],
             'difficulty' => ['required', 'integer', 'between:1,5'],
             'marker_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            ...TranslationRules::for(AnatomicalStructure::class),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [...parent::attributes(), ...TranslationRules::attributes(AnatomicalStructure::class)];
     }
 
     public function withValidator(Validator $validator): void

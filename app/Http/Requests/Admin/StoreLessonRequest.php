@@ -33,7 +33,16 @@ final class StoreLessonRequest extends AdminRequest
             'organ_id' => ['required', 'integer', 'exists:organs,id'],
             'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9-]+$/', 'unique:lessons,slug'],
             ...self::sharedRules(),
+            ...TranslationRules::for(Lesson::class),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [...parent::attributes(), ...TranslationRules::attributes(Lesson::class)];
     }
 
     /**

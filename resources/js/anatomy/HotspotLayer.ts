@@ -39,6 +39,7 @@ import {
   Texture,
   Vector3,
   type Camera,
+  type Plane,
   type Object3D,
   type PerspectiveCamera,
 } from 'three'
@@ -96,6 +97,21 @@ const PICKABLE_OPACITY = 0.35
 
 const FLASH_MS = 900
 
+/**
+ * The selection pulse: one ring that grows out of the dot and fades, once.
+ *
+ * Kept just under the activation ease so selecting something never keeps the
+ * loop awake longer than the scale-in already does. Like the ease it is a
+ * one-shot — a looping ring would spend the render-on-demand budget on
+ * decoration (docs/architecture.md §15.1) — and reduced motion skips it
+ * entirely: the colour and size change already say "selected".
+ */
+const PULSE_MS = 440
+/** Ring size as a multiple of the dot quad, at the start and end of the pulse. */
+const PULSE_SCALE_FROM = 1.3
+const PULSE_SCALE_TO = 2.6
+const PULSE_OPACITY = 0.7
+
 type MarkerMesh = Mesh<PlaneGeometry, MeshBasicMaterial>
 
 interface Marker {
@@ -120,6 +136,13 @@ export interface HotspotScreenPosition {
   /** False when the marker is behind the camera or on the far side of the organ. */
   readonly visible: boolean
 }
+
+/**
+ * Receives one marker's screen state. `opacity` is the occlusion fade the dot
+ * itself is drawn with, and 0 for a marker that is hidden, clipped away by the
+ * section plane, or behind the camera.
+ */
+export type ScreenStateVisitor = (index: number, x: number, y: number, opacity: number) => void
 
 export interface HotspotLayerOptions {
   /** Suppresses the idle pulse and shortens the flash. */
@@ -150,10 +173,28 @@ export class HotspotLayer {
   readonly #haloTexture: Texture | null
   #indexList: HTMLUListElement | null = null
   #indexContainer: HTMLElement | null = null
+  /** The accessible name of the index; the host localises it (the library never does). */
+  #indexLabel = 'Structures in this model'
   #selectedId: StructureId | null = null
   #highlightedId: StructureId | null = null
   #soloId: StructureId | null = null
+  /** Structures the student has hidden. Cleared with the markers. */
+  readonly #hidden = new Set<StructureId>()
+  /**
+   * The viewer's section plane while a cut is active. Held by reference: the
+   * viewer moves it in place, and the next `update()` sees the move.
+   */
+  #clipPlane: Plane | null = null
   #interactive = true
+  /** Shared by every selection; parented to whichever dot is pulsing. */
+  readonly #pulse: MarkerMesh
+  readonly #pulseTexture: Texture | null
+  #pulseId: StructureId | null = null
+  #pulseSince = 0
+  // Per-frame scratch, so `update()` and `forEachScreenState()` allocate nothing.
+  readonly #cameraPosition = new Vector3()
+  readonly #toCamera = new Vector3()
+  readonly #projected = new Vector3()
   /**
    * Zero by default. An idle pulse would mean every frame is a changed frame,
    * which defeats the render-on-demand loop the whole viewer is built around
@@ -172,6 +213,10 @@ export class HotspotLayer {
     this.group.renderOrder = 10
     this.#dotTexture = createDotTexture()
     this.#haloTexture = createHaloTexture()
+    this.#pulseTexture = createRingTexture()
+    this.#pulse = this.#createMarkerMesh(this.#pulseTexture, new Color(MARKER_ACTIVE))
+    this.#pulse.renderOrder = 12
+    this.#pulse.visible = false
   }
 
   get structures(): readonly StructureDto[] {
@@ -236,15 +281,55 @@ export class HotspotLayer {
     this.#rebuildIndex()
   }
 
+  /** Renames the structure index, e.g. when the host's language changes. */
+  setIndexLabel(label: string): void {
+    this.#indexLabel = label
+    this.#indexList?.setAttribute('aria-label', label)
+  }
+
   setInteractive(interactive: boolean): void {
     this.#interactive = interactive
-    for (const marker of this.#markers.values()) {
-      marker.dot.visible = interactive
-      marker.halo.visible = interactive
+    this.#syncVisibility()
+  }
+
+  /**
+   * Hides or shows one structure's marker. A hidden marker is not drawn, not
+   * pickable, and reports itself invisible to `screenPosition`, so nothing
+   * anchored to it — the callout, a label — can point at empty space.
+   */
+  setHidden(id: StructureId, hidden: boolean): void {
+    if (!this.#markers.has(id)) return
+    if (hidden) {
+      this.#hidden.add(id)
+    } else {
+      this.#hidden.delete(id)
     }
+    this.#syncVisibility()
+  }
+
+  get hiddenIds(): readonly StructureId[] {
+    return [...this.#hidden]
+  }
+
+  /**
+   * The active section plane, or null. Markers on the clipped side are hidden:
+   * a dot floating over geometry the cut has removed is labelling nothing.
+   */
+  setClipPlane(plane: Plane | null): void {
+    this.#clipPlane = plane
+    this.#syncVisibility()
   }
 
   setSelected(id: StructureId | null): void {
+    if (
+      id !== null &&
+      id !== this.#selectedId &&
+      this.#options.reducedMotion !== true &&
+      this.#markers.has(id)
+    ) {
+      this.#pulseId = id
+      this.#pulseSince = now()
+    }
     this.#selectedId = id
     this.#stampActive()
     this.#syncIndexPressedState()
@@ -288,6 +373,8 @@ export class HotspotLayer {
     if (this.#pulseRate > 0 && this.#options.reducedMotion !== true) return this.#markers.size > 0
 
     const current = now()
+    if (this.#pulseSince > 0 && current - this.#pulseSince < PULSE_MS) return true
+
     const easing = this.#options.reducedMotion !== true
 
     for (const marker of this.#markers.values()) {
@@ -310,14 +397,25 @@ export class HotspotLayer {
     if (this.#markers.size === 0) return
 
     const current = now()
-    const cameraPosition = camera.getWorldPosition(new Vector3())
-    const toCamera = new Vector3()
+    const cameraPosition = camera.getWorldPosition(this.#cameraPosition)
+    const toCamera = this.#toCamera
     // World units per unit of screen height, at one unit of distance. Multiplying
     // by the marker's own distance is what keeps it the same size on screen
     // however far the camera dollies.
     const unitsPerScreenHeight = 2 * Math.tan((camera.fov * Math.PI) / 360)
 
     for (const marker of this.#markers.values()) {
+      const shown = this.#isShown(marker)
+      marker.dot.visible = shown
+      marker.halo.visible = shown
+      if (!shown) {
+        // Zero, not merely invisible: opacity is what picking and
+        // `screenPosition` read, so this is what makes a hidden marker inert.
+        marker.dot.material.opacity = 0
+        marker.halo.material.opacity = 0
+        continue
+      }
+
       toCamera.subVectors(cameraPosition, marker.position).normalize()
       const facing = marker.normal.dot(toCamera)
 
@@ -360,6 +458,98 @@ export class HotspotLayer {
       marker.halo.material.opacity = opacity
       marker.halo.scale.setScalar(scale * HALO_RATIO * screenUnit)
       marker.halo.quaternion.copy(camera.quaternion)
+    }
+
+    this.#updatePulse(current)
+  }
+
+  /**
+   * Every marker's screen position and occlusion fade, in attach order, handed
+   * to `visit` one at a time.
+   *
+   * A visitor rather than a returned array so the label layer can run this every
+   * drawn frame without allocating: it owns its slots and fills them in place.
+   */
+  forEachScreenState(
+    camera: Camera,
+    width: number,
+    height: number,
+    visit: ScreenStateVisitor,
+  ): void {
+    const projected = this.#projected
+    let index = 0
+
+    for (const marker of this.#markers.values()) {
+      projected.copy(marker.position).project(camera)
+      const inFront = projected.z <= 1
+      visit(
+        index,
+        ((projected.x + 1) / 2) * width,
+        ((1 - projected.y) / 2) * height,
+        inFront && marker.dot.visible ? marker.dot.material.opacity : 0,
+      )
+      index += 1
+    }
+  }
+
+  /**
+   * The one-shot selection ring.
+   *
+   * Parented to the selected dot so it inherits the dot's billboard rotation
+   * and its constant on-screen size for free; its own scale is relative to the
+   * dot's, which is also why the ring grows with the activation ease.
+   */
+  #updatePulse(current: number): void {
+    const pulse = this.#pulse
+    if (this.#pulseSince === 0) {
+      pulse.visible = false
+      return
+    }
+
+    const marker = this.#pulseId === null ? undefined : this.#markers.get(this.#pulseId)
+    const progress = (current - this.#pulseSince) / PULSE_MS
+
+    if (marker === undefined || progress >= 1 || !marker.dot.visible) {
+      this.#pulseSince = 0
+      this.#pulseId = null
+      pulse.visible = false
+      pulse.removeFromParent()
+      return
+    }
+
+    if (pulse.parent !== marker.dot) marker.dot.add(pulse)
+
+    const eased = easeOutCubic(Math.max(0, progress))
+    pulse.visible = true
+    pulse.scale.setScalar(PULSE_SCALE_FROM + (PULSE_SCALE_TO - PULSE_SCALE_FROM) * eased)
+    pulse.material.opacity = PULSE_OPACITY * (1 - eased) * marker.dot.material.opacity
+  }
+
+  #isShown(marker: Marker): boolean {
+    if (!this.#interactive) return false
+    if (this.#hidden.has(marker.structure.id)) return false
+    // three clips where the signed distance is negative; so does this.
+    if (this.#clipPlane !== null && this.#clipPlane.distanceToPoint(marker.position) < 0) {
+      return false
+    }
+    return true
+  }
+
+  /**
+   * Applies visibility now rather than on the next frame, so a pick or a
+   * callout query that lands in between cannot reach a marker that was just
+   * hidden. A marker that became visible gets its real opacity on the next
+   * `update()`.
+   */
+  #syncVisibility(): void {
+    for (const marker of this.#markers.values()) {
+      const shown = this.#isShown(marker)
+      marker.dot.visible = shown
+      marker.halo.visible = shown
+      if (!shown) {
+        marker.dot.material.opacity = 0
+        marker.halo.material.opacity = 0
+      }
     }
   }
 
@@ -420,9 +610,10 @@ export class HotspotLayer {
     let best: StructureDto | null = null
     let bestDistance = radius * radius
     let bestDepth = Number.POSITIVE_INFINITY
-    const projected = new Vector3()
+    const projected = this.#projected
 
     for (const marker of this.#markers.values()) {
+      if (!marker.dot.visible) continue
       if (marker.dot.material.opacity < PICKABLE_OPACITY) continue
 
       projected.copy(marker.position).project(camera)
@@ -461,7 +652,8 @@ export class HotspotLayer {
     return {
       x: ((projected.x + 1) / 2) * width,
       y: ((1 - projected.y) / 2) * height,
-      visible: projected.z <= 1 && marker.dot.material.opacity >= PICKABLE_OPACITY,
+      visible:
+        projected.z <= 1 && marker.dot.visible && marker.dot.material.opacity >= PICKABLE_OPACITY,
     }
   }
 
@@ -472,6 +664,11 @@ export class HotspotLayer {
   }
 
   clear(): void {
+    this.#pulse.removeFromParent()
+    this.#pulse.visible = false
+    this.#pulseSince = 0
+    this.#pulseId = null
+
     for (const marker of this.#markers.values()) {
       this.group.remove(marker.dot, marker.halo)
       // `material.dispose()`, not `disposeMaterial()`: the maps are shared across
@@ -481,6 +678,7 @@ export class HotspotLayer {
       marker.halo.material.dispose()
     }
     this.#markers.clear()
+    this.#hidden.clear()
     this.#selectedId = null
     this.#highlightedId = null
     this.#soloId = null
@@ -494,9 +692,11 @@ export class HotspotLayer {
     this.clear()
     // The shared quad and marker textures outlive individual organs, so they are
     // freed here rather than in clear().
+    this.#pulse.material.dispose()
     this.#quad.dispose()
     this.#dotTexture?.dispose()
     this.#haloTexture?.dispose()
+    this.#pulseTexture?.dispose()
     this.#indexList?.remove()
     this.#indexList = null
     this.#indexContainer = null
@@ -535,7 +735,7 @@ export class HotspotLayer {
 
     const list = container.ownerDocument.createElement('ul')
     list.className = 'hotspot-index'
-    list.setAttribute('aria-label', 'Structures in this model')
+    list.setAttribute('aria-label', this.#indexLabel)
 
     for (const marker of this.#markers.values()) {
       const item = container.ownerDocument.createElement('li')
@@ -794,6 +994,25 @@ function createHaloTexture(): Texture | null {
   context.lineWidth = RING_WIDTH
   context.beginPath()
   context.arc(TEXTURE_CENTRE, TEXTURE_CENTRE, RING_RADIUS, 0, Math.PI * 2)
+  context.stroke()
+
+  return canvasToTexture(context)
+}
+
+/**
+ * The selection pulse: a thin white ring at the dot's own radius, tinted with
+ * the active colour at runtime. The dot quad's scale grows it outward.
+ */
+const PULSE_RING_WIDTH = 3
+
+function createRingTexture(): Texture | null {
+  const context = createCanvasContext(TEXTURE_SIZE)
+  if (context === null) return null
+
+  context.strokeStyle = 'rgba(255,255,255,1)'
+  context.lineWidth = PULSE_RING_WIDTH
+  context.beginPath()
+  context.arc(TEXTURE_CENTRE, TEXTURE_CENTRE, DOT_RADIUS, 0, Math.PI * 2)
   context.stroke()
 
   return canvasToTexture(context)

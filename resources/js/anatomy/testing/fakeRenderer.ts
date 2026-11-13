@@ -51,6 +51,8 @@ export class FakeWebGLRenderer {
   contextLost = false
   disposed = false
   scene: Scene | null = null
+  /** The camera of the last draw, so a test can measure where it ended up. */
+  camera: Camera | null = null
 
   readonly #geometries = new Set<BufferGeometry>()
   readonly #textures = new Set<Texture>()
@@ -65,11 +67,12 @@ export class FakeWebGLRenderer {
   setViewport(): void {}
   clear(): void {}
 
-  render(scene: Scene, _camera: Camera): void {
+  render(scene: Scene, camera: Camera): void {
     // Kept so a test can inspect what the viewer actually put in front of the
     // camera — the scene graph is private to the viewer, and asserting on it
     // through the thing that draws it is the only honest way in.
     this.scene = scene
+    this.camera = camera
     this.info.render.calls += 1
     this.#registerTexture(scene.environment)
     scene.traverse((object) => this.#registerObject(object))

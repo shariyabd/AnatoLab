@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Assessment\AttemptData;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\App;
 
 /**
  * What a student may state about their own answer.
@@ -61,7 +62,7 @@ final class RecordAttemptRequest extends FormRequest
 
     public function toData(): AttemptData
     {
-        return AttemptData::fromValidated($this->validated());
+        return AttemptData::fromValidated($this->validated(), App::getLocale());
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Progress;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Services\Progress\ProgressSummary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,11 +23,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProgressSummaryResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         $gamification = $this->resource->gamification;
 
         return [

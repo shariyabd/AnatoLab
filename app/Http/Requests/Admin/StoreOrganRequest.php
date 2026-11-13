@@ -43,6 +43,15 @@ final class StoreOrganRequest extends AdminRequest
             // Absent means draft: the migration default. Content is invisible
             // until someone publishes it deliberately (docs/architecture.md §6).
             'status' => ['sometimes', Rule::enum(OrganStatus::class)],
+            ...TranslationRules::for(Organ::class),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [...parent::attributes(), ...TranslationRules::attributes(Organ::class)];
     }
 }

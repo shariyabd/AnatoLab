@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Progress;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Services\Progress\SystemMastery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,15 +24,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class SystemMasteryResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->resource->system->getKey(),
             'slug' => $this->resource->system->slug,
-            'name' => $this->resource->system->name,
+            'name' => $this->resource->system->translated('name'),
             'score' => $this->resource->score,
             'attempts' => $this->resource->attempts,
             'correctAttempts' => $this->resource->correctAttempts,

@@ -26,6 +26,8 @@ export interface LessonProgressDto {
   readonly status: LessonProgressStatus
   readonly progressPercent: number
   readonly completedAt: string | null
+  /** When the student last moved through the lesson; drives "continue where you left off". */
+  readonly updatedAt?: string | null
 }
 
 // ------------------------------------------------------------ step payloads
@@ -51,16 +53,41 @@ export interface ActivityPayload {
   readonly structures: readonly string[]
 }
 
+/** One choice in a knowledge check: an id to send back and a label to show. Nothing else. */
+export interface KnowledgeCheckOption {
+  readonly id: string
+  readonly label: string
+}
+
 /**
- * A slot for one of F07's questions.
+ * A graded multiple-choice question inside a lesson.
  *
- * Carries a prompt and a stable reference and never an answer — this lane owns
- * the step's placement in the sequence, not the question (invariant 4,
- * docs/handovers/06-lessons.md).
+ * Rebuilt server-side by `LessonResource`, never passed through: the options
+ * are ids and labels only, so nothing on this object says which one is right
+ * (invariant 4). An empty `options` list means no graded question is bound to
+ * the step, and it renders as an ungraded self-check.
  */
 export interface KnowledgeCheckPayload {
   readonly prompt: string
   readonly reference: string
+  readonly options: readonly KnowledgeCheckOption[]
+}
+
+/**
+ * The server's verdict on one knowledge-check answer, from
+ * `POST /api/v1/lessons/{lesson}/steps/{step}/check`. Arrives only after the
+ * answer was recorded as an attempt.
+ */
+export interface KnowledgeCheckVerdict {
+  readonly wasCorrect: boolean
+  readonly correctLabel: string
+  readonly explanation: string | null
+}
+
+/** One answered knowledge check, as the lesson page remembers it between steps. */
+export interface KnowledgeCheckAnswer {
+  readonly optionId: string
+  readonly verdict: KnowledgeCheckVerdict
 }
 
 export interface ReflectionPayload {
@@ -99,6 +126,8 @@ export interface LessonOrganSummary {
   readonly slug: string
   readonly name: string
   readonly accentColor: string
+  /** Absolute URL of the organ's transparent thumbnail, or null until one is rendered. */
+  readonly thumbnailUrl?: string | null
   readonly bodySystem: { readonly slug: string; readonly name: string } | null
 }
 

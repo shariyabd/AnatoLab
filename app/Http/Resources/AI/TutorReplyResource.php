@@ -48,6 +48,9 @@ final class TutorReplyResource extends JsonResource
             ),
             'sourceNote' => $this->resource->sourceNote,
             'conversationId' => $this->resource->conversationId,
+            // Additive (handover 18 C3): 'ai' when a model wrote the answer,
+            // 'offline' when it was composed from the course database.
+            'source' => $this->resource->source,
         ];
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\I18n\Locale;
+use App\Support\I18n\TranslationCatalog;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -19,6 +21,8 @@ final class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
+    public function __construct(private readonly TranslationCatalog $catalog) {}
+
     public function version(Request $request): ?string
     {
         return parent::version($request);
@@ -30,6 +34,10 @@ final class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+
+        // SetLocale runs first in the web group and has already chosen this.
+        $locale = Locale::fromLoose(app()->getLocale()) ?? Locale::default();
+        $messages = $this->catalog->messages($locale);
 
         return [
             ...parent::share($request),
@@ -52,7 +60,18 @@ final class HandleInertiaRequests extends Middleware
 
             // Features register nav entries in config/navigation.php and never
             // edit the layout (docs/feature-plan.md §7.4).
-            'navigation' => $this->navigationFor($user),
+            'navigation' => $this->navigationFor($user, $messages),
+
+            /*
+            | Localisation — handover 19 (C3). `messages` is the flat UI
+            | catalog for the current locale with English laid underneath
+            | (App\Support\I18n\TranslationCatalog), read on the client by
+            | resources/js/i18n/useI18n.ts. Public text only, like everything
+            | else here.
+            */
+            'locale' => $locale->value,
+            'locales' => Locale::options(),
+            'messages' => $messages,
 
             'flash' => [
                 'success' => $request->session()->get('success'),
@@ -88,9 +107,15 @@ final class HandleInertiaRequests extends Middleware
      * Only entries this user's role may see, sorted by their declared order so
      * appending to the config never depends on line position.
      *
+     * Labels are localised here, not in config/navigation.php: an entry's
+     * label is the catalog key `shell.nav.<key>` when the catalog has one, and
+     * the config's English `label` otherwise — so a feature that registers an
+     * entry without adding a string still renders, just untranslated.
+     *
+     * @param  array<string, string>  $messages
      * @return array<string, list<array<string, mixed>>>
      */
-    private function navigationFor(?User $user): array
+    private function navigationFor(?User $user, array $messages): array
     {
         $role = $user?->role->value;
 
@@ -118,7 +143,7 @@ final class HandleInertiaRequests extends Middleware
             $sections[$section] = array_map(
                 static fn (array $item): array => [
                     'key' => $item['key'],
-                    'label' => $item['label'],
+                    'label' => $messages["shell.nav.{$item['key']}"] ?? $item['label'],
                     'href' => route($item['route']),
                     'icon' => $item['icon'] ?? null,
                 ],

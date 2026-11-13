@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Support\I18n\Phrase;
+
 /**
  * The four multipliers in the mastery formula (docs/architecture.md §10).
  *
@@ -28,18 +30,19 @@ enum MasteryFactor: string
      * Templated, never generated. docs/architecture.md §10 is explicit that
      * the LLM does not write recommendation reasons, and PRD §15's example
      * sentence is the shape these follow: name the strength, name the gap.
+     * The sentences live in lang/<locale>/progress.php.
      */
-    public function reason(): string
+    public function reason(?string $locale = null): string
     {
-        return match ($this) {
-            self::Accuracy => 'Your answers here are not landing yet — work through the '
-                .'explanations rather than guessing.',
-            self::Recency => 'You knew this once. It has been a while, and a short '
-                .'refresher will bring it back faster than starting something new.',
-            self::HintReliance => 'You are getting these right, but mostly with a hint. '
-                .'Try a round without opening one.',
-            self::Coverage => 'You are strong on the parts you have practised, but you have '
-                .'only met a few of the structures here — the rest are still unseen.',
+        // One key per case, spelled out: a fifth factor without a sentence is
+        // an unhandled match arm, not a silently missing translation.
+        $key = match ($this) {
+            self::Accuracy => 'progress.factor.accuracy',
+            self::Recency => 'progress.factor.recency',
+            self::HintReliance => 'progress.factor.hint_reliance',
+            self::Coverage => 'progress.factor.coverage',
         };
+
+        return Phrase::get($key, [], $locale ?? app()->getLocale());
     }
 }

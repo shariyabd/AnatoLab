@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { useI18n } from '@/i18n'
 import type { AttemptVerdict, StructureDto } from '@/types/quiz'
 
 /**
@@ -8,8 +10,9 @@ import type { AttemptVerdict, StructureDto } from '@/types/quiz'
  * Reproduces the audited feedback behaviour (docs/project-context.md §2.4):
  * the card sits on the **opposite half of the screen** from the structure being
  * revealed, so it never lands on the dot it is pointing at. How long it stays
- * is `useQuiz`'s decision — 2.4 s for a miss against 1.2 s for a hit, because
- * there is an explanation to read.
+ * is the student's decision: it stays until they continue (handover 18). The
+ * explanation and the Continue button live in the side panel (VerdictPanel);
+ * this is the short on-canvas echo of the verdict.
  *
  * The side is derived from the revealed structure's `anchorPosition.x`. Every
  * model is normalised into the same origin-centred cube and the quiz camera
@@ -29,6 +32,8 @@ const props = defineProps<{
   correctStructure: StructureDto | null
 }>()
 
+const { t } = useI18n()
+
 /**
  * Left when the structure is on the right, and vice versa. Centre-left by
  * default: an MCQ has no structure to avoid.
@@ -42,40 +47,39 @@ const side = computed<'left' | 'right'>(() => {
 
 <template>
   <!--
-    role="status": an outcome confirmation, announced when the reader reaches a
-    natural break. "alert" would interrupt mid-sentence on every question.
+    aria-hidden: VerdictPanel beside the viewer announces the same verdict as
+    a status, with the explanation. Announcing both would read it twice.
   -->
   <div
-    role="status"
-    class="pointer-events-none absolute bottom-4 z-20 max-w-xs"
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-4 z-20 max-w-[min(20rem,calc(100%-2rem))]"
     :class="side === 'left' ? 'left-4' : 'right-4'"
   >
     <div
-      class="pointer-events-auto rounded-lg border-2 bg-[var(--color-surface-raised)] px-4 py-3 shadow-lg"
-      :class="verdict.isCorrect ? 'border-[var(--color-success)]' : 'border-[var(--color-danger)]'"
+      class="flex items-center gap-2.5 rounded-full border bg-[var(--color-surface)] py-2 pr-4 pl-2 shadow-[var(--shadow-lift)] motion-safe:[animation:atelier-pop-in_var(--duration-base)_var(--ease-atelier)_both]"
+      :class="
+        verdict.isCorrect
+          ? 'border-[var(--color-success-ink)]/40'
+          : 'border-[var(--color-danger-ink)]/40'
+      "
     >
-      <p
-        class="text-sm font-semibold"
-        :class="verdict.isCorrect ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'"
+      <span
+        class="flex size-7 shrink-0 items-center justify-center rounded-full"
+        :class="
+          verdict.isCorrect
+            ? 'bg-[var(--color-success-soft)] text-[var(--color-success-ink)]'
+            : 'bg-[var(--color-danger-soft)] text-[var(--color-danger-ink)]'
+        "
       >
-        <template v-if="verdict.isCorrect">Correct</template>
-        <template v-else>Not quite</template>
-      </p>
-
-      <!--
-        Naming the structure, not only ringing it green. The ring is invisible
-        to a screen reader and to anyone whose model failed to load
-        (docs/architecture.md §5.4 rule 5).
-      -->
-      <p v-if="!verdict.isCorrect && correctStructure" class="mt-1 text-sm">
-        The answer is the {{ correctStructure.name }}.
-      </p>
-
-      <p
-        v-if="verdict.explanation"
-        class="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]"
-      >
-        {{ verdict.explanation }}
+        <Icon :name="verdict.isCorrect ? 'check' : 'x'" class="size-4" />
+      </span>
+      <p class="text-ui text-[var(--color-ink)]">
+        <strong class="font-semibold">{{
+          verdict.isCorrect ? t('quiz.verdict.correct') : t('quiz.verdict.not_quite')
+        }}</strong>
+        <template v-if="!verdict.isCorrect && correctStructure">
+          {{ t('quiz.verdict.it_is', { name: correctStructure.name }) }}</template
+        >
       </p>
     </div>
   </div>

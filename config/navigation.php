@@ -48,6 +48,24 @@ return [
         ],
 
         [
+            'key' => 'atlas',
+            'label' => 'Body Atlas',
+            'route' => 'atlas.index',
+            'icon' => 'body',
+            'roles' => ['student', 'admin'],
+            'order' => 25,
+        ],
+
+        [
+            'key' => 'living',
+            'label' => 'Living body',
+            'route' => 'living.index',
+            'icon' => 'activity',
+            'roles' => ['student', 'admin'],
+            'order' => 22,
+        ],
+
+        [
             'key' => 'lessons',
             'label' => 'Lessons',
             'route' => 'lessons.index',
@@ -58,11 +76,33 @@ return [
 
         [
             'key' => 'quizzes',
-            'label' => 'Quizzes',
+            'label' => 'Practice',
             'route' => 'quiz.index',
             'icon' => 'target',
             'roles' => ['student', 'admin'],
+            // Key kept as 'quizzes' (tests and the active state key on it); the label
+            // is 'Practice' since handover 18 made /exams the place for full papers.
             'order' => 40,
+        ],
+
+        [
+            'key' => 'exams',
+            'label' => 'Exams',
+            'route' => 'exams.index',
+            'icon' => 'graduation-cap',
+            'roles' => ['student', 'admin'],
+            'order' => 42,
+        ],
+
+        [
+            'key' => 'review',
+            'label' => 'Review',
+            'route' => 'review.index',
+            'icon' => 'cards',
+            'roles' => ['student', 'admin'],
+            // Flashcards (handover 18 C4). The layout shows a due-count badge from
+            // the shared `flashcardsDue` prop.
+            'order' => 44,
         ],
 
         [
@@ -80,14 +120,17 @@ return [
             'route' => 'simulations.index',
             'icon' => 'activity',
             'roles' => ['student', 'admin'],
-            // 70, not 60: Handover 10 is building progress in parallel and was
-            // allocated 60 by the comment this entry replaces
-            // (docs/handovers/parallel-execution-plan.md §3 C4). Appending past
-            // it keeps the merge a two-line conflict at worst.
             'order' => 70,
         ],
 
-        // F10 → progress
+        [
+            'key' => 'tutor',
+            'label' => 'Tutor',
+            'route' => 'tutor.index',
+            'icon' => 'sparkles',
+            'roles' => ['student', 'admin'],
+            'order' => 80,
+        ],
 
     ],
 

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { useI18n } from '@/i18n'
 import type { MissionOutcome, MissionPick, StructureDto } from '@/types/missions'
 
 /**
@@ -26,6 +28,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (event: 'select', index: number): void }>()
 
+const { t, n } = useI18n()
+
 const byId = computed(() => new Map(props.structures.map((structure) => [structure.id, structure])))
 
 function pickedName(index: number): string | null {
@@ -40,62 +44,122 @@ function revealedName(index: number): string | null {
   return byId.value.get(id)?.name ?? null
 }
 
-function toneFor(index: number): string {
-  const step = props.outcome?.perStep[index]
-  if (step === undefined) return 'border-[var(--color-border-subtle)]'
+type NodeState = 'current' | 'picked' | 'empty' | 'right' | 'hinted' | 'wrong'
 
-  return step.outcome === 'wrong' ? 'border-[var(--color-danger)]' : 'border-[var(--color-success)]'
+function stateOf(index: number): NodeState {
+  const step = props.outcome?.perStep[index]
+
+  if (step !== undefined) {
+    if (step.outcome === 'wrong') return 'wrong'
+    return step.outcome === 'correct_after_hint' ? 'hinted' : 'right'
+  }
+
+  if (props.outcome === null && props.activeIndex === index) return 'current'
+  return props.picks[index] != null ? 'picked' : 'empty'
+}
+
+const NODE_CLASSES: Record<NodeState, string> = {
+  current:
+    'bg-[var(--color-accent-strong)] text-[var(--color-on-accent)] ring-4 ring-[var(--color-accent-soft)]',
+  picked: 'bg-[var(--color-ink)] text-[var(--color-surface)]',
+  empty:
+    'border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] text-[var(--color-ink-soft)]',
+  right: 'bg-[var(--color-success-ink)] text-[var(--color-on-accent)]',
+  hinted: 'bg-[var(--color-warning-ink)] text-[var(--color-on-accent)]',
+  wrong: 'bg-[var(--color-danger-ink)] text-[var(--color-on-accent)]',
+}
+
+const NODE_ICONS: Partial<Record<NodeState, string>> = {
+  right: 'check',
+  hinted: 'check',
+  wrong: 'x',
 }
 </script>
 
 <template>
-  <ol class="space-y-2">
-    <li v-for="(prompt, stepIndex) in prompts" :key="stepIndex">
+  <ol class="relative" :aria-label="t('missions.trail.label')">
+    <li v-for="(prompt, stepIndex) in prompts" :key="stepIndex" class="relative pb-2 last:pb-0">
+      <span
+        v-if="stepIndex < prompts.length - 1"
+        aria-hidden="true"
+        class="absolute top-9 bottom-0 left-[1.1875rem] w-px bg-[var(--color-hairline-strong)]/50"
+      />
       <component
         :is="outcome === null ? 'div' : 'button'"
         :type="outcome === null ? undefined : 'button'"
-        class="w-full rounded-md border-l-4 border border-[var(--color-border-subtle)] px-3 py-2 text-left"
+        class="relative flex w-full gap-3 rounded-tile px-2 py-2 text-left transition-colors duration-[var(--duration-quick)]"
         :class="[
-          toneFor(stepIndex),
-          activeIndex === stepIndex ? 'bg-[var(--color-accent)]/10' : '',
-          outcome === null ? '' : 'transition-colors hover:bg-[var(--color-accent)]/5',
+          activeIndex === stepIndex
+            ? 'bg-[var(--color-surface)] shadow-card ring-1 ring-[var(--color-hairline)]'
+            : '',
+          outcome === null
+            ? ''
+            : 'cursor-pointer hover:bg-[var(--color-surface-sunk)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-strong)]',
         ]"
         :aria-current="activeIndex === stepIndex ? 'step' : undefined"
         @click="outcome === null ? undefined : emit('select', stepIndex)"
       >
-        <p class="text-[0.6875rem] uppercase tracking-wide text-[var(--color-ink-muted)]">
-          Step {{ stepIndex + 1 }}
-          <template v-if="outcome?.perStep[stepIndex]">
-            · {{ outcome.perStep[stepIndex]?.outcomeLabel }} ·
-            {{ outcome.perStep[stepIndex]?.points }} pts
-          </template>
-        </p>
-
-        <p class="mt-0.5 text-sm leading-snug">{{ prompt }}</p>
-
-        <p class="mt-1 text-xs text-[var(--color-ink-muted)]">
-          <template v-if="pickedName(stepIndex)">
-            You chose the {{ pickedName(stepIndex) }}.
-          </template>
-          <template v-else-if="picks[stepIndex] !== null"> You skipped this one. </template>
-          <template v-else>Not answered yet.</template>
-        </p>
-
-        <!--
-          Named in text, not only ringed on the model: the ring is invisible to
-          a screen reader and to anyone whose model never loaded
-          (docs/architecture.md §5.4 rule 5).
-        -->
-        <p v-if="revealedName(stepIndex)" class="mt-1 text-xs text-[var(--color-success)]">
-          It was the {{ revealedName(stepIndex) }}.
-        </p>
-
-        <p
-          v-if="outcome?.perStep[stepIndex]?.explanation"
-          class="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]"
+        <span
+          aria-hidden="true"
+          class="flex size-7 shrink-0 items-center justify-center rounded-full text-label tabular-nums transition-colors duration-[var(--duration-base)]"
+          :class="NODE_CLASSES[stateOf(stepIndex)]"
         >
-          {{ outcome.perStep[stepIndex]?.explanation }}
-        </p>
+          <Icon
+            v-if="NODE_ICONS[stateOf(stepIndex)]"
+            :name="NODE_ICONS[stateOf(stepIndex)] ?? ''"
+            class="size-3.5"
+          />
+          <template v-else>{{ n(stepIndex + 1) }}</template>
+        </span>
+
+        <span class="min-w-0 flex-1">
+          <span class="block text-[0.75rem] text-[var(--color-ink-muted)]">
+            {{ t('missions.trail.step', { number: stepIndex + 1 }) }}
+            <template v-if="outcome?.perStep[stepIndex]">
+              {{
+                t('missions.trail.outcome', {
+                  outcome: outcome.perStep[stepIndex]?.outcomeLabel ?? '',
+                  points: t('missions.meta.points_short', {
+                    count: outcome.perStep[stepIndex]?.points ?? 0,
+                  }),
+                })
+              }}
+            </template>
+          </span>
+
+          <span class="mt-0.5 block text-ui leading-snug text-[var(--color-ink)]">{{
+            prompt
+          }}</span>
+
+          <span class="mt-1 block text-[0.8125rem] text-[var(--color-ink-soft)]">
+            <template v-if="pickedName(stepIndex)">
+              {{ t('missions.trail.chose', { name: pickedName(stepIndex) }) }}
+            </template>
+            <template v-else-if="picks[stepIndex] !== null">
+              {{ t('missions.trail.skipped') }}
+            </template>
+            <template v-else>{{ t('missions.trail.unanswered') }}</template>
+          </span>
+
+          <!--
+            Named in text, not only ringed on the model: the ring is invisible to
+            a screen reader and to anyone whose model never loaded
+            (docs/architecture.md §5.4 rule 5).
+          -->
+          <span
+            v-if="revealedName(stepIndex)"
+            class="mt-1 block text-[0.8125rem] font-medium text-[var(--color-success-ink)]"
+          >
+            {{ t('missions.trail.revealed', { name: revealedName(stepIndex) }) }}
+          </span>
+
+          <span
+            v-if="outcome?.perStep[stepIndex]?.explanation"
+            class="mt-1 block font-body text-[0.875rem] leading-relaxed text-[var(--color-ink-soft)]"
+          >
+            {{ outcome.perStep[stepIndex]?.explanation }}
+          </span>
+        </span>
       </component>
     </li>
   </ol>

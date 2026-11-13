@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
+import Icon from '@/Components/Atelier/Icon.vue'
+import AdminDeleteButton from '@/Components/Admin/AdminDeleteButton.vue'
 import AdminPage from '@/Components/Admin/AdminPage.vue'
-import type { AdminMission, OrganOption } from '@/types/admin'
+import { UiButton, UiCard, UiInput, UiSelect, UiTextarea, type UiOption } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
+import type { AdminMission, EnumOption, OrganOption } from '@/types/admin'
 
 /**
  * Create and edit a mission, target sequence included.
@@ -16,8 +21,10 @@ import type { AdminMission, OrganOption } from '@/types/admin'
  */
 const props = defineProps<{
   mission: AdminMission | null
-  options: { organs: OrganOption[]; types: string[]; statuses: string[] }
+  options: { organs: OrganOption[]; types: EnumOption[]; statuses: string[] }
 }>()
+
+const { t, n } = useI18n()
 
 interface StepRow {
   structure_id: string
@@ -38,11 +45,12 @@ function seedSteps(): StepRow[] {
 }
 
 const form = useForm({
-  organ_id: '',
+  // `null`, not '': it is UiSelect's placeholder value, so the picker says "Choose…".
+  organ_id: (props.mission?.organ?.id ?? null) as string | null,
   slug: props.mission?.slug ?? '',
   title: props.mission?.title ?? '',
   description: props.mission?.description ?? '',
-  type: props.mission?.type ?? props.options.types[0] ?? 'trace_pathway',
+  type: props.mission?.type ?? props.options.types[0]?.value ?? 'trace_pathway',
   difficulty: props.mission?.difficulty ?? 1,
   configuration: { steps: seedSteps() },
 })
@@ -55,6 +63,14 @@ function removeStep(index: number): void {
   form.configuration.steps.splice(index, 1)
 }
 
+const organOptions = computed<UiOption[]>(() =>
+  props.options.organs.map((organ) => ({ value: organ.id, label: organ.name })),
+)
+
+const typeOptions = computed<UiOption[]>(() =>
+  props.options.types.map(({ value, label }) => ({ value, label })),
+)
+
 function submit(): void {
   if (props.mission === null) {
     form.post('/admin/missions')
@@ -66,151 +82,174 @@ function submit(): void {
 </script>
 
 <template>
-  <AdminPage :title="mission === null ? 'New mission' : `Edit ${mission.title}`">
+  <AdminPage
+    :title="
+      mission === null
+        ? t('admin.missions.new_title')
+        : t('admin.missions.edit_title', { title: mission.localizedTitle ?? mission.title })
+    "
+  >
     <div
       v-if="mission !== null && mission.configuration === undefined"
-      class="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+      role="note"
+      class="mb-5 flex max-w-4xl items-start gap-3 rounded-tile bg-[var(--color-warning-soft)] px-4 py-3 text-ui text-[var(--color-warning-ink)]"
     >
-      You are not authorized to see this mission's target sequence, so the steps cannot be edited
-      here.
+      <Icon name="lock" class="mt-0.5 size-4 shrink-0" />
+      <p>{{ t('admin.missions.no_access') }}</p>
     </div>
 
-    <form
-      class="max-w-3xl space-y-4 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-raised)] p-4"
-      @submit.prevent="submit"
-    >
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Organ</span>
-        <select
+    <UiCard padding="lg" class="max-w-4xl">
+      <form class="space-y-5" novalidate @submit.prevent="submit">
+        <UiSelect
+          id="mission-organ"
           v-model="form.organ_id"
+          :label="t('admin.common.organ')"
+          :placeholder="t('admin.common.choose')"
+          :options="organOptions"
           required
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-        >
-          <option value="" disabled>Choose…</option>
-          <option v-for="organ in options.organs" :key="organ.id" :value="organ.id">
-            {{ organ.name }}
-          </option>
-        </select>
-      </label>
-      <p v-if="form.errors.organ_id" class="text-xs text-rose-500">{{ form.errors.organ_id }}</p>
+          :error="form.errors.organ_id ?? null"
+        />
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Title</span>
-          <input
+        <div class="grid gap-5 sm:grid-cols-2">
+          <UiInput
+            id="mission-title"
             v-model="form.title"
-            type="text"
+            :label="t('admin.common.title')"
             required
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
+            :error="form.errors.title ?? null"
           />
-        </label>
-
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Slug</span>
-          <input
+          <UiInput
+            id="mission-slug"
             v-model="form.slug"
-            type="text"
+            :label="t('admin.common.slug')"
             required
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5 font-mono text-xs"
+            class="font-mono"
+            :error="form.errors.slug ?? null"
           />
-        </label>
-      </div>
-      <p v-if="form.errors.slug" class="text-xs text-rose-500">{{ form.errors.slug }}</p>
+        </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Type</span>
-          <select
+        <div class="grid gap-5 sm:grid-cols-2">
+          <UiSelect
+            id="mission-type"
             v-model="form.type"
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-          >
-            <option v-for="type in options.types" :key="type" :value="type">{{ type }}</option>
-          </select>
-        </label>
-
-        <label class="block text-sm">
-          <span class="text-[var(--color-ink-muted)]">Difficulty (1–5)</span>
-          <input
+            :label="t('admin.common.type')"
+            :options="typeOptions"
+            :error="form.errors.type ?? null"
+          />
+          <UiInput
+            id="mission-difficulty"
             v-model.number="form.difficulty"
+            :label="t('admin.common.difficulty_1_5')"
             type="number"
             min="1"
             max="5"
-            class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
+            :error="form.errors.difficulty ?? null"
           />
-        </label>
-      </div>
-
-      <label class="block text-sm">
-        <span class="text-[var(--color-ink-muted)]">Description</span>
-        <textarea
-          v-model="form.description"
-          rows="2"
-          class="mt-1 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1.5"
-        />
-      </label>
-
-      <section>
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-medium">Target sequence</h2>
-          <button type="button" class="text-xs underline" @click="addStep">Add step</button>
         </div>
 
-        <p class="mt-1 text-xs text-[var(--color-ink-muted)]">
-          The order is the answer. It never leaves the server.
-        </p>
+        <UiTextarea
+          id="mission-description"
+          v-model="form.description"
+          :label="t('admin.common.description')"
+          :rows="2"
+          :error="form.errors.description ?? null"
+        />
 
-        <ul class="mt-2 space-y-3">
-          <li
-            v-for="(step, index) in form.configuration.steps"
-            :key="index"
-            class="rounded-md border border-[var(--color-border-subtle)] p-3"
+        <section
+          class="rounded-tile border border-[var(--color-hairline)] bg-[var(--color-surface-sunk)] p-4"
+          aria-labelledby="mission-steps-heading"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="mission-steps-heading" class="text-ui font-semibold">
+              {{ t('admin.missions.target_sequence') }}
+            </h2>
+            <UiButton variant="secondary" size="sm" icon="plus" @click="addStep">
+              {{ t('admin.common.add_step') }}
+            </UiButton>
+          </div>
+
+          <p class="mt-1 flex items-start gap-1.5 text-[0.8125rem] text-[var(--color-ink-muted)]">
+            <Icon name="lock" class="mt-0.5 size-3.5 shrink-0" />
+            {{ t('admin.missions.order_note') }}
+          </p>
+
+          <ol class="mt-3 space-y-3">
+            <li
+              v-for="(step, index) in form.configuration.steps"
+              :key="index"
+              class="rounded-tile border border-[var(--color-hairline)] bg-[var(--color-surface)] p-4"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="flex size-7 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[0.75rem] font-semibold text-[var(--color-accent-ink)]"
+                >
+                  {{ n(index + 1) }}
+                </span>
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  icon="trash"
+                  :aria-label="t('admin.common.remove_step', { position: index + 1 })"
+                  @click="removeStep(index)"
+                />
+              </div>
+
+              <div class="mt-2 grid gap-3 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                <UiInput
+                  :id="`mission-step-${index}-structure`"
+                  v-model="step.structure_id"
+                  :label="t('admin.missions.structure_slug')"
+                  class="font-mono"
+                />
+                <UiInput
+                  :id="`mission-step-${index}-prompt`"
+                  v-model="step.prompt"
+                  :label="t('admin.missions.prompt')"
+                />
+              </div>
+              <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <UiInput
+                  :id="`mission-step-${index}-hint`"
+                  v-model="step.hint"
+                  :label="t('admin.missions.hint')"
+                />
+                <UiInput
+                  :id="`mission-step-${index}-explanation`"
+                  v-model="step.explanation"
+                  :label="t('admin.common.explanation')"
+                  :hint="t('admin.missions.explanation_hint')"
+                />
+              </div>
+            </li>
+          </ol>
+
+          <p
+            v-if="form.configuration.steps.length === 0"
+            class="mt-3 text-[0.8125rem] text-[var(--color-ink-muted)]"
           >
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-[var(--color-ink-muted)]">{{ index + 1 }}.</span>
-              <input
-                v-model="step.structure_id"
-                type="text"
-                placeholder="structure slug"
-                class="w-48 rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1 font-mono text-xs"
-              />
-              <input
-                v-model="step.prompt"
-                type="text"
-                placeholder="Prompt shown to the student"
-                class="flex-1 rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1 text-sm"
-              />
-              <button type="button" class="text-xs underline" @click="removeStep(index)">
-                Remove
-              </button>
-            </div>
+            {{ t('admin.common.no_steps') }}
+          </p>
 
-            <input
-              v-model="step.hint"
-              type="text"
-              placeholder="Hint (optional)"
-              class="mt-2 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1 text-sm"
-            />
-            <input
-              v-model="step.explanation"
-              type="text"
-              placeholder="Explanation, shown after the step is graded"
-              class="mt-2 w-full rounded-md border border-[var(--color-border-strong)] bg-transparent px-2 py-1 text-sm"
-            />
-          </li>
-        </ul>
+          <p
+            v-if="form.errors['configuration.steps']"
+            class="mt-2 text-[0.8125rem] text-[var(--color-danger-ink)]"
+          >
+            {{ form.errors['configuration.steps'] }}
+          </p>
+        </section>
 
-        <p v-if="form.errors['configuration.steps']" class="mt-1 text-xs text-rose-500">
-          {{ form.errors['configuration.steps'] }}
-        </p>
-      </section>
-
-      <button
-        type="submit"
-        :disabled="form.processing"
-        class="rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
-        {{ mission === null ? 'Create as draft' : 'Save' }}
-      </button>
-    </form>
+        <div class="flex flex-wrap items-center gap-3 border-t border-[var(--color-hairline)] pt-5">
+          <UiButton type="submit" icon="check" :loading="form.processing">
+            {{ mission === null ? t('admin.common.create_draft') : t('admin.common.save') }}
+          </UiButton>
+          <UiButton href="/admin/missions" variant="ghost">
+            {{ t('admin.common.cancel') }}
+          </UiButton>
+          <div v-if="mission !== null" class="ml-auto">
+            <AdminDeleteButton :href="`/admin/missions/${mission.slug}`" kind="mission" />
+          </div>
+        </div>
+      </form>
+    </UiCard>
   </AdminPage>
 </template>

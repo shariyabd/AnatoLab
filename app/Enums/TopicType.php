@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * The three levels mastery is tracked at (docs/architecture.md §6, §10).
  *
@@ -18,18 +20,11 @@ namespace App\Enums;
  */
 enum TopicType: string
 {
+    use TranslatesLabel;
+
     case Structure = 'structure';
     case Organ = 'organ';
     case System = 'system';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Structure => 'Structure',
-            self::Organ => 'Organ',
-            self::System => 'Body system',
-        };
-    }
 
     /**
      * The level this one aggregates into, or null at the top.

@@ -13,6 +13,7 @@ use App\Services\Simulation\SimulationService;
 use App\Services\Simulation\SimulationStep;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -53,6 +54,7 @@ final class SimulationController extends Controller
             $request->student(),
             $this->publishedOr404($simulation),
             $request->actionId(),
+            App::getLocale(),
         );
 
         if (! $step instanceof SimulationStep) {
@@ -72,13 +74,13 @@ final class SimulationController extends Controller
     public function reset(Request $request, string $simulation): SimulationStepResource
     {
         return new SimulationStepResource(
-            $this->simulations->reset($this->student($request), $this->publishedOr404($simulation))
+            $this->simulations->reset($this->student($request), $this->publishedOr404($simulation), App::getLocale())
         );
     }
 
     private function publishedOr404(string $slug): Simulation
     {
-        $found = $this->simulations->findPublished($slug);
+        $found = $this->simulations->findPublished($slug, App::getLocale());
 
         if (! $found instanceof Simulation) {
             throw new NotFoundHttpException('No published simulation matches that slug.');

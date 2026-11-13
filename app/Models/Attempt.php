@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property int|null $question_id
  * @property int|null $mission_attempt_id
+ * @property int|null $assessment_session_id set by AssessmentService for session answers (handover 18, C2)
  * @property int|null $selected_structure_id
  * @property int|null $selected_option_id
  * @property string|null $answer_text

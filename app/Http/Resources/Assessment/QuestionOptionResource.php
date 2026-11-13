@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Assessment;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\QuestionOption;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,14 +26,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class QuestionOptionResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->id,
-            'label' => $this->label,
+            'label' => $this->translated('label'),
             'value' => $this->value,
         ];
     }

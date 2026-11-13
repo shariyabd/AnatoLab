@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * How one structure relates to another.
  *
@@ -13,6 +15,8 @@ namespace App\Enums;
  */
 enum StructureRelationType: string
 {
+    use TranslatesLabel;
+
     /** Physically neighbouring, with no directional flow implied. */
     case Adjacent = 'adjacent';
 
@@ -24,16 +28,6 @@ enum StructureRelationType: string
 
     /** Paired across the midline, or the functional counterpart of the subject. */
     case Counterpart = 'counterpart';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Adjacent => 'Adjacent to',
-            self::PartOf => 'Part of',
-            self::FlowsInto => 'Flows into',
-            self::Counterpart => 'Counterpart of',
-        };
-    }
 
     /**
      * @return list<string>

@@ -16,9 +16,11 @@
 export type {
   CapabilityDegraded,
   OrganDto,
+  SectionAxis,
   StructureDto,
   StructureId,
   ViewerLayer,
+  ViewState,
 } from '@/anatomy/types'
 
 import type { StructureDto } from '@/anatomy/types'
@@ -42,6 +44,10 @@ export interface ExploreOrganCard {
   readonly modelUrl: string
   readonly bodySystem?: { readonly slug: string; readonly name: string }
   readonly structureCount?: number
+  /** The information panel's copy (handover 18, C1); null when the organ has none. */
+  readonly editorial: OrganEditorial | null
+  /** Whether the Body Atlas can place this organ (it has an `atlas_placement`). */
+  readonly inAtlas?: boolean
 }
 
 /**
@@ -106,18 +112,13 @@ export interface OrganKeyFact {
 }
 
 /**
- * The editorial copy the information panel is built for — handover 15 Phase 5.
+ * The editorial copy the information panel renders — handover 15 Phase 5,
+ * delivered by handover 18 (C1).
  *
- * **None of this exists in the database yet.** `organs` carries `name`,
- * `scientific_name`, `description`, `accent_color`, the model columns and
- * `status`, and nothing else. Handover 15 is not allowed to migrate a table
- * F03 owns, so this is the typed shape the panel is written against: every
- * section that reads it is `v-if`-guarded and simply does not render until the
- * columns land and `OrganResource` carries them.
- *
- * The request to F03 is four columns on `organs` — `tagline` (string),
- * `key_facts` (JSON array of the shape above), `medical_importance` (text) and
- * `did_you_know` (text) — plus their keys on the resource.
+ * Rides on the library card (`ExploreOrganCard.editorial`), not on the
+ * `OrganDto`, because that shape is frozen for the viewer. The page finds the
+ * selected organ's card by slug. Every block that reads it is still
+ * `v-if`-guarded: an organ with partial copy shows less, never invented text.
  */
 export interface OrganEditorial {
   readonly tagline: string | null
@@ -125,3 +126,30 @@ export interface OrganEditorial {
   readonly medicalImportance: string | null
   readonly didYouKnow: string | null
 }
+
+/** One mission link on the information panel. Mirrors `ExplorePathwaysResource`. */
+export interface OrganMissionLink {
+  readonly slug: string
+  readonly title: string
+  readonly type: string
+  readonly typeLabel: string
+  readonly stepCount: number
+}
+
+/**
+ * Where the panel's calls to action lead for the organ on stage — the Explore
+ * page's `pathways` prop (`App\Http\Resources\Explore\ExplorePathwaysResource`).
+ * Null when there is no organ on stage.
+ */
+export interface OrganPathways {
+  readonly firstLesson: {
+    readonly slug: string
+    readonly title: string
+    readonly estimatedMinutes: number
+  } | null
+  readonly lessonCount: number
+  readonly missions: readonly OrganMissionLink[]
+}
+
+/** The five panes of the Explore page's right-hand panel (handovers 18 and 19). */
+export type ExplorePanelTab = 'overview' | 'structure' | 'story' | 'health' | 'tutor'

@@ -33,7 +33,16 @@ final class StoreQuestionRequest extends AdminRequest
             'organ_id' => ['required', 'integer', 'exists:organs,id'],
             'lesson_id' => ['nullable', 'integer', 'exists:lessons,id'],
             ...self::sharedRules(),
+            ...TranslationRules::for(Question::class, withOptions: true),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [...parent::attributes(), ...TranslationRules::attributes(Question::class, withOptions: true)];
     }
 
     /**
@@ -51,8 +60,12 @@ final class StoreQuestionRequest extends AdminRequest
             'correct_structure_id' => ['nullable', 'integer', 'exists:anatomical_structures,id'],
 
             'options' => ['sometimes', 'array', 'max:8'],
-            'options.*.label' => ['required', 'string', 'max:8'],
-            'options.*.value' => ['required', 'string', 'max:500'],
+            // `label` is the text the student reads, `value` the short stable
+            // key — the question_options columns (500 and 32 chars). These were
+            // once the other way round, which showed students "A" as the answer
+            // text and rejected every seeded or AI option on save.
+            'options.*.label' => ['required', 'string', 'max:500'],
+            'options.*.value' => ['required', 'string', 'max:32', 'distinct'],
             'options.*.is_correct' => ['required', 'boolean'],
 
             // Present so an admin can park a question for review rather than
@@ -89,12 +102,12 @@ final class StoreQuestionRequest extends AdminRequest
                         && filter_var($option['is_correct'] ?? false, FILTER_VALIDATE_BOOLEAN));
 
                 if (! $hasCorrect) {
-                    $validator->errors()->add('options', 'A multiple-choice question needs exactly one correct option marked.');
+                    $validator->errors()->add('options', __('admin.validation.mcq_needs_correct'));
                 }
             }
 
             if ($type === QuestionType::Spatial->value && $request->input('correct_structure_id') === null) {
-                $validator->errors()->add('correct_structure_id', 'A spatial question needs the structure that answers it.');
+                $validator->errors()->add('correct_structure_id', __('admin.validation.spatial_needs_structure'));
             }
         });
     }

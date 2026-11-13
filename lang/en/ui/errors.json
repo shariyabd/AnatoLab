@@ -1,0 +1,37 @@
+{
+  "eyebrow": "Error {status}",
+  "go_back": "Go back",
+  "log_in_again": "Log in again",
+  "dashboard": "Go to your dashboard",
+  "home": "Back to home",
+  "status": {
+    "403": {
+      "title": "You cannot open this page",
+      "body": "Your account does not have access to it. If you think it should, ask your teacher."
+    },
+    "404": {
+      "title": "That page is not here",
+      "body": "The link may be out of date, or the page may have moved. Everything else is right where you left it."
+    },
+    "419": {
+      "title": "Your session expired",
+      "body": "You were away a while and we signed you out to keep your account safe. Log in and try again."
+    },
+    "429": {
+      "title": "Slow down a little",
+      "body": "That was a lot of requests in a short time. Take a breath and try again in a minute."
+    },
+    "500": {
+      "title": "Something went wrong on our side",
+      "body": "This is not your fault. Try again in a moment."
+    },
+    "503": {
+      "title": "AnatoLab is having a short break",
+      "body": "We are doing a quick update. Check back shortly."
+    },
+    "other": {
+      "title": "Something went wrong",
+      "body": "Try again, or head back to your dashboard."
+    }
+  }
+}

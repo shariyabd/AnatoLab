@@ -1,8 +1,25 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 import { useAnatomyViewer } from '@/composables/useAnatomyViewer'
 import StructureCallout from '@/Components/Explore/StructureCallout.vue'
-import type { OrganDto, StructureDto, StructureId, ViewerLayer } from '@/types/explore'
+import { useStageI18n } from './useStageI18n'
+import type {
+  CapabilityDegraded,
+  OrganDto,
+  StructureDto,
+  StructureId,
+  ViewerLayer,
+  ViewState,
+} from '@/types/explore'
 
 /**
  * THE VIEWER MOUNT. Read this before wiring the viewer into a new page.
@@ -55,20 +72,49 @@ const emit = defineEmits<{
   (event: 'loaded', organ: OrganDto): void
 }>()
 
+const { t } = useStageI18n()
+
+const root = ref<HTMLElement | null>(null)
 const surface = ref<HTMLElement | null>(null)
 const calloutAnchor = ref<HTMLElement | null>(null)
 
-/** Local, because the viewer exposes no getters for these three. */
+/**
+ * Local mirrors. `layer` and `autoRotate` are also kept in step with the
+ * viewer's own `view:changed`, so a control never shows a state the viewer
+ * declined; isolation has no event and stays local.
+ */
 const autoRotate = ref(false)
 const layer = ref<ViewerLayer>('solid')
 const isolatedId = shallowRef<StructureId | null>(null)
+
+type Capability = CapabilityDegraded['capability']
 
 /**
  * capability → the viewer's own explanation. Accumulated rather than replaced:
  * `degraded` on the composable holds only the most recent one, and the tool
  * rail annotates each control it applies to (docs/architecture.md §5.3).
+ *
+ * Pruned by the composable's own clearing rules (handover 18): a notice goes
+ * when the composable clears it, when the view it describes is turned off
+ * (`view:changed`), when isolation is released, and on an organ switch. Before
+ * that fix the record only ever grew, so a caption about wireframe stayed on
+ * screen over a solid organ.
  */
-const degraded = reactive<Record<string, string>>({})
+const degraded = reactive<Partial<Record<Capability, string>>>({})
+
+function dismissDegraded(capability: Capability): void {
+  delete degraded[capability]
+}
+
+function clearDegraded(): void {
+  for (const capability of Object.keys(degraded) as Capability[]) dismissDegraded(capability)
+}
+
+/** The same rules `useAnatomyViewer` applies to its single `degraded` ref. */
+function pruneDegraded(view: ViewState): void {
+  if (view.layer !== 'wireframe') dismissDegraded('layers')
+  if (!view.section.enabled) dismissDegraded('crossSection')
+}
 
 const organRef = computed(() => props.organ)
 
@@ -77,6 +123,7 @@ const viewer = useAnatomyViewer({
   organ: organRef,
   initialMode: props.mode,
   reducedMotion: props.reducedMotion,
+  structureIndexLabel: computed(() => t('explore.stage.structure_index')),
   on: {
     'structure:selected': ({ structure }) => emit('selected', structure),
     'structure:picked': ({ structure }) => emit('picked', structure),
@@ -84,7 +131,18 @@ const viewer = useAnatomyViewer({
     'capability:degraded': ({ capability, reason }) => {
       degraded[capability] = reason
     },
+    'view:changed': (view) => {
+      layer.value = view.layer
+      autoRotate.value = view.autoRotate
+      pruneDegraded(view)
+    },
   },
+})
+
+// The composable nulls its notice when it no longer applies; the notice it
+// held goes from the record too.
+watch(viewer.degraded, (next, previous) => {
+  if (next === null && previous !== null) dismissDegraded(previous.capability)
 })
 
 /**
@@ -92,7 +150,65 @@ const viewer = useAnatomyViewer({
  * `viewer.selectedStructure.value`: Vue unwraps a ref that is a top-level
  * setup binding, but not one reached through a property access.
  */
-const { isAvailable, isLoading, progress, failure, selectedStructure } = viewer
+const {
+  isAvailable,
+  isLoading,
+  progress,
+  failure,
+  selectedStructure,
+  viewState,
+  hiddenStructures,
+  conditionState,
+} = viewer
+
+/** The load failure in the reader's language; the viewer's own detail is English. */
+const failureText = computed(() =>
+  failure.value === null
+    ? ''
+    : t(`explore.stage.failed.${failure.value.reason.replace(/-/g, '_')}`),
+)
+
+// ------------------------------------------------------ healthy vs unhealthy
+
+/**
+ * Where the compare divider sits, in CSS px from the stage's left edge, or
+ * null while compare is off or no condition shows. Re-read from the viewer
+ * whenever the split changes and whenever the stage resizes — the divider is
+ * a fraction of the canvas, so a resize moves it.
+ */
+const compareDividerX = ref<number | null>(null)
+
+function measureDivider(): void {
+  const state = conditionState.value
+  compareDividerX.value =
+    state.compare.enabled && state.condition !== null ? viewer.getCompareDividerX() : null
+}
+
+watch(conditionState, measureDivider)
+
+let stageObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (typeof ResizeObserver === 'undefined' || root.value === null) return
+  stageObserver = new ResizeObserver(measureDivider)
+  stageObserver.observe(root.value)
+})
+
+onBeforeUnmount(() => stageObserver?.disconnect())
+
+/** Drag handler for the divider: a pointer's clientX becomes the split. */
+function dragCompareTo(clientX: number): void {
+  viewer.setCompareMode({ enabled: true, split: viewer.compareSplitFromClientX(clientX) })
+}
+
+/** Keyboard nudge for the divider, in split units (0–1). */
+function nudgeCompare(delta: number): void {
+  const split = conditionState.value.compare.split
+  viewer.setCompareMode({ enabled: true, split: Math.min(0.98, Math.max(0.02, split + delta)) })
+}
+
+const labelsVisible = computed(() => viewState.value.labels)
+const section = computed(() => viewState.value.section)
 
 /**
  * Organ switching.
@@ -107,6 +223,9 @@ watch(
   (organ) => {
     viewer.selectStructure(null)
     isolatedId.value = null
+    // Notices belong to the organ that is leaving. The viewer re-announces the
+    // ones that still apply once the new organ has loaded.
+    clearDegraded()
 
     if (organ === null) return
     void viewer.loadOrgan(organ)
@@ -148,6 +267,50 @@ function toggleIsolate(id: StructureId | null): void {
   const next = isolatedId.value === null && id !== null ? id : null
   isolatedId.value = next
   viewer.isolateStructure(next)
+  if (next === null) dismissDegraded('isolate')
+}
+
+function showAllStructures(): void {
+  for (const id of [...hiddenStructures.value]) viewer.setStructureVisible(id, true)
+}
+
+// ------------------------------------------------------------- fullscreen
+
+/**
+ * Fullscreen on the stage itself, not the document: the overlay slot (the
+ * rail, the notes) is inside it, so the controls come along. Hidden, not
+ * disabled, where the API is missing — iPhone Safari has no element
+ * fullscreen at all.
+ */
+const canFullscreen = ref(false)
+const isFullscreen = ref(false)
+
+function onFullscreenChange(): void {
+  isFullscreen.value = root.value !== null && document.fullscreenElement === root.value
+}
+
+onMounted(() => {
+  canFullscreen.value =
+    typeof document !== 'undefined' &&
+    document.fullscreenEnabled === true &&
+    typeof root.value?.requestFullscreen === 'function'
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+})
+
+async function toggleFullscreen(): Promise<void> {
+  if (!canFullscreen.value || root.value === null) return
+
+  try {
+    if (document.fullscreenElement === root.value) await document.exitFullscreen()
+    else await root.value.requestFullscreen()
+  } catch {
+    // Refused (no user gesture, or a permissions policy). Nothing changed, and
+    // `fullscreenchange` did not fire, so the control still tells the truth.
+  }
 }
 
 // -------------------------------------------------- imperative callout loop
@@ -160,6 +323,40 @@ function stopTracking(): void {
   if (frame === null) return
   cancelAnimationFrame(frame)
   frame = null
+}
+
+const CALLOUT_MARGIN = 8
+
+/**
+ * The card sits above its marker, centred on it. Near an edge of the stage
+ * (a marker at the top of a phone-sized stage, say) that would clip it behind
+ * the stage's rounded overflow, so it is slid sideways to stay inside and
+ * flipped below the marker when there is no room above. Style writes only,
+ * like the rest of the tracking loop; a stage too small to hold the card is
+ * left alone rather than fought with.
+ */
+function keepInsideStage(anchor: HTMLElement, x: number, y: number): { x: number } {
+  const card = anchor.firstElementChild as HTMLElement | null
+  const stageElement = root.value
+  if (card === null || stageElement === null) return { x }
+
+  const width = stageElement.clientWidth
+  const cardWidth = card.offsetWidth
+  const cardHeight = card.offsetHeight
+  if (cardWidth === 0 || width < cardWidth + CALLOUT_MARGIN * 2) return { x }
+
+  const half = cardWidth / 2
+  const clampedX = Math.min(Math.max(x, half + CALLOUT_MARGIN), width - half - CALLOUT_MARGIN)
+  const below = y - cardHeight < CALLOUT_MARGIN
+
+  card.style.translate = below ? '-50% 0' : ''
+  card.style.paddingTop = below ? '1rem' : ''
+  card.style.paddingBottom = below ? '0' : ''
+  // The leader line points at the marker, so it goes on top when flipped.
+  const column = card.firstElementChild as HTMLElement | null
+  if (column !== null) column.style.flexDirection = below ? 'column-reverse' : ''
+
+  return { x: clampedX }
 }
 
 /**
@@ -182,14 +379,19 @@ function trackCallout(): void {
     anchor.style.opacity = '0'
   } else {
     if (point.x !== lastX || point.y !== lastY) {
-      anchor.style.transform = `translate3d(${String(point.x)}px, ${String(point.y)}px, 0)`
+      const placed = keepInsideStage(anchor, point.x, point.y)
+      anchor.style.transform = `translate3d(${String(placed.x)}px, ${String(point.y)}px, 0)`
       lastX = point.x
       lastY = point.y
     }
 
     // Behind the camera or on the far side of the organ: dimmed rather than
     // removed, so the card does not flicker in and out as the model turns.
-    anchor.style.opacity = point.visible ? '1' : '0.35'
+    // Only slightly — the card sits over the model, and at a third opacity its
+    // text and the tissue under it bled into each other and neither could be
+    // read. Many BodyParts3D anchors are centroids inside their structure and
+    // report "not visible" from every angle, so this is the common case there.
+    anchor.style.opacity = point.visible ? '1' : '0.9'
   }
 
   frame = requestAnimationFrame(trackCallout)
@@ -228,6 +430,14 @@ defineExpose({
   isolatedId,
   degraded,
   canInteract,
+  viewState,
+  hiddenStructures,
+  labelsVisible,
+  section,
+  canFullscreen,
+  isFullscreen,
+  conditionState,
+  compareDividerX,
 
   // commands
   selectStructure: viewer.selectStructure,
@@ -244,11 +454,25 @@ defineExpose({
   setAutoRotate,
   setLayer,
   toggleIsolate,
+  setLabelsVisible: viewer.setLabelsVisible,
+  setStructureVisible: viewer.setStructureVisible,
+  getHiddenStructures: viewer.getHiddenStructures,
+  showAllStructures,
+  toggleFullscreen,
+  dismissDegraded,
+
+  // healthy vs unhealthy (handover 19 C5)
+  applyCondition: viewer.applyCondition,
+  clearCondition: viewer.clearCondition,
+  setCompareMode: viewer.setCompareMode,
+  dragCompareTo,
+  nudgeCompare,
 })
 </script>
 
 <template>
   <div
+    ref="root"
     class="viewer-stage relative overflow-hidden rounded-card bg-[var(--color-surface)] shadow-card"
   >
     <!--
@@ -277,7 +501,7 @@ defineExpose({
       v-if="isLoading"
       class="absolute inset-x-0 top-0 z-20 h-0.5 bg-[var(--color-hairline)]"
       role="progressbar"
-      aria-label="Loading the 3D model"
+      :aria-label="t('explore.stage.loading')"
       :aria-valuenow="Math.round(progress * 100)"
     >
       <div
@@ -309,10 +533,10 @@ defineExpose({
       <div class="max-w-sm rounded-card bg-[var(--color-surface-sunk)] px-5 py-4 text-center">
         <p class="font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink)]">
           <template v-if="!isAvailable">
-            This browser cannot show 3D graphics, so the model is unavailable.
+            {{ t('explore.stage.no_webgl') }}
           </template>
           <template v-else-if="failure">
-            {{ failure.detail }}
+            {{ failureText }}
           </template>
         </p>
 
@@ -323,14 +547,15 @@ defineExpose({
           to learn from it is beside them (PRD §31, §40).
         -->
         <p class="mt-2 font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink-soft)]">
-          Everything else on this page works — every structure is listed, described and selectable
-          without it.
+          {{ t('explore.stage.still_works') }}
         </p>
       </div>
     </div>
 
     <div v-else-if="organ === null" class="absolute inset-0 flex items-center justify-center p-6">
-      <p class="font-body text-[0.9375rem] text-[var(--color-ink-muted)]">No organ selected.</p>
+      <p class="font-body text-[0.9375rem] text-[var(--color-ink-muted)]">
+        {{ t('explore.stage.no_organ') }}
+      </p>
     </div>
 
     <!-- Lane-specific chrome: the quiz bar, a mission step, a simulation dial. -->
@@ -402,6 +627,45 @@ defineExpose({
   .viewer-stage :deep(.anatomy-viewer__hover-chip) {
     animation: viewer-chip-in 120ms ease-out;
   }
+}
+
+/*
+ | Fullscreen: the stage fills the screen and drops the card chrome. The
+ | page's aspect-ratio classes would otherwise letterbox it.
+ */
+.viewer-stage:fullscreen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: var(--color-paper);
+}
+
+/*
+ | Labels mode (handover 18, C5). The viewer's defaults are wrapped in
+ | `:where()`, so these win without `!important`: token-driven chips that read
+ | as the same family as the hover chip and the callout.
+ */
+.viewer-stage :deep(.anatomy-viewer__label) {
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.viewer-stage :deep(.anatomy-viewer__label.is-selected) {
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
+
+.viewer-stage :deep(.anatomy-viewer__label-leaders line) {
+  stroke: var(--color-hairline-strong);
 }
 
 @keyframes viewer-chip-in {

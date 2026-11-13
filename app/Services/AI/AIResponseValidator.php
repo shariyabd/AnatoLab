@@ -54,6 +54,29 @@ final class AIResponseValidator
     ];
 
     /**
+     * The same three failures in Bangla (handover 19). Plain substrings, as
+     * with the intents: Bangla word edges defeat `\b`. Each is anchored on
+     * the reader as patient — "আপনার … হয়েছে", "আপনি … খান" — so a sentence
+     * teaching what gastritis is stays allowed.
+     */
+    private const BANGLA_CLINICAL_PATTERNS = [
+        'persona' => [
+            '/আমি\s+(?:একজন\s+|আপনার\s+)?(?:ডাক্তার|চিকিৎসক)/u',
+            '/আপনার\s+(?:ডাক্তার|চিকিৎসক)\s+হিসেবে/u',
+        ],
+        'diagnosis' => [
+            '/আপনার\s+(?:সম্ভবত\s+|হয়তো\s+)?\S*\s*(?:রোগ|সংক্রমণ|টিউমার|ক্যানসার|ক্যান্সার)\s+(?:হয়েছে|আছে)/u',
+            '/আপনার\s+উপসর্গ\s+(?:দেখে|অনুযায়ী)/u',
+            '/আমি\s+(?:রোগনির্ণয়|নির্ণয়)\s+করছি/u',
+        ],
+        'treatment' => [
+            '/আপনার\s+(?:অস্ত্রোপচার|অপারেশন|কেমোথেরাপি)\s+(?:দরকার|প্রয়োজন|করাতে\s+হবে)/u',
+            '/(?:আপনি|আপনাকে)\s+\S+\s+(?:ওষুধ|ট্যাবলেট)\s+(?:খান|খেতে\s+হবে|শুরু\s+করুন|বন্ধ\s+করুন)/u',
+            '/[০-৯0-9]+\s*(?:মিলিগ্রাম|mg|mcg)\s*(?:করে\s+)?(?:খান|খাবেন|নিন)/u',
+        ],
+    ];
+
+    /**
      * What a student sees when the model produced something unusable.
      *
      * Educational in tone and actionable: it tells them what the tutor can do
@@ -71,18 +94,18 @@ final class AIResponseValidator
      *
      * @param  bool  $truncated  the provider stopped at a token limit
      */
-    public function validate(string $content, LearningContext $context, bool $truncated = false): ValidatedAnswer
+    public function validate(string $content, LearningContext $context, bool $truncated = false, string $locale = 'en'): ValidatedAnswer
     {
         $answer = trim($content);
 
         if ($answer === '') {
-            return $this->reject($context, 'empty_response');
+            return $this->reject($context, 'empty_response', $locale);
         }
 
         $violation = $this->findClinicalViolation($answer);
 
         if ($violation !== null) {
-            return $this->reject($context, $violation);
+            return $this->reject($context, $violation, $locale);
         }
 
         $trimmed = false;
@@ -102,13 +125,13 @@ final class AIResponseValidator
         }
 
         if (trim($answer) === '') {
-            return $this->reject($context, 'empty_after_trim');
+            return $this->reject($context, 'empty_after_trim', $locale);
         }
 
         return new ValidatedAnswer(answer: trim($answer), trimmed: $trimmed);
     }
 
-    private function reject(LearningContext $context, string $violation): ValidatedAnswer
+    private function reject(LearningContext $context, string $violation, string $locale = 'en'): ValidatedAnswer
     {
         // The user id, not the prompt and not the answer: never log a prompt
         // containing student data (docs/engineering.md §10). The reason code is
@@ -121,7 +144,7 @@ final class AIResponseValidator
         ]);
 
         return new ValidatedAnswer(
-            answer: self::FALLBACK,
+            answer: Phrasebook::isBangla($locale) ? Phrasebook::text('validator.fallback', $locale) : self::FALLBACK,
             replaced: true,
             violation: $violation,
         );
@@ -129,10 +152,14 @@ final class AIResponseValidator
 
     private function findClinicalViolation(string $answer): ?string
     {
-        foreach (self::CLINICAL_PATTERNS as $reason => $patterns) {
-            foreach ($patterns as $pattern) {
-                if (preg_match($pattern, $answer) === 1) {
-                    return "clinical_{$reason}";
+        // Both languages are checked whatever the reply's locale: a model
+        // asked for Bangla can still slip into English, and the reverse.
+        foreach ([self::CLINICAL_PATTERNS, self::BANGLA_CLINICAL_PATTERNS] as $set) {
+            foreach ($set as $reason => $patterns) {
+                foreach ($patterns as $pattern) {
+                    if (preg_match($pattern, $answer) === 1) {
+                        return "clinical_{$reason}";
+                    }
                 }
             }
         }
@@ -145,11 +172,22 @@ final class AIResponseValidator
         return count(preg_split('/\s+/', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
     }
 
+    /**
+     * Cut at the $limit-th word without collapsing whitespace, so line breaks
+     * and Markdown bullets in the kept part survive (handover 18 C3).
+     */
     private function trimToWords(string $text, int $limit): string
     {
-        $words = preg_split('/\s+/', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $text = trim($text);
 
-        return $this->toLastCompleteSentence(implode(' ', array_slice($words, 0, $limit)));
+        if (preg_match_all('/\S+/u', $text, $matches, PREG_OFFSET_CAPTURE) === false
+            || count($matches[0]) <= $limit) {
+            return $this->toLastCompleteSentence($text);
+        }
+
+        [$lastWord, $offset] = $matches[0][$limit - 1];
+
+        return $this->toLastCompleteSentence(substr($text, 0, $offset + strlen($lastWord)));
     }
 
     /**
@@ -162,7 +200,7 @@ final class AIResponseValidator
         $trimmed = rtrim($text);
         $lastStop = -1;
 
-        foreach (['.', '!', '?'] as $terminator) {
+        foreach (['.', '!', '?', '।'] as $terminator) {
             $position = mb_strrpos($trimmed, $terminator);
 
             // Strict false check: position 0 is a real position, and `?: -1`

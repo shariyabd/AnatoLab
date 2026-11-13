@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * What kind of thing a knowledge document came from (PRD §10).
  *
@@ -16,20 +18,12 @@ namespace App\Enums;
  */
 enum KnowledgeSourceType: string
 {
+    use TranslatesLabel;
+
     case Textbook = 'textbook';
     case Reference = 'reference';
     case Curriculum = 'curriculum';
     case Lesson = 'lesson';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Textbook => 'Textbook',
-            self::Reference => 'Anatomy reference',
-            self::Curriculum => 'Curriculum material',
-            self::Lesson => 'Teacher lesson',
-        };
-    }
 
     /**
      * @return list<string>

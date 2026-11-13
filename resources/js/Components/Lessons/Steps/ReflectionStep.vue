@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import Icon from '@/Components/Atelier/Icon.vue'
+import { useI18n } from '@/i18n'
 import type { LessonStep, ReflectionPayload, StructureDto } from '@/types/lessons'
 
 /**
@@ -15,24 +17,29 @@ const props = defineProps<{ step: LessonStep; structures: readonly StructureDto[
 
 const payload = props.step.payload as ReflectionPayload
 
+const { t } = useI18n()
+
 const answer = ref('')
 const fieldId = `reflection-${String(props.step.index)}`
 </script>
 
 <template>
   <div class="space-y-3">
-    <label :for="fieldId" class="block text-sm leading-relaxed">{{ payload.prompt }}</label>
+    <label :for="fieldId" class="block font-display text-[1.25rem] leading-snug font-semibold">
+      {{ payload.prompt }}
+    </label>
 
     <textarea
       :id="fieldId"
       v-model="answer"
-      rows="4"
+      rows="5"
       :placeholder="payload.placeholder"
-      class="w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-2 text-sm leading-relaxed"
+      class="w-full rounded-tile border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] px-4 py-3 font-body text-body leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus-visible:border-[var(--color-accent-strong)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent-strong)]/30"
     />
 
-    <p class="text-xs text-[var(--color-ink-muted)]">
-      This one is for you — nothing here is marked or stored.
+    <p class="flex items-center gap-2 text-[0.8125rem] text-[var(--color-ink-soft)]">
+      <Icon name="lock" class="size-3.5" />
+      {{ t('lessons.steps.reflection_private') }}
     </p>
   </div>
 </template>

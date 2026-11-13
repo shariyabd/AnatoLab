@@ -7,6 +7,8 @@ namespace App\Services\Simulation;
 use App\Models\Simulation;
 use App\Models\SimulationSession;
 use App\Models\User;
+use App\Support\I18n\LocalizedJson;
+use App\Support\I18n\TranslationPreloader;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -44,7 +46,7 @@ final class SimulationService
      *
      * @return Collection<int, Simulation>
      */
-    public function listPublished(): Collection
+    public function listPublished(string $locale = 'en'): Collection
     {
         /** @var Collection<int, Simulation> $simulations */
         $simulations = Simulation::query()
@@ -52,6 +54,8 @@ final class SimulationService
             ->with('organ')
             ->orderBy('title')
             ->get();
+
+        TranslationPreloader::load($locale, $simulations);
 
         return $simulations;
     }
@@ -63,13 +67,17 @@ final class SimulationService
      * both without distinguishing them — the same reason AnatomyService does
      * it: a draft's existence is not something a URL guess should confirm.
      */
-    public function findPublished(string $slug): ?Simulation
+    public function findPublished(string $slug, string $locale = 'en'): ?Simulation
     {
-        return Simulation::query()
+        $simulation = Simulation::query()
             ->published()
             ->where('slug', $slug)
             ->with('organ.publishedStructures')
             ->first();
+
+        TranslationPreloader::load($locale, $simulation);
+
+        return $simulation;
     }
 
     /**
@@ -80,9 +88,16 @@ final class SimulationService
      * that quietly dropped half its thresholds would teach the wrong thing for
      * as long as nobody noticed (SimulationConfiguration).
      */
-    public function configurationFor(Simulation $simulation): SimulationConfiguration
+    public function configurationFor(Simulation $simulation, string $locale = 'en'): SimulationConfiguration
     {
-        return SimulationConfiguration::fromArray($simulation->configuration);
+        // Labels and curated explanations in the locale; ids, effects and
+        // threshold expressions always from the English row (handover 19, C3).
+        $localised = LocalizedJson::field($simulation, 'configuration', $locale);
+
+        return SimulationConfiguration::fromArray(
+            is_array($localised) ? $localised : $simulation->configuration,
+            $locale,
+        );
     }
 
     /**
@@ -94,9 +109,9 @@ final class SimulationService
      * (docs/engineering.md §10: no personalised AI response is cached, and this
      * is not a cache of one; it is the transcript of a turn that happened).
      */
-    public function currentStep(User $user, Simulation $simulation): SimulationStep
+    public function currentStep(User $user, Simulation $simulation, string $locale = 'en'): SimulationStep
     {
-        $configuration = $this->configurationFor($simulation);
+        $configuration = $this->configurationFor($simulation, $locale);
         $session = $this->findSession($user, $simulation);
         $log = $session instanceof SimulationSession ? $session->events : [];
 
@@ -117,7 +132,7 @@ final class SimulationService
         // Nothing recorded means either an untouched run or a session written
         // before this step had prose. Curated content answers both without a
         // provider call; SimulationExplainer never generates for sequence 0.
-        $explanation = $this->explainer->explain($user, $simulation, $configuration, $final);
+        $explanation = $this->explainer->explain($user, $simulation, $configuration, $final, locale: $locale);
 
         return $final->withExplanation($explanation->text, $explanation->source);
     }
@@ -128,9 +143,9 @@ final class SimulationService
      * Returns null when the simulation declares no such action, so the
      * controller can 404 without the service knowing what HTTP is.
      */
-    public function applyAction(User $user, Simulation $simulation, string $actionId): ?SimulationStep
+    public function applyAction(User $user, Simulation $simulation, string $actionId, string $locale = 'en'): ?SimulationStep
     {
-        $configuration = $this->configurationFor($simulation);
+        $configuration = $this->configurationFor($simulation, $locale);
 
         if (! $configuration->action($actionId) instanceof SimulationAction) {
             return null;
@@ -155,6 +170,7 @@ final class SimulationService
             $configuration,
             $final,
             $session->conversation_id,
+            $locale,
         );
 
         $explained = $final->withExplanation($explanation->text, $explanation->source);
@@ -171,9 +187,9 @@ final class SimulationService
      * different order has not stopped asking about the same simulation, and
      * starting a second conversation would split one line of enquiry in two.
      */
-    public function reset(User $user, Simulation $simulation): SimulationStep
+    public function reset(User $user, Simulation $simulation, string $locale = 'en'): SimulationStep
     {
-        $configuration = $this->configurationFor($simulation);
+        $configuration = $this->configurationFor($simulation, $locale);
         $session = $this->sessionFor($user, $simulation);
 
         $steps = $this->engine->replay(
@@ -184,7 +200,7 @@ final class SimulationService
         );
 
         $initial = $steps[0];
-        $explanation = $this->explainer->explain($user, $simulation, $configuration, $initial);
+        $explanation = $this->explainer->explain($user, $simulation, $configuration, $initial, locale: $locale);
         $explained = $initial->withExplanation($explanation->text, $explanation->source);
 
         $session->fill([

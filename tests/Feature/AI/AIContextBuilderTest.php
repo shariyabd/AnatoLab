@@ -103,9 +103,12 @@ it('returns no notes when nothing is selected', function (): void {
     expect($this->builder->curatedNotesFor(null, null))->toBe([]);
 });
 
-it('reports no recent mistakes until the attempts table exists', function (): void {
-    // SEAM — Handover 07. An empty list is the honest answer for a student with
-    // no recorded attempts, so the prompt degrades to "no known
-    // misconceptions" rather than to something wrong.
-    expect($this->builder->build($this->student)->recentMistakes)->toBe([]);
+it('reports no recent mistakes or gaps for a student with no attempts', function (): void {
+    // An empty list is the honest answer for a student with no recorded
+    // attempts, so the prompt degrades to "no known misconceptions" rather
+    // than to something wrong. PersonalisationTest covers the populated case.
+    $context = $this->builder->build($this->student);
+
+    expect($context->recentMistakes)->toBe([])
+        ->and($context->masteryGaps)->toBe([]);
 });

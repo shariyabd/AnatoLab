@@ -21,6 +21,7 @@
  */
 
 import { computed, ref, shallowRef } from 'vue'
+import { useI18n } from '@/i18n'
 import type { SimulationDto, SimulationLogEntry, SimulationStep } from '@/types/simulations'
 
 export type SimulationPhase = 'idle' | 'applying'
@@ -31,6 +32,7 @@ export function useSimulation(
   initialEvents: readonly SimulationLogEntry[] = [],
 ) {
   /** `shallowRef`: steps are plain frozen objects straight from the server. */
+  const { t } = useI18n()
   const step = shallowRef<SimulationStep>(initialStep)
   const events = shallowRef<readonly SimulationLogEntry[]>(initialEvents)
   const phase = ref<SimulationPhase>('idle')
@@ -65,7 +67,7 @@ export function useSimulation(
       })
 
       if (!response.ok) {
-        error.value = await messageFor(response)
+        error.value = await messageFor(response, t)
         return
       }
 
@@ -75,9 +77,7 @@ export function useSimulation(
     } catch {
       // fetch rejects only for a transport failure — it resolves on 4xx and
       // 5xx. So this really is "the network went away".
-      error.value =
-        'We could not run that step. Check your connection and try again — the simulation ' +
-        'has not moved.'
+      error.value = t('simulations.errors.network')
     } finally {
       phase.value = 'idle'
     }
@@ -138,18 +138,10 @@ function csrfToken(): string {
 }
 
 /** Turns a failed response into something a student can act on. */
-async function messageFor(response: Response): Promise<string> {
-  if (response.status === 429) {
-    return 'That is a lot of steps very quickly — give it a moment and try again.'
-  }
-
-  if (response.status === 401 || response.status === 419) {
-    return 'Your session expired. Reload the page and log in again to keep going.'
-  }
-
-  if (response.status === 404) {
-    return 'That action is no longer part of this simulation. Reload the page for a fresh run.'
-  }
+async function messageFor(response: Response, t: (key: string) => string): Promise<string> {
+  if (response.status === 429) return t('simulations.errors.rate')
+  if (response.status === 401 || response.status === 419) return t('simulations.errors.session')
+  if (response.status === 404) return t('simulations.errors.gone')
 
   let message: string | null = null
 
@@ -160,5 +152,5 @@ async function messageFor(response: Response): Promise<string> {
     message = null
   }
 
-  return message ?? 'That step could not be run. Try again in a moment.'
+  return message ?? t('simulations.errors.generic')
 }

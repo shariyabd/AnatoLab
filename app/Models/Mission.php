@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\MissionStatus;
 use App\Enums\MissionType;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,8 @@ class Mission extends Model
     /** @use HasFactory<\Database\Factories\MissionFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -69,6 +72,19 @@ class Mission extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * `configuration` is read through App\Support\I18n\LocalizedJson: prompts, hints and explanations translate; target structures and scoring never do.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['title', 'description', 'configuration'];
     }
 
     /**

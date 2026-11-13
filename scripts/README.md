@@ -350,3 +350,32 @@ byte-identical meshes, so a nine-structure organ built from one repeated shape r
 `"meshes": 1` with nine structure nodes. Identity lives on the **node**, not the mesh, and
 survives the whole encode — dedup, prune, weld, decimation and meshopt — intact. The fixture
 encodes end to end from 41.5 KB to 4.6 KB with all nine node names present.
+
+---
+
+## Organ thumbnails
+
+```bash
+npm run models:thumbnails                          # every model in public/models
+node scripts/render-thumbnails.mjs --only=heart    # one or more slugs, comma-separated
+node scripts/render-thumbnails.mjs --png-dir=/tmp/thumbs   # also keep the raw 512 px PNGs
+```
+
+Renders one specimen card image per shipped GLB to `public/images/organs/<slug>.webp`
+(384 × 384, WebP q82, alpha kept), which is what `organs.thumbnail_path` points at.
+
+The models are drawn by three.js in headless Chromium — the same renderer and decoders as
+the viewer (meshopt, `EXT_texture_webp`) — rather than by a Node rasteriser that would draw
+them differently. A throwaway `node:http` server serves the repo root so the page can load
+`three` straight out of `node_modules` through an import map; there is no bundler step.
+WebGL runs on SwiftShader, so no GPU is needed.
+
+The look: transparent background, ACES tone mapping, sRGB output, a `RoomEnvironment` PMREM
+plus a warm key, cool rim and soft hemisphere fill; a three-quarter view (turned 30°,
+tipped 8°), framed from the projected vertices so the silhouette is centred and its longer
+side fills 80 % of the frame. The 512 px render is downsampled to 384 px with Lanczos.
+
+Prerequisite: the Playwright Chromium build (`npx playwright install chromium`). The command
+fails, and exits non-zero, if any organ renders an empty frame.
+
+Rerun it whenever a model in `public/models` is re-encoded.

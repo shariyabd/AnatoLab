@@ -10,12 +10,14 @@ use App\Enums\TopicType;
 use App\Models\AnatomicalStructure;
 use App\Models\Attempt;
 use App\Models\BodySystem;
+use App\Models\FlashcardCard;
 use App\Models\LearningEvent;
 use App\Models\LearningMastery;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Organ;
 use App\Models\User;
+use App\Support\I18n\Phrase;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -43,13 +45,119 @@ final class ProgressService
     /** PRD §18's "recent activity" is a glance, not a log. */
     private const ACTIVITY_LIMIT = 12;
 
+    /** Kinds of event a run of which is one counted line, whatever their context. */
+    private const ACTIVITY_COUNTED = [
+        LearningEventType::QuestionAnswered,
+        LearningEventType::FlashcardReviewed,
+        LearningEventType::HintRequested,
+        LearningEventType::AiQuestionAsked,
+    ];
+
+    /** How many events deep the feed reads, per line it shows. */
+    private const ACTIVITY_WINDOW_FACTOR = 8;
+
+    /** How many weak structures the dashboard lists. */
+    public const WEAK_STRUCTURE_LIMIT = 5;
+
     public function __construct(
         private readonly GamificationService $gamification,
         private readonly RecommendationService $recommendations,
+        private readonly AnalyticsService $analytics,
+        private readonly FlashcardService $flashcards,
     ) {}
 
-    public function summaryFor(User $student, CarbonImmutable $asOf, ?string $currentOrganSlug = null): ProgressSummary
+    /**
+     * The dashboard's charts, weak spots, badge catalogue and deck (handover 18).
+     *
+     * Reads only, like everything else here.
+     */
+    public function insightsFor(User $student, CarbonImmutable $asOf): DashboardInsights
     {
+        return new DashboardInsights(
+            activity: $this->analytics->activityHeatmap($student, $asOf),
+            accuracy: $this->analytics->accuracyTrend($student, $asOf),
+            weakStructures: $this->weakStructures($student),
+            achievements: $this->gamification->catalogue($student, $asOf),
+            flashcards: $this->flashcards->stats($student, $asOf),
+        );
+    }
+
+    /**
+     * The structures this student is weakest on, among those attempted.
+     *
+     * Attempted only: a structure never tried is unknown, not weak, and the
+     * list is "what to fix", not "what is left" (that is the system table's
+     * job). Published structures of published organs only, so every row's
+     * Explore link lands somewhere.
+     *
+     * @return list<WeakStructure>
+     */
+    public function weakStructures(User $student, int $limit = self::WEAK_STRUCTURE_LIMIT): array
+    {
+        $rows = LearningMastery::query()
+            ->forUser($student)
+            ->ofType(TopicType::Structure)
+            ->where('attempts', '>', 0)
+            ->orderBy('mastery_score')
+            ->orderBy('topic_id')
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $structures = AnatomicalStructure::query()
+            ->whereKey($rows->pluck('topic_id')->all())
+            ->where('is_published', true)
+            ->whereHas('organ', static fn (Builder $organ): Builder => $organ->where(
+                'status',
+                OrganStatus::Published,
+            ))
+            ->with('organ')
+            ->get()
+            ->keyBy(static fn (AnatomicalStructure $structure): int => (int) $structure->getKey());
+
+        $inDeck = FlashcardCard::query()
+            ->forUser($student)
+            ->whereIn('structure_id', $structures->keys()->all())
+            ->pluck('structure_id')
+            ->map(intval(...))
+            ->all();
+
+        $weak = [];
+
+        foreach ($rows as $row) {
+            $structure = $structures->get($row->topic_id);
+
+            if (! $structure instanceof AnatomicalStructure) {
+                continue;
+            }
+
+            $weak[] = new WeakStructure(
+                structure: $structure,
+                score: $row->score(),
+                attempts: $row->attempts,
+                correctAttempts: $row->correct_attempts,
+                inDeck: in_array((int) $structure->getKey(), $inDeck, strict: true),
+            );
+
+            if (count($weak) >= $limit) {
+                break;
+            }
+        }
+
+        return $weak;
+    }
+
+    /**
+     * @param  string  $locale  the language of the activity lines and the recommendation (handover 19)
+     */
+    public function summaryFor(
+        User $student,
+        CarbonImmutable $asOf,
+        ?string $currentOrganSlug = null,
+        string $locale = 'en',
+    ): ProgressSummary {
         $systems = $this->systemMastery($student);
 
         $attempted = array_values(array_filter(
@@ -92,9 +200,9 @@ final class ProgressService
                 ->count(),
             attempts: Attempt::query()->forUser($student)->count(),
             correctAttempts: Attempt::query()->forUser($student)->where('is_correct', true)->count(),
-            recentActivity: $this->recentActivity($student),
+            recentActivity: $this->recentActivity($student, $locale),
             gamification: $this->gamification->summarise($student, $asOf),
-            recommendation: $this->recommendations->recommend($student, $asOf, $currentOrganSlug),
+            recommendation: $this->recommendations->recommend($student, $asOf, $currentOrganSlug, $locale),
         );
     }
 
@@ -105,9 +213,13 @@ final class ProgressService
      * service rather than two, so "the dashboard's data" has a single entry
      * point and a later cache or reordering has one place to live.
      */
-    public function recommendFor(User $student, CarbonImmutable $asOf, ?string $currentOrganSlug = null): ?Recommendation
-    {
-        return $this->recommendations->recommend($student, $asOf, $currentOrganSlug);
+    public function recommendFor(
+        User $student,
+        CarbonImmutable $asOf,
+        ?string $currentOrganSlug = null,
+        string $locale = 'en',
+    ): ?Recommendation {
+        return $this->recommendations->recommend($student, $asOf, $currentOrganSlug, $locale);
     }
 
     /**
@@ -190,36 +302,66 @@ final class ProgressService
      *
      * @return list<ActivityEntry>
      */
-    private function recentActivity(User $student): array
+    private function recentActivity(User $student, string $locale): array
     {
+        // Read a deeper window than is shown: a run of identical events (ten
+        // answers in a row) collapses into one line, and the feed should still
+        // have ACTIVITY_LIMIT lines to show afterwards.
         $events = LearningEvent::query()
             ->forUser($student)
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
-            ->limit(self::ACTIVITY_LIMIT)
+            ->limit(self::ACTIVITY_LIMIT * self::ACTIVITY_WINDOW_FACTOR)
             ->get();
 
         if ($events->isEmpty()) {
             return [];
         }
 
-        $labels = $this->contextLabels($events);
+        $labels = $this->contextLabels($events, $locale);
 
-        $entries = [];
+        /** @var list<array{type: LearningEventType, context: ?string, at: CarbonImmutable, count: int}> $runs */
+        $runs = [];
 
         foreach ($events as $event) {
             $context = $event->context_type === null || $event->context_id === null
                 ? null
                 : ($labels["{$event->context_type}:{$event->context_id}"] ?? null);
 
-            $entries[] = new ActivityEntry(
-                type: $event->event_type,
-                label: $this->describe($event->event_type, $context),
-                occurredAt: CarbonImmutable::instance($event->occurred_at),
-            );
+            $last = array_key_last($runs);
+
+            // Consecutive events of one type collapse into one line: "Answered
+            // 8 questions", not eight identical rows. Different contexts stay
+            // separate lines, except for the kinds that are simply counted.
+            if ($last !== null
+                && $runs[$last]['type'] === $event->event_type
+                && ($runs[$last]['context'] === $context || in_array($event->event_type, self::ACTIVITY_COUNTED, true))
+            ) {
+                $runs[$last]['count']++;
+
+                continue;
+            }
+
+            if (count($runs) === self::ACTIVITY_LIMIT) {
+                break;
+            }
+
+            $runs[] = [
+                'type' => $event->event_type,
+                'context' => $context,
+                'at' => CarbonImmutable::instance($event->occurred_at),
+                'count' => 1,
+            ];
         }
 
-        return $entries;
+        return array_map(
+            fn (array $run): ActivityEntry => new ActivityEntry(
+                type: $run['type'],
+                label: $this->describe($run['type'], $run['context'], $locale, $run['count']),
+                occurredAt: $run['at'],
+            ),
+            $runs,
+        );
     }
 
     /**
@@ -233,7 +375,7 @@ final class ProgressService
      * @param  Collection<int, LearningEvent>  $events
      * @return array<string, string>
      */
-    private function contextLabels(Collection $events): array
+    private function contextLabels(Collection $events, string $locale): array
     {
         $ids = ['organ' => [], 'structure' => [], 'lesson' => []];
 
@@ -247,21 +389,23 @@ final class ProgressService
 
         $labels = [];
 
+        // Names in the student's language: withTranslations() adds one eager
+        // read per table for a non-English locale and nothing for English.
         if ($ids['organ'] !== []) {
-            foreach (Organ::query()->whereKey(array_keys($ids['organ']))->get() as $organ) {
-                $labels["organ:{$organ->getKey()}"] = $organ->name;
+            foreach (Organ::query()->withTranslations($locale)->whereKey(array_keys($ids['organ']))->get() as $organ) {
+                $labels["organ:{$organ->getKey()}"] = (string) $organ->translated('name', $locale);
             }
         }
 
         if ($ids['structure'] !== []) {
-            foreach (AnatomicalStructure::query()->whereKey(array_keys($ids['structure']))->get() as $structure) {
-                $labels["structure:{$structure->getKey()}"] = $structure->name;
+            foreach (AnatomicalStructure::query()->withTranslations($locale)->whereKey(array_keys($ids['structure']))->get() as $structure) {
+                $labels["structure:{$structure->getKey()}"] = (string) $structure->translated('name', $locale);
             }
         }
 
         if ($ids['lesson'] !== []) {
-            foreach (Lesson::query()->whereKey(array_keys($ids['lesson']))->get() as $lesson) {
-                $labels["lesson:{$lesson->getKey()}"] = $lesson->title;
+            foreach (Lesson::query()->withTranslations($locale)->whereKey(array_keys($ids['lesson']))->get() as $lesson) {
+                $labels["lesson:{$lesson->getKey()}"] = (string) $lesson->translated('title', $locale);
             }
         }
 
@@ -275,24 +419,50 @@ final class ProgressService
      * question" and "Finished a lesson" are things a student did, where
      * "viewed /explore/heart" would be a thing a browser did.
      */
-    private function describe(LearningEventType $type, ?string $context): string
+    private function describe(LearningEventType $type, ?string $context, string $locale, int $count = 1): string
     {
-        $suffix = $context === null ? '' : " · {$context}";
+        if ($count > 1) {
+            $many = match ($type) {
+                LearningEventType::QuestionAnswered,
+                LearningEventType::FlashcardReviewed,
+                LearningEventType::HintRequested,
+                LearningEventType::AiQuestionAsked => "progress.activity.many.{$type->value}",
+                default => null,
+            };
 
-        return match ($type) {
-            LearningEventType::OrganViewed => "Opened an organ{$suffix}",
-            LearningEventType::StructureSelected => "Looked at a structure{$suffix}",
-            LearningEventType::StructureIsolated => "Isolated a structure{$suffix}",
-            LearningEventType::LayerChanged => 'Changed the viewer layer',
-            LearningEventType::LessonStarted => "Started a lesson{$suffix}",
-            LearningEventType::LessonCompleted => "Finished a lesson{$suffix}",
-            LearningEventType::QuestionAnswered => 'Answered a question',
-            LearningEventType::HintRequested => 'Used a hint',
-            LearningEventType::MissionStarted => 'Started a mission',
-            LearningEventType::MissionCompleted => 'Completed a mission',
-            LearningEventType::AiQuestionAsked => 'Asked the tutor a question',
-            LearningEventType::SimulationStarted => 'Started a simulation',
-            LearningEventType::SimulationCompleted => 'Completed a simulation',
+            if ($many !== null) {
+                return Phrase::get($many, ['count' => $count], $locale);
+            }
+
+            return Phrase::get('progress.activity.repeated', [
+                'line' => $this->describe($type, $context, $locale),
+                'count' => $count,
+            ], $locale);
+        }
+
+        $line = Phrase::get("progress.activity.one.{$type->value}", [], $locale);
+
+        // Only the events whose context names something worth reading carry
+        // it: "Opened an organ · Heart", but never a question's own text.
+        $named = match ($type) {
+            LearningEventType::OrganViewed,
+            LearningEventType::StructureSelected,
+            LearningEventType::StructureIsolated,
+            LearningEventType::LessonStarted,
+            LearningEventType::LessonCompleted,
+            LearningEventType::FlashcardReviewed => true,
+            LearningEventType::LayerChanged,
+            LearningEventType::QuestionAnswered,
+            LearningEventType::HintRequested,
+            LearningEventType::MissionStarted,
+            LearningEventType::MissionCompleted,
+            LearningEventType::AiQuestionAsked,
+            LearningEventType::SimulationStarted,
+            LearningEventType::SimulationCompleted => false,
         };
+
+        return $named && $context !== null
+            ? Phrase::get('progress.activity.with_context', ['line' => $line, 'context' => $context], $locale)
+            : $line;
     }
 }

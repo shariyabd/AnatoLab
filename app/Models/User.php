@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\DifficultyPreference;
 use App\Enums\EducationLevel;
 use App\Enums\UserRole;
+use App\Support\I18n\Locale;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -28,6 +29,7 @@ use Illuminate\Notifications\Notifiable;
  * @property DifficultyPreference $difficulty_preference
  * @property int $xp
  * @property int $level
+ * @property Locale|null $locale chosen interface language; null = never chosen (handover 19 C3)
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  */
@@ -72,6 +74,7 @@ class User extends Authenticatable
             'difficulty_preference' => DifficultyPreference::class,
             'xp' => 'integer',
             'level' => 'integer',
+            'locale' => Locale::class,
         ];
     }
 

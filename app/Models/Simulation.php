@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\SimulationStatus;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -46,6 +47,8 @@ class Simulation extends Model
     /** @use HasFactory<\Database\Factories\SimulationFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -66,6 +69,19 @@ class Simulation extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * `configuration` is read through App\Support\I18n\LocalizedJson: labels and explanations translate; ids, effects and threshold expressions never do.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['title', 'description', 'premise', 'configuration'];
     }
 
     /**

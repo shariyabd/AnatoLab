@@ -77,10 +77,7 @@ final class StoreKnowledgeDocumentRequest extends AdminRequest
             $hasText = trim((string) $this->input('text', '')) !== '';
 
             if ($hasFile === $hasText) {
-                $validator->errors()->add(
-                    'document',
-                    'Upload a file or paste the text — one or the other, not both and not neither.',
-                );
+                $validator->errors()->add('document', __('admin.validation.file_or_text'));
             }
         });
     }

@@ -25,12 +25,17 @@ final readonly class AttemptData
         public string $answerText = '',
         public ?int $timeSpentMs = null,
         public bool $hintUsed = false,
+        /**
+         * The locale the student answered in (handover 19, C3): picks the
+         * short-answer rubric and the language of the explanation returned.
+         */
+        public string $locale = 'en',
     ) {}
 
     /**
      * @param  array<string, mixed>  $validated
      */
-    public static function fromValidated(array $validated): self
+    public static function fromValidated(array $validated, string $locale = 'en'): self
     {
         return new self(
             questionId: (int) $validated['questionId'],
@@ -43,6 +48,7 @@ final readonly class AttemptData
             answerText: trim((string) ($validated['answerText'] ?? '')),
             timeSpentMs: isset($validated['timeSpentMs']) ? (int) $validated['timeSpentMs'] : null,
             hintUsed: (bool) ($validated['hintUsed'] ?? false),
+            locale: $locale,
         );
     }
 }

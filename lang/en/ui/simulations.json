@@ -1,0 +1,52 @@
+{
+  "head_title": "Simulations",
+  "show_head_title": "Simulation · {title}",
+  "index": {
+    "eyebrow": "Simulations",
+    "title": "What happens if…",
+    "lead": "Change one thing about how the body works and watch what follows. Every result is worked out from the simulation’s own rules, the same way every time — simplified teaching models, not medical tools.",
+    "run": "Run the simulation",
+    "empty_title": "No simulations yet",
+    "empty_body": "When a simulation is published it will appear here. In the meantime, explore the organs in 3D.",
+    "explore": "Explore organs"
+  },
+  "show": {
+    "eyebrow": "Simulation · {organ}",
+    "controls": "Simulation controls",
+    "start_again": "Start again",
+    "explore_organ": "Explore the {organ}"
+  },
+  "actions": {
+    "heading": "What happens if…"
+  },
+  "log": {
+    "heading": "What you have done",
+    "empty": "Nothing yet. Pick something from the list to change.",
+    "entry_number": "{number}."
+  },
+  "outcome": {
+    "state": {
+      "terminal": "End state",
+      "changed": "Changed",
+      "baseline": "Baseline",
+      "stable": "Stable"
+    },
+    "source": {
+      "curated": "Written for this simulation",
+      "tutor": "Written by the AI tutor",
+      "fallback": "Generated from the simulation’s own readings"
+    }
+  },
+  "readout": {
+    "heading": "Readings",
+    "value_label": "{label}:",
+    "range": "Range {min}–{max}"
+  },
+  "errors": {
+    "network": "We could not run that step. Check your connection and try again — the simulation has not moved.",
+    "rate": "That is a lot of steps very quickly — give it a moment and try again.",
+    "session": "Your session expired. Reload the page and log in again to keep going.",
+    "gone": "That action is no longer part of this simulation. Reload the page for a fresh run.",
+    "generic": "That step could not be run. Try again in a moment."
+  }
+}

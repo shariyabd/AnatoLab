@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\DifficultyPreference;
 use App\Enums\LessonStatus;
+use App\Models\Concerns\HasTranslations;
 use App\Observers\LessonObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +49,8 @@ class Lesson extends Model
     /** @use HasFactory<\Database\Factories\LessonFactory> */
     use HasFactory;
 
+    use HasTranslations;
+
     /**
      * @var list<string>
      */
@@ -70,6 +73,19 @@ class Lesson extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Columns with a Bangla (or other locale) copy in content_translations
+     * (handover 19, contract C3).
+     *
+     * `content` is read through App\Support\I18n\LocalizedJson, so only prose is taken from a translation and step types, references and structure slugs stay English.
+     *
+     * @return list<string>
+     */
+    public function translatable(): array
+    {
+        return ['title', 'description', 'objective', 'content'];
     }
 
     /**

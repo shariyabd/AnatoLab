@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ComingSoonPanel from './ComingSoonPanel.vue'
 import type { UpcomingOrganCard } from '@/types/explore'
+
+vi.mock('@inertiajs/vue3', async (importOriginal) => {
+  const { testPage } = await import('@/Components/Explore/testing/i18nPage')
+  return { ...(await importOriginal<object>()), usePage: () => testPage }
+})
 
 const STOMACH: UpcomingOrganCard = {
   id: '12',

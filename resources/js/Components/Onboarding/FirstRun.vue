@@ -13,32 +13,21 @@
  * links to routes that already exist, and adds no feature. The one rule it
  * follows is that each step says what the student will *do*, not what the
  * platform *has* — "rotate the heart and click a chamber" rather than
- * "3D viewer with structure selection".
+ * "3D viewer with structure selection". The words live in
+ * lang/<locale>/ui/dashboard.json under `first_run`.
  */
 import { Link } from '@inertiajs/vue3'
+import { useI18n } from '@/i18n'
 
-defineProps<{ name: string }>()
+defineProps<{ name: string | null }>()
+
+const { t, n } = useI18n()
 
 const steps = [
-  {
-    href: '/explore/heart',
-    kicker: 'Start here',
-    title: 'Open the heart and click a chamber',
-    body: 'Every structure has its own explanation — what it is, what it does, and what it connects to. Ask the tutor about whatever you have selected and it answers about that, with its sources.',
-  },
-  {
-    href: '/lessons/blood-circulation',
-    kicker: 'Then',
-    title: 'Follow blood through the heart',
-    body: 'A short lesson that walks the whole circuit, one step at a time, with the model beside it.',
-  },
-  {
-    href: '/missions/trace-the-blood',
-    kicker: 'Then test it',
-    title: 'Trace the blood yourself',
-    body: 'Three structures, in the right order, from memory. Nothing is marked right or wrong until you finish the run.',
-  },
-]
+  { key: 'heart', href: '/explore/heart' },
+  { key: 'circulation', href: '/lessons/blood-circulation' },
+  { key: 'mission', href: '/missions/trace-the-blood' },
+] as const
 </script>
 
 <template>
@@ -47,12 +36,15 @@ const steps = [
     class="rounded-lg border border-[var(--color-accent)] bg-[var(--color-surface-raised)] p-5"
   >
     <h2 id="first-run-heading" class="text-lg font-semibold tracking-tight">
-      Welcome, {{ name }} — here is where to start
+      {{
+        name
+          ? t('dashboard.first_run.heading', { name })
+          : t('dashboard.first_run.heading_anonymous')
+      }}
     </h2>
 
     <p class="mt-1 max-w-2xl text-sm text-[var(--color-ink-muted)]">
-      AnatoLab teaches anatomy by letting you handle it. Everything below takes about ten minutes
-      together, and your mastery scores fill in as you go.
+      {{ t('dashboard.first_run.intro') }}
     </p>
 
     <ol class="mt-4 grid gap-3 sm:grid-cols-3">
@@ -64,13 +56,20 @@ const steps = [
           <span
             class="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]"
           >
-            {{ index + 1 }} · {{ step.kicker }}
+            {{
+              t('dashboard.first_run.step_label', {
+                number: n(index + 1),
+                kicker: t(`dashboard.first_run.steps.${step.key}.kicker`),
+              })
+            }}
           </span>
 
-          <span class="mt-1 text-sm font-semibold">{{ step.title }}</span>
+          <span class="mt-1 text-sm font-semibold">
+            {{ t(`dashboard.first_run.steps.${step.key}.title`) }}
+          </span>
 
           <span class="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-            {{ step.body }}
+            {{ t(`dashboard.first_run.steps.${step.key}.body`) }}
           </span>
         </Link>
       </li>

@@ -4,7 +4,8 @@ import { mount } from '@vue/test-utils'
 import Show from './Show.vue'
 import { createOrgan, createStructure } from '@/anatomy/testing/fixtures'
 import { lastFakeViewer, resetFakeViewers } from '@/testing/fakeAnatomyViewer'
-import type { SimulationDto, SimulationStep } from '@/types/simulations'
+import { setTestLocale } from '@/Components/Lessons/testing/i18nPage'
+import type { SimulationDto, SimulationLogEntry, SimulationStep } from '@/types/simulations'
 
 /**
  * The page's contract with the rest of the platform.
@@ -18,7 +19,8 @@ vi.mock('@/anatomy', async () => {
   return createFakeAnatomyModule()
 })
 
-vi.mock('@inertiajs/vue3', () => ({
+vi.mock('@inertiajs/vue3', async () => ({
+  usePage: (await import('@/Components/Lessons/testing/i18nPage')).useTestPage,
   Head: defineComponent({ render: () => null }),
   Link: defineComponent({ render: () => null }),
   router: { visit: vi.fn() },
@@ -109,6 +111,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  setTestLocale('en')
 })
 
 it('hands the viewer the server directives, unchanged and unmapped', async () => {
@@ -165,7 +168,9 @@ it('renders the outcome, its condition, and where the words came from', async ()
   await nextTick()
 
   expect(wrapper.text()).toContain('Less blood reaches the body with each beat')
-  expect(wrapper.text()).toContain('output < 0.8')
+  // The rule reads by the readout's label, the raw rule kept on the element.
+  expect(wrapper.text()).toContain('Cardiac output < 0.8')
+  expect(wrapper.find('[data-condition]').attributes('data-condition')).toBe('output < 0.8')
   expect(wrapper.text()).toContain('Some blood travels backwards')
   expect(wrapper.text()).toContain('Written for this simulation')
 
@@ -224,4 +229,47 @@ it('records the run in order and offers a way back to the start', async () => {
   expect(wrapper.text()).toContain('Start again')
 
   wrapper.unmount()
+})
+
+it('reads in Bangla: Bangla digits on the dials and the log named in the current language', () => {
+  setTestLocale('bn')
+  const simulation: SimulationDto = {
+    ...SIMULATION,
+    actions: [
+      { id: 'impair_mitral', label: 'মাইট্রাল কপাটিকা পুরোপুরি বন্ধ হয় না', description: null },
+    ],
+    readouts: [
+      { key: 'output', label: 'কার্ডিয়াক আউটপুট', min: 0, max: 1, precision: 2, unit: null },
+    ],
+    states: { baseline: 'স্বাভাবিকভাবে কাজ করছে', reduced_systemic_flow: 'দেহে কম রক্ত পৌঁছায়' },
+  }
+  // A run begun in English: the stored labels are English, the page is not.
+  const events: SimulationLogEntry[] = [
+    {
+      sequence: 1,
+      action_id: 'impair_mitral',
+      action_label: 'The mitral valve does not close fully',
+      state: { output: 0.75 },
+      state_key: 'reduced_systemic_flow',
+      outcomes: ['reduced_systemic_flow'],
+      explanation: null,
+      explanation_source: 'curated',
+    },
+  ]
+  const wrapper = mount(Show, { props: { simulation, step: IMPAIRED, events } })
+
+  const readings = wrapper.find('[aria-labelledby="simulation-readouts"]').text()
+  expect(readings).toContain('০.৭৫')
+  expect(readings).toContain('সীমা ০.০০–১.০০')
+  expect(readings).not.toMatch(/[0-9]/)
+
+  const log = wrapper.find('[aria-labelledby="simulation-log"]').text()
+  expect(log).toContain('আপনি যা করেছেন')
+  expect(log).toContain('মাইট্রাল কপাটিকা পুরোপুরি বন্ধ হয় না')
+  expect(log).toContain('দেহে কম রক্ত পৌঁছায়')
+  expect(log).not.toContain('The mitral valve')
+
+  expect(wrapper.text()).toContain('পরিবর্তিত')
+  expect(wrapper.text()).toContain('এই সিমুলেশনের জন্য লেখা')
+  expect(wrapper.text()).toContain('নতুন করে শুরু করুন')
 })

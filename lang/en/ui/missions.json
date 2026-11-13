@@ -1,0 +1,72 @@
+{
+  "head_title": "Missions",
+  "show_head_title": "Mission · {title}",
+  "index": {
+    "eyebrow": "Challenges",
+    "title": "Missions",
+    "lead": "Multi-step challenges on the model: trace a pathway, or find a set of structures. The whole run is checked and recorded at the end.",
+    "type_filter": "Mission type",
+    "type_all": "All missions",
+    "type_trace_pathway": "Trace a pathway",
+    "type_identify": "Identify",
+    "empty_type_title": "No missions of that type",
+    "empty_type_body": "Try another type.",
+    "show_all": "Show all missions",
+    "empty_title": "No missions yet",
+    "empty_body": "No missions have been published yet. Explore the organs in the meantime.",
+    "explore": "Explore organs"
+  },
+  "meta": {
+    "steps": "{count} step|{count} steps",
+    "points_short": "{count} pt|{count} pts",
+    "points": "{count} point|{count} points",
+    "level": "Level {level}"
+  },
+  "show": {
+    "all_missions": "All missions",
+    "checking": "Checking the run…",
+    "run_again": "Run it again",
+    "explore_organ": "Explore the {organ}",
+    "pathway_heading": "Your pathway"
+  },
+  "summary": {
+    "score_label": "Score",
+    "complete": "Mission complete",
+    "recorded": "Run recorded",
+    "score_of": "/{max} pts",
+    "steps_correct": "{correct} of {total} steps correct. Pick a step below to walk back through it."
+  },
+  "step": {
+    "position": "Step {number} of {total}",
+    "ordered": "order counts",
+    "any_order": "any order",
+    "instruction": "Click the structure on the model. Nothing is marked right or wrong until the whole run is submitted.",
+    "list_mode": "Answer from a list",
+    "structures": "Structures",
+    "hinted_note": "Hinted steps count for a little less.",
+    "hint_cost_points": "A hinted step is worth {after} points instead of {full}.",
+    "hint_cost": "A hinted step is worth fewer points.",
+    "hint_confirm": "Show it anyway?",
+    "show_hint": "Show the hint",
+    "not_now": "Not now",
+    "need_hint": "Need a hint?",
+    "back": "Back a step",
+    "skip": "Skip this one"
+  },
+  "trail": {
+    "label": "Your pathway",
+    "step": "Step {number}",
+    "outcome": "· {outcome} · {points}",
+    "chose": "You chose the {name}.",
+    "skipped": "You skipped this one.",
+    "unanswered": "Not answered yet.",
+    "revealed": "It was the {name}."
+  },
+  "errors": {
+    "network": "We could not send that run. Check your connection and try again — nothing has been recorded.",
+    "rate": "That is a lot of runs very quickly — give it a moment and try again.",
+    "session": "Your session expired. Reload the page and log in again to keep going.",
+    "gone": "This mission is no longer available. Reload the page for the current list.",
+    "generic": "That run could not be sent. Try again in a moment."
+  }
+}

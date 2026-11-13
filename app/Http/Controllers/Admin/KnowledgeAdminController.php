@@ -9,9 +9,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreKnowledgeDocumentRequest;
 use App\Http\Resources\Admin\AdminKnowledgeDocumentResource;
 use App\Models\KnowledgeDocument;
-use App\Models\Organ;
+use App\Services\Admin\AdminLookupService;
 use App\Services\Rag\KnowledgeService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,7 +31,10 @@ use Inertia\Response;
  */
 final class KnowledgeAdminController extends Controller
 {
-    public function __construct(private readonly KnowledgeService $knowledge) {}
+    public function __construct(
+        private readonly KnowledgeService $knowledge,
+        private readonly AdminLookupService $lookups,
+    ) {}
 
     public function index(): Response
     {
@@ -41,15 +45,11 @@ final class KnowledgeAdminController extends Controller
                 $this->knowledge->paginateAll(),
             ),
             'options' => [
-                'sourceTypes' => KnowledgeSourceType::values(),
-                'organs' => Organ::query()
-                    ->orderBy('name')
-                    ->get(['id', 'name'])
-                    ->map(static fn (Organ $organ): array => [
-                        'id' => (string) $organ->id,
-                        'name' => $organ->name,
-                    ])
-                    ->all(),
+                'sourceTypes' => array_map(
+                    static fn (KnowledgeSourceType $case): array => ['value' => $case->value, 'label' => $case->label()],
+                    KnowledgeSourceType::cases(),
+                ),
+                'organs' => $this->lookups->organOptions(App::getLocale()),
             ],
         ]);
     }
@@ -71,7 +71,7 @@ final class KnowledgeAdminController extends Controller
 
         return redirect()
             ->route('admin.knowledge.index')
-            ->with('success', "“{$document->title}” queued for indexing.");
+            ->with('success', __('admin.flash.knowledge.queued', ['name' => $document->title]));
     }
 
     /**
@@ -83,7 +83,7 @@ final class KnowledgeAdminController extends Controller
 
         $this->knowledge->reingest($document);
 
-        return back()->with('success', "“{$document->title}” queued for re-indexing.");
+        return back()->with('success', __('admin.flash.knowledge.requeued', ['name' => $document->title]));
     }
 
     public function destroy(KnowledgeDocument $document): RedirectResponse
@@ -92,8 +92,10 @@ final class KnowledgeAdminController extends Controller
 
         // Deletes the row, its chunks, the vectors, and the file — all of it is
         // the service's business, not this controller's.
+        $name = $document->title;
+
         $this->knowledge->delete($document);
 
-        return back()->with('success', "“{$document->title}” removed from the knowledge base.");
+        return back()->with('success', __('admin.flash.knowledge.deleted', ['name' => $name]));
     }
 }

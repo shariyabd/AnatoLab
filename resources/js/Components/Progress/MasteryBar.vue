@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from '@/i18n'
 import type { SystemMasteryDto } from '@/types/progress'
 
 /**
@@ -15,35 +16,45 @@ import type { SystemMasteryDto } from '@/types/progress'
  */
 const props = defineProps<{ system: SystemMasteryDto }>()
 
+const { t, n } = useI18n()
+
 const percent = computed(() => Math.min(Math.max(Math.round(props.system.score), 0), 100))
 </script>
 
 <template>
   <div class="space-y-1.5">
     <div class="flex items-baseline justify-between gap-3">
-      <span class="text-sm font-medium">{{ system.name }}</span>
-      <span class="text-sm tabular-nums text-[var(--color-ink-muted)]">{{ percent }}%</span>
+      <span class="text-[0.9375rem] font-medium">{{ system.name }}</span>
+      <span class="text-[0.875rem] font-semibold tabular-nums">{{
+        n(percent / 100, { style: 'percent', maximumFractionDigits: 0 })
+      }}</span>
     </div>
 
     <div
-      class="h-2 w-full overflow-hidden rounded-full bg-[var(--color-border-subtle)]"
+      class="h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-sunk)]"
       role="progressbar"
-      :aria-label="`${system.name} mastery`"
+      :aria-label="t('progress.mastery.aria', { name: system.name })"
       :aria-valuenow="percent"
       aria-valuemin="0"
       aria-valuemax="100"
     >
       <div
-        class="h-full rounded-full bg-[var(--color-accent)] transition-[width]"
+        class="h-full rounded-full bg-[var(--color-accent-strong)] transition-[width] duration-700 ease-[var(--ease-atelier)]"
         :style="{ width: `${String(percent)}%` }"
       />
     </div>
 
-    <p class="text-xs text-[var(--color-ink-muted)]">
-      <template v-if="system.attempts === 0">Not started yet</template>
+    <p class="text-[0.75rem] text-[var(--color-ink-muted)]">
+      <template v-if="system.attempts === 0">{{ t('progress.mastery.not_started') }}</template>
       <template v-else>
-        {{ system.correctAttempts }} of {{ system.attempts }} answers correct ·
-        {{ system.coveredStructures }} of {{ system.totalStructures }} structures seen
+        {{
+          t('progress.mastery.detail', {
+            correct: system.correctAttempts,
+            attempts: system.attempts,
+            covered: system.coveredStructures,
+            total: system.totalStructures,
+          })
+        }}
       </template>
     </p>
   </div>

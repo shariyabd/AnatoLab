@@ -39,6 +39,39 @@ export interface OrganOption {
   readonly name: string
 }
 
+/** An enum value with its label in the admin's language (the enum's `label()`). */
+export interface EnumOption {
+  readonly value: string
+  readonly label: string
+}
+
+/**
+ * One translatable text field on the editors' Bangla tab (handover 19, C4).
+ * `source` is the English base column it translates; `value` is the stored
+ * translation, '' when there is none (readers then get the English).
+ */
+export interface TranslationField {
+  readonly field: string
+  readonly source: string | null
+  readonly value: string
+  readonly max: number
+  readonly multiline: boolean
+}
+
+/** A question option's translated label, keyed by the option's stable `value`. */
+export interface TranslationOption {
+  readonly value: string
+  readonly source: string
+  readonly label: string
+}
+
+/** Mirrors ContentTranslationService::editorPayload(): one locale's tab. */
+export interface ContentTranslation {
+  readonly locale: string
+  readonly fields: readonly TranslationField[]
+  readonly options?: readonly TranslationOption[]
+}
+
 export type OrganStatus = 'draft' | 'published'
 export type LessonStatus = 'draft' | 'published'
 export type MissionStatus = 'draft' | 'published'
@@ -51,6 +84,8 @@ export interface AdminOrgan {
   readonly bodySystemId: string
   readonly slug: string
   readonly name: string
+  /** The name in the admin's language, for listings. `name` is the English the form edits. */
+  readonly localizedName?: string
   readonly scientificName: string | null
   readonly description: string | null
   readonly modelPath: string
@@ -99,15 +134,22 @@ export interface AdminLesson {
   readonly id: string
   readonly slug: string
   readonly title: string
+  readonly localizedTitle?: string
   readonly description: string | null
   readonly objective: string
   readonly difficulty: string
+  readonly difficultyLabel?: string
   readonly estimatedMinutes: number
   readonly status: LessonStatus
   readonly statusLabel: string
   readonly content: { readonly steps?: readonly Record<string, unknown>[] }
   readonly stepCount: number
-  readonly organ?: { readonly slug: string; readonly name: string; readonly status: OrganStatus }
+  readonly organ?: {
+    readonly id: string
+    readonly slug: string
+    readonly name: string
+    readonly status: OrganStatus
+  }
   readonly updatedAt: string | null
 }
 
@@ -123,12 +165,13 @@ export interface AdminQuestion {
   readonly type: QuestionType
   readonly typeLabel: string
   readonly question: string
+  readonly localizedQuestion?: string
   readonly difficulty: number
   readonly status: QuestionStatus
   readonly statusLabel: string
   readonly generatedByAi: boolean
   readonly explanation: string | null
-  readonly organ?: { readonly slug: string; readonly name: string }
+  readonly organ?: { readonly id: string; readonly slug: string; readonly name: string }
   readonly updatedAt: string | null
 
   /** Present only when `QuestionPolicy::viewAnswerKey` allows it. */
@@ -141,13 +184,15 @@ export interface AdminMission {
   readonly id: string
   readonly slug: string
   readonly title: string
+  readonly localizedTitle?: string
   readonly description: string | null
   readonly type: string
+  readonly typeLabel?: string
   readonly difficulty: number
   readonly status: MissionStatus
   readonly statusLabel: string
   readonly stepCount: number
-  readonly organ?: { readonly slug: string; readonly name: string }
+  readonly organ?: { readonly id: string; readonly slug: string; readonly name: string }
   readonly updatedAt: string | null
 
   /** Present only when `MissionPolicy::viewTargetSequence` allows it. */
@@ -166,6 +211,7 @@ export interface AdminKnowledgeDocument {
   readonly title: string
   readonly source: string
   readonly sourceType: string
+  readonly sourceTypeLabel?: string
   readonly version: number
   readonly status: KnowledgeStatus
   readonly statusLabel: string

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import Icon from '@/Components/Atelier/Icon.vue'
+import { useI18n } from '@/i18n'
 
 /**
  * The canvas tip note — handover 15 Phase 3.
@@ -16,6 +17,8 @@ import Icon from '@/Components/Atelier/Icon.vue'
  * to fail in.
  */
 const STORAGE_KEY = 'anatolab.explore.tip-dismissed'
+
+const { t } = useI18n()
 
 const dismissed = ref(true)
 
@@ -44,19 +47,40 @@ function dismiss(): void {
 </script>
 
 <template>
+  <!--
+    Two sizes. From sm up it is the sticky note of the reference; on a phone the
+    stage is small enough that the note would sit on the model, so it shrinks to
+    one line along the top edge, with the same content minus pan (a two-finger
+    gesture a phone user already knows).
+  -->
   <div
     v-if="!dismissed"
-    class="absolute right-3 top-3 z-10 flex max-w-[16rem] rotate-[0.6deg] items-start gap-2 rounded-tile border border-[var(--color-note-edge)] bg-[var(--color-note)] px-3 py-2.5 shadow-card"
+    class="absolute z-10 flex items-start gap-2 border border-[var(--color-note-edge)] bg-[var(--color-note)] shadow-card max-sm:left-2 max-sm:right-2 max-sm:top-2 max-sm:items-center max-sm:rounded-full max-sm:py-1 max-sm:pl-3 max-sm:pr-1 sm:right-3 sm:top-3 sm:max-w-[15rem] sm:rotate-[0.6deg] sm:rounded-tile sm:px-3 sm:py-2.5"
   >
-    <p class="font-body text-[0.8125rem] leading-snug text-[var(--color-ink)]">
-      Drag to rotate. Scroll to zoom. Right-drag or use two fingers to pan. Click a marker to read
-      what it is.
-    </p>
+    <div class="min-w-0 flex-1">
+      <p
+        class="flex items-center gap-1.5 text-label uppercase text-[var(--color-warning-ink)] max-sm:hidden"
+      >
+        <Icon name="lightbulb" class="size-3.5" />
+        {{ t('explore.tip.title') }}
+      </p>
+      <ul
+        class="mt-1 space-y-0.5 font-body text-[0.8125rem] leading-snug text-[var(--color-ink)] max-sm:hidden"
+      >
+        <li>{{ t('explore.tip.drag') }}</li>
+        <li>{{ t('explore.tip.pan') }}</li>
+        <li>{{ t('explore.tip.click') }}</li>
+      </ul>
+      <p class="flex items-center gap-1.5 text-xs leading-snug text-[var(--color-ink)] sm:hidden">
+        <Icon name="lightbulb" class="size-3.5 shrink-0 text-[var(--color-warning-ink)]" />
+        <span class="min-w-0">{{ t('explore.tip.short') }}</span>
+      </p>
+    </div>
 
     <button
       type="button"
-      class="-mr-1 -mt-0.5 shrink-0 rounded-full p-1 text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-note-edge)] hover:text-[var(--color-ink)]"
-      aria-label="Dismiss the tip"
+      class="-mr-1 -mt-0.5 shrink-0 cursor-pointer rounded-full p-1 text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-note-edge)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent-strong)] max-sm:m-0 max-sm:p-1.5"
+      :aria-label="t('explore.tip.dismiss')"
       @click="dismiss"
     >
       <Icon name="close" class="size-3.5" />

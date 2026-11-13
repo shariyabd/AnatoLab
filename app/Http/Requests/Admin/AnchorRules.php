@@ -75,7 +75,7 @@ final class AnchorRules
             }
 
             if ($existing->exists()) {
-                $validator->errors()->add('slug', 'This organ already has a structure with that slug.');
+                $validator->errors()->add('slug', __('admin.validation.structure_slug_taken'));
             }
         });
     }

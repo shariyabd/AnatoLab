@@ -1,0 +1,73 @@
+{
+  "skip_to_content": "Skip to main content",
+  "home_label": "AnatoLab home",
+  "tagline": "anatomy, in three dimensions",
+  "open_navigation": "Open navigation",
+  "close_navigation": "Close navigation",
+  "navigation": "Navigation",
+  "main_label": "Main",
+  "more": "More",
+  "due": "due",
+  "log_in": "Log in",
+  "register": "Register",
+  "footer": {
+    "about": "— an interactive 3D anatomy learning platform.",
+    "attribution": "Attribution and licences"
+  },
+  "nav": {
+    "living": "Living body",
+    "dashboard": "Dashboard",
+    "explore": "Explore",
+    "atlas": "Body Atlas",
+    "lessons": "Lessons",
+    "quizzes": "Practice",
+    "exams": "Exams",
+    "review": "Review",
+    "missions": "Missions",
+    "simulations": "Simulations",
+    "tutor": "Tutor",
+    "admin": "Admin"
+  },
+  "sections": {
+    "learn": "Learn",
+    "admin": "Admin"
+  },
+  "search": {
+    "button": "Search",
+    "prompt": "Search organs, structures…",
+    "dialog_label": "Search AnatoLab",
+    "input_label": "Search organs, structures, lessons and pages",
+    "placeholder": "Search organs, structures, lessons…",
+    "results": "Results",
+    "go_to": "Go to",
+    "no_match": "Nothing matches “{query}”. Try an organ or a structure name.",
+    "unavailable": "Search is unavailable right now. Try again in a moment.",
+    "result_count": "{count} result|{count} results",
+    "hint_navigate": "navigate",
+    "hint_open": "open",
+    "hint_close": "close",
+    "key_escape": "Esc",
+    "groups": {
+      "organ": "Organs",
+      "structure": "Structures",
+      "lesson": "Lessons",
+      "quiz": "Quizzes"
+    }
+  },
+  "sound": {
+    "label": "Sound effects",
+    "turn_on": "Turn sound effects on",
+    "turn_off": "Turn sound effects off"
+  },
+  "account": {
+    "menu_label": "Account",
+    "menu_for": "Account menu for {name}",
+    "level_xp": "Level {level} · {xp} XP",
+    "log_out": "Log out"
+  },
+  "language": {
+    "label": "Language",
+    "switch_to": "Switch to {language}",
+    "switching": "Changing language…"
+  }
+}

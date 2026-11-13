@@ -137,8 +137,11 @@ final class KnowledgeService
 
         // Strip control characters other than tab and newline: they survive a
         // UTF-8 check, mean nothing to an embedding model, and make a quoted
-        // citation render as mojibake.
-        return trim((string) preg_replace('/[^\P{C}\n\t]/u', '', $contents));
+        // citation render as mojibake. The zero-width non-joiner and joiner
+        // are kept: Bangla spelling uses them ("হৃদ্‌রোগ" is not "হৃদ্রোগ"),
+        // and dropping them would also make a Bangla document never compare
+        // equal to its source (handover 19, C8).
+        return trim((string) preg_replace('/[^\P{C}\n\t\x{200C}\x{200D}]/u', '', $contents));
     }
 
     /**
@@ -236,6 +239,8 @@ final class KnowledgeService
         // Assigned rather than mass-assigned: the path is generated here and is
         // deliberately absent from $fillable.
         $document->storage_path = $path;
+        // The language retrieval matches on (handover 19, C8). Null is English.
+        $document->locale = $data->locale;
         $document->save();
 
         return $document;

@@ -6,6 +6,7 @@ import ExplorationStep from '@/Components/Lessons/Steps/ExplorationStep.vue'
 import KnowledgeCheckStep from '@/Components/Lessons/Steps/KnowledgeCheckStep.vue'
 import ObjectiveStep from '@/Components/Lessons/Steps/ObjectiveStep.vue'
 import ReflectionStep from '@/Components/Lessons/Steps/ReflectionStep.vue'
+import { useI18n } from '@/i18n'
 import type { LessonStep, LessonStepType, StructureDto, StructureId } from '@/types/lessons'
 
 /**
@@ -40,6 +41,8 @@ const COMPONENTS: Record<LessonStepType, Component> = {
   reflection: ReflectionStep,
 }
 
+const { t } = useI18n()
+
 const stepComponent = computed<Component | null>(() => COMPONENTS[props.step.type] ?? null)
 </script>
 
@@ -54,6 +57,6 @@ const stepComponent = computed<Component | null>(() => COMPONENTS[props.step.typ
   />
 
   <p v-else class="text-xs text-[var(--color-ink-muted)]">
-    This step cannot be shown in this version of the app.
+    {{ t('lessons.show.unknown_step') }}
   </p>
 </template>

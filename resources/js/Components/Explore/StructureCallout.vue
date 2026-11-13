@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon from '@/Components/Atelier/Icon.vue'
+import { useStageI18n } from '@/Components/Anatomy/useStageI18n'
 import type { StructureDto } from '@/types/explore'
 
 /**
@@ -27,12 +28,15 @@ defineEmits<{
   (event: 'close'): void
   (event: 'isolate'): void
 }>()
+
+// Mounted by every page that uses ViewerStage, converted to i18n or not yet.
+const { t } = useStageI18n()
 </script>
 
 <template>
   <div class="flex flex-col items-center">
     <div
-      class="w-64 rounded-card bg-[var(--color-surface)] p-4 shadow-card"
+      class="w-64 rounded-card bg-[var(--color-surface)] p-4 shadow-card max-sm:w-auto max-sm:max-w-[15rem] max-sm:px-3 max-sm:py-2.5"
       role="dialog"
       aria-labelledby="structure-callout-title"
     >
@@ -60,33 +64,37 @@ defineEmits<{
 
         <button
           type="button"
-          class="-m-1 shrink-0 rounded-full p-1.5 text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-surface-sunk)] hover:text-[var(--color-ink)]"
-          aria-label="Close structure callout"
+          class="-m-1 shrink-0 cursor-pointer rounded-full p-1.5 text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-surface-sunk)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent-strong)]"
+          :aria-label="t('explore.callout.close')"
           @click="$emit('close')"
         >
           <Icon name="close" class="size-3.5" />
         </button>
       </div>
 
+      <!--
+        On a phone the stage is barely wider than this card, so the card
+        shrinks to a name tag there; the full text is in the panel below.
+      -->
       <p
         v-if="structure.function"
-        class="mt-2.5 font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink-soft)]"
+        class="mt-2.5 max-sm:hidden font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink-soft)]"
       >
         {{ structure.function }}
       </p>
       <p
         v-else-if="structure.description"
-        class="mt-2.5 font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink-soft)]"
+        class="mt-2.5 max-sm:hidden font-body text-[0.9375rem] leading-relaxed text-[var(--color-ink-soft)]"
       >
         {{ structure.description }}
       </p>
 
       <button
         type="button"
-        class="mt-3 w-full rounded-tile border border-[var(--color-hairline-strong)] px-3 py-2 text-ui font-medium transition-colors hover:bg-[var(--color-surface-sunk)]"
+        class="mt-3 w-full cursor-pointer rounded-tile border border-[var(--color-hairline-strong)] px-3 py-2 text-ui font-medium transition-colors hover:bg-[var(--color-surface-sunk)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent-strong)] max-sm:hidden"
         @click="$emit('isolate')"
       >
-        Focus
+        {{ t('explore.callout.focus') }}
       </button>
     </div>
 

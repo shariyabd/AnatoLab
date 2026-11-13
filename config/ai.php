@@ -250,4 +250,47 @@ return [
         'chunk_overlap_words' => (int) env('KNOWLEDGE_CHUNK_OVERLAP_WORDS', 38),
     ],
 
+    /*
+    |---------------------------------------------------------------------------
+    | Personalisation
+    |---------------------------------------------------------------------------
+    |
+    | Added by handover 18 (W2-AI-BE). What AIContextBuilder reads about the
+    | student: how many recent mix-ups to name, and the mastery score (0-100)
+    | below which a body system counts as a gap.
+    |
+    */
+
+    'personalisation' => [
+        'recent_mistakes' => (int) env('AI_RECENT_MISTAKES', 5),
+        'mastery_target' => (float) env('AI_MASTERY_TARGET', 60),
+        'mastery_gaps' => (int) env('AI_MASTERY_GAPS', 3),
+    ],
+
+    /*
+    |---------------------------------------------------------------------------
+    | Agents
+    |---------------------------------------------------------------------------
+    |
+    | Added by handover 18 (W2-AI-BE). Task-specialised services over the same
+    | provider (§2.5). With AI_PROVIDER=null every agent answers from the
+    | database; with a real provider the model writes and the app validates.
+    |
+    */
+
+    'agents' => [
+        'quizmaster' => [
+            'max_count' => (int) env('AI_QUIZMASTER_MAX', 10),
+            'max_tokens' => (int) env('AI_QUIZMASTER_MAX_TOKENS', 2000),
+            'temperature' => (float) env('AI_QUIZMASTER_TEMPERATURE', 0.4),
+            'min_stem_length' => 12,
+            'max_stem_length' => 300,
+            'max_option_length' => 200,
+        ],
+        'coach' => [
+            'max_tokens' => (int) env('AI_COACH_MAX_TOKENS', 400),
+            'focus_areas' => 3,
+        ],
+    ],
+
 ];

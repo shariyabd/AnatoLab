@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Simulations;
 
 use App\Http\Resources\Anatomy\OrganResource;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Simulation;
 use App\Services\Simulation\SimulationAction;
 use App\Services\Simulation\SimulationConfiguration;
@@ -34,6 +35,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class SimulationResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @var Simulation
      */
@@ -49,12 +52,14 @@ final class SimulationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->resource->getKey(),
             'slug' => $this->resource->slug,
-            'title' => $this->resource->title,
-            'description' => $this->resource->description,
-            'premise' => $this->resource->premise,
+            'title' => $this->resource->translated('title'),
+            'description' => $this->resource->translated('description'),
+            'premise' => $this->resource->translated('premise'),
 
             'organ' => new OrganResource($this->resource->organ),
 
@@ -79,7 +84,29 @@ final class SimulationResource extends JsonResource
                 $this->configuration->variables,
             )),
 
-            'notice' => SimulationStepResource::NOTICE,
+            // State key → the sentence a student reads, in the request's
+            // locale, so the event log names states it did not see this visit
+            // (a resumed run, or one begun in the other language). Labels only:
+            // the conditions that fire them stay server-side.
+            'states' => $this->stateLabels(),
+
+            // lang/<locale>/simulation.php; SimulationStepResource::NOTICE is
+            // its English text.
+            'notice' => __('simulation.notice'),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function stateLabels(): array
+    {
+        $labels = [SimulationConfiguration::BASELINE_KEY => $this->configuration->baselineLabel];
+
+        foreach ($this->configuration->thresholds as $threshold) {
+            $labels[$threshold->outcome] ??= $threshold->label;
+        }
+
+        return $labels;
     }
 }

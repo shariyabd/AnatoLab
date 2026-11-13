@@ -218,10 +218,11 @@ it('re-serialises only the organ when the client switches organs', function (): 
         // is a 409 and would make this test look like a routing failure.
         'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
         'X-Inertia-Partial-Component' => 'Explore',
-        // Both props the client asks for on a switch. `comingSoon` travels with
+        // The props the client asks for on a switch. `comingSoon` travels with
         // `organ` so a switch away from a coming-soon deep link clears the
-        // banner (Pages/Explore.vue, openOrgan).
-        'X-Inertia-Partial-Data' => 'organ,comingSoon',
+        // banner, and `pathways` so the panel's links follow the organ
+        // (Pages/Explore.vue, openOrgan).
+        'X-Inertia-Partial-Data' => 'organ,comingSoon,pathways',
     ])
         ->get('/explore/lungs')
         ->assertOk()
@@ -232,6 +233,7 @@ it('re-serialises only the organ when the client switches organs', function (): 
         ->and($page['props']['organ']['slug'])->toBe('lungs')
         ->and($page['props'])->toHaveKey('comingSoon')
         ->and($page['props']['comingSoon'])->toBeNull()
+        ->and($page['props'])->toHaveKey('pathways')
         ->and($page['props'])->not->toHaveKey('organs')
         ->and($page['props'])->not->toHaveKey('upcoming');
 });

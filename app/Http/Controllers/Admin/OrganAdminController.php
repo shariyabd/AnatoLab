@@ -8,13 +8,16 @@ use App\Enums\ModelFormat;
 use App\Enums\OrganStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreOrganRequest;
+use App\Http\Requests\Admin\TranslationRules;
 use App\Http\Requests\Admin\UpdateOrganRequest;
 use App\Http\Resources\Admin\AdminOrganResource;
-use App\Models\BodySystem;
 use App\Models\Organ;
+use App\Services\Admin\AdminLookupService;
+use App\Services\Admin\ContentTranslationService;
 use App\Services\Anatomy\AnatomyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -34,7 +37,11 @@ use Inertia\Response;
  */
 final class OrganAdminController extends Controller
 {
-    public function __construct(private readonly AnatomyService $anatomy) {}
+    public function __construct(
+        private readonly AnatomyService $anatomy,
+        private readonly AdminLookupService $lookups,
+        private readonly ContentTranslationService $translations,
+    ) {}
 
     public function index(): Response
     {
@@ -54,35 +61,40 @@ final class OrganAdminController extends Controller
         return Inertia::render('Admin/Organs/Edit', [
             'organ' => null,
             'options' => $this->formOptions(),
+            'translations' => $this->translations->editorPayloads(Organ::class, null),
         ]);
     }
 
     public function store(StoreOrganRequest $request): RedirectResponse
     {
-        $organ = $this->anatomy->createOrgan($request->validated());
+        $organ = $this->anatomy->createOrgan($request->safe()->except('translations'));
+        $this->translations->saveAll($organ, TranslationRules::values($request));
 
         return redirect()
             ->route('admin.organs.edit', $organ)
-            ->with('success', "“{$organ->name}” created as a draft.");
+            ->with('success', __('admin.flash.organ.created', ['name' => $organ->translated('name')]));
     }
 
     public function edit(Organ $organ): Response
     {
         Gate::authorize('update', $organ);
 
-        $organ->loadMissing('bodySystem')->loadCount('structures');
+        $this->lookups->loadOrganForEdit($organ);
 
         return Inertia::render('Admin/Organs/Edit', [
-            'organ' => new AdminOrganResource($organ),
+            // resolve(): unwrapped, the shape the editor reads (see QuestionAdminController::edit).
+            'organ' => (new AdminOrganResource($organ))->resolve(),
             'options' => $this->formOptions(),
+            'translations' => $this->translations->editorPayloads(Organ::class, $organ),
         ]);
     }
 
     public function update(UpdateOrganRequest $request, Organ $organ): RedirectResponse
     {
-        $this->anatomy->updateOrgan($organ, $request->validated());
+        $this->anatomy->updateOrgan($organ, $request->safe()->except('translations'));
+        $this->translations->saveAll($organ, TranslationRules::values($request));
 
-        return back()->with('success', 'Saved.');
+        return back()->with('success', __('admin.flash.saved'));
     }
 
     /**
@@ -103,43 +115,37 @@ final class OrganAdminController extends Controller
 
         $this->anatomy->setOrganStatus($organ, $status);
 
-        return back()->with('success', $status === OrganStatus::Published
-            ? "“{$organ->name}” is now visible to students."
-            : "“{$organ->name}” is back to draft.");
+        return back()->with('success', __(
+            $status === OrganStatus::Published ? 'admin.flash.organ.published' : 'admin.flash.organ.unpublished',
+            ['name' => $organ->translated('name')],
+        ));
     }
 
     public function destroy(Organ $organ): RedirectResponse
     {
         Gate::authorize('delete', $organ);
 
+        $name = $organ->translated('name');
+
         $this->anatomy->deleteOrgan($organ);
 
         return redirect()
             ->route('admin.organs.index')
-            ->with('success', "“{$organ->name}” deleted.");
+            ->with('success', __('admin.flash.organ.deleted', ['name' => $name]));
     }
 
     /**
      * The picker values the edit form needs.
      *
-     * Body systems are read here rather than through AnatomyService: they are
-     * a form option list, not anatomy content, and adding a service method for
-     * a five-row lookup would be the abstraction docs/engineering.md §12 warns
-     * against. It is a read, and it writes nothing another lane owns.
+     * Body systems come from AdminLookupService rather than AnatomyService:
+     * they are a form option list, not anatomy content.
      *
      * @return array<string, mixed>
      */
     private function formOptions(): array
     {
         return [
-            'bodySystems' => BodySystem::query()
-                ->orderBy('name')
-                ->get(['id', 'name'])
-                ->map(static fn (BodySystem $system): array => [
-                    'id' => (string) $system->id,
-                    'name' => $system->name,
-                ])
-                ->all(),
+            'bodySystems' => $this->lookups->bodySystemOptions(App::getLocale()),
             'modelFormats' => ModelFormat::values(),
             'statuses' => OrganStatus::values(),
         ];

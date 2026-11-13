@@ -1,0 +1,85 @@
+{
+  "head_title": "Dashboard",
+  "hero": {
+    "eyebrow_welcome": "Welcome to AnatoLab",
+    "eyebrow_desk": "Your study desk",
+    "greeting_morning": "Good morning",
+    "greeting_afternoon": "Good afternoon",
+    "greeting_evening": "Good evening",
+    "greeting_named": "{greeting}, {name}",
+    "lead_first_run": "Pick a first step below — everything you do lands here.",
+    "lead_streak": "You are on a {count}-day streak. A few minutes today keeps it alive.",
+    "lead_default": "Pick up where you left off — a short session counts.",
+    "ring_label": "Level {level}, {current} of {target} XP to the next level",
+    "level": "Level",
+    "experience": "Experience",
+    "xp": "XP",
+    "to_next": "{xp} to level {level}",
+    "streak": "Streak",
+    "streak_days": "{count}-day streak|{count}-day streak",
+    "no_streak": "No streak yet"
+  },
+  "kpi": {
+    "heading": "At a glance",
+    "mastery": "Mastery",
+    "no_systems": "No systems started",
+    "across_systems": "across {count} system|across {count} systems",
+    "lessons": "Lessons",
+    "lessons_hint": "completed",
+    "accuracy": "Accuracy",
+    "accuracy_hint": "{correct} of {count} answer|{correct} of {count} answers",
+    "cards_due": "Cards due",
+    "deck_hint": "{count} in your deck"
+  },
+  "continue": {
+    "heading": "Continue learning",
+    "up_to_date_title": "You are up to date",
+    "up_to_date_body": "Every lesson and quiz you have open is finished. Explore the body to find something new.",
+    "explore": "Explore anatomy"
+  },
+  "insights": {
+    "error_title": "Your charts did not load",
+    "error_body": "Your progress is safe — this part of the page just could not be fetched.",
+    "retry": "Try again",
+    "loading": "Loading your charts…"
+  },
+  "sections": {
+    "activity": "Activity",
+    "accuracy": "Quiz accuracy, last {days} days",
+    "weak": "Weak spots",
+    "weak_hint": "lowest mastery",
+    "no_weak_title": "No weak spots yet",
+    "no_weak_body": "Answer a few quiz questions and the structures you miss most will show up here.",
+    "take_quiz": "Take a quiz",
+    "achievements": "Achievements",
+    "no_badges_title": "No badges yet",
+    "no_badges_body": "Badges will appear here once they are published.",
+    "system_mastery": "System mastery",
+    "nothing_published_title": "Nothing published yet",
+    "nothing_published_body": "No body systems have been published yet.",
+    "recent_activity": "Recent activity"
+  },
+  "first_run": {
+    "heading": "{name}, here is where to start",
+    "heading_anonymous": "Welcome — here is where to start",
+    "intro": "AnatoLab teaches anatomy by letting you handle it. Everything below takes about ten minutes together, and your mastery scores fill in as you go.",
+    "step_label": "{number} · {kicker}",
+    "steps": {
+      "heart": {
+        "kicker": "Start here",
+        "title": "Open the heart and click a chamber",
+        "body": "Every structure has its own explanation — what it is, what it does, and what it connects to. Ask the tutor about whatever you have selected and it answers about that, with its sources."
+      },
+      "circulation": {
+        "kicker": "Then",
+        "title": "Follow blood through the heart",
+        "body": "A short lesson that walks the whole circuit, one step at a time, with the model beside it."
+      },
+      "mission": {
+        "kicker": "Then test it",
+        "title": "Trace the blood yourself",
+        "body": "Three structures, in the right order, from memory. Nothing is marked right or wrong until you finish the run."
+      }
+    }
+  }
+}

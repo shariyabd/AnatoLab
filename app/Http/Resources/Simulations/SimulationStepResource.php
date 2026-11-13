@@ -82,7 +82,8 @@ final class SimulationStepResource extends JsonResource
             // "an author wrote this" and "a model wrote this" are different
             // claims and the difference is theirs to weigh (PRD §24).
             'explanationSource' => $this->resource->explanationSource,
-            'notice' => self::NOTICE,
+            // lang/<locale>/simulation.php; NOTICE is its English text.
+            'notice' => __('simulation.notice'),
         ];
     }
 

@@ -6,11 +6,18 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Anatomy\OrganResource;
+use App\Http\Resources\Body\OrganConditionResource;
+use App\Http\Resources\Body\OrganStoryResource;
 use App\Http\Resources\Explore\ExploreOrganResource;
+use App\Http\Resources\Explore\ExplorePathwaysResource;
 use App\Http\Resources\Explore\UpcomingOrganResource;
 use App\Models\Organ;
 use App\Services\Anatomy\AnatomyService;
+use App\Services\Anatomy\BodyStory;
+use App\Services\Anatomy\BodyStoryService;
+use App\Services\Explore\OrganPathwayService;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\App;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -40,7 +47,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ExploreController extends Controller
 {
-    public function __construct(private readonly AnatomyService $anatomy) {}
+    public function __construct(
+        private readonly AnatomyService $anatomy,
+        private readonly OrganPathwayService $pathways,
+        private readonly BodyStoryService $stories,
+    ) {}
 
     /**
      * `/explore` — the nav entry. Opens on the first published organ so the
@@ -48,7 +59,8 @@ final class ExploreController extends Controller
      */
     public function index(): Response
     {
-        $first = $this->anatomy->listPublishedOrgans()->first();
+        $locale = App::getLocale();
+        $first = $this->anatomy->listPublishedOrgans($locale)->first();
 
         // Re-read by slug rather than rendering the list row directly. The
         // library query loads a body system and a structure count and nothing
@@ -58,7 +70,7 @@ final class ExploreController extends Controller
         // viewer produces an organ with no hotspots and an empty structure
         // list. Both calls are cached, so this costs nothing on a warm cache.
         return $this->page(
-            $first === null ? null : $this->anatomy->findPublishedOrganBySlug($first->slug),
+            $first === null ? null : $this->anatomy->findPublishedOrganBySlug($first->slug, $locale),
         );
     }
 
@@ -67,7 +79,8 @@ final class ExploreController extends Controller
      */
     public function show(string $organ): Response
     {
-        $found = $this->anatomy->findPublishedOrganBySlug($organ);
+        $locale = App::getLocale();
+        $found = $this->anatomy->findPublishedOrganBySlug($organ, $locale);
 
         if ($found !== null) {
             return $this->page($found);
@@ -79,7 +92,7 @@ final class ExploreController extends Controller
         // asks for that state to be "visibly inert, not clickable, not a 404".
         // A 404 here would tell a student the stomach is not part of this
         // product, which is the opposite of what the taxonomy row says.
-        $upcoming = $this->anatomy->findUpcomingOrganBySlug($organ);
+        $upcoming = $this->anatomy->findUpcomingOrganBySlug($organ, $locale);
 
         if ($upcoming !== null) {
             return $this->page(null, $upcoming);
@@ -106,12 +119,23 @@ final class ExploreController extends Controller
      */
     private function page(?Organ $organ, ?Organ $comingSoon = null): Response
     {
+        $locale = App::getLocale();
+        /** @var BodyStory|null $story resolved once, shared by `story` and `conditions` */
+        $story = null;
+        $body = function () use ($organ, $locale, &$story): ?BodyStory {
+            if ($organ === null) {
+                return null;
+            }
+
+            return $story ??= $this->stories->forOrgan($organ, $locale);
+        };
+
         return Inertia::render('Explore', [
             'organs' => fn (): array => self::payload(
-                ExploreOrganResource::collection($this->anatomy->listPublishedOrgans()),
+                ExploreOrganResource::collection($this->anatomy->listPublishedOrgans($locale)),
             ),
             'upcoming' => fn (): array => self::payload(
-                UpcomingOrganResource::collection($this->anatomy->listUpcomingOrgans()),
+                UpcomingOrganResource::collection($this->anatomy->listUpcomingOrgans($locale)),
             ),
             'organ' => fn (): ?array => $organ === null
                 ? null
@@ -119,6 +143,30 @@ final class ExploreController extends Controller
             'comingSoon' => fn (): ?array => $comingSoon === null
                 ? null
                 : self::payload(new UpcomingOrganResource($comingSoon)),
+            // Where the information panel's calls to action lead: the first
+            // lesson and the runnable missions for the organ on stage. Also in
+            // the client's partial-reload list, for the same reason as
+            // `comingSoon` — it describes the organ, so it switches with it.
+            'pathways' => fn (): ?array => $organ === null
+                ? null
+                : self::payload(new ExplorePathwaysResource($this->pathways->for($organ, $locale))),
+            // Handover 19 (C4): how the organ on stage works, what it needs,
+            // what harms it and how it talks to the rest of the body, and its
+            // conditions for the healthy-vs-unhealthy view. Both describe the
+            // organ, so both belong in the client's partial-reload list with
+            // `organ`. Null / empty for an organ nobody has written one for.
+            'story' => function () use ($body): ?array {
+                $story = $body()?->story;
+
+                return $story === null ? null : self::payload(new OrganStoryResource($story));
+            },
+            'conditions' => function () use ($body): array {
+                $found = $body();
+
+                return $found === null
+                    ? []
+                    : self::payload(OrganConditionResource::collection($found->conditions));
+            },
         ]);
     }
 

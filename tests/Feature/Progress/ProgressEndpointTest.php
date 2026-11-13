@@ -212,3 +212,27 @@ it('rejects a malformed current-organ hint', function (): void {
         ->getJson('/api/v1/progress/recommendations?organ=Heart%20OR%201=1')
         ->assertJsonValidationErrors('organ');
 });
+
+it('collapses a run of identical activity into one counted line', function (): void {
+    $event = fn (string $type, int $minutesAgo, ?int $organId = null): array => [
+        'type' => $type,
+        'occurredAt' => now()->subMinutes($minutesAgo)->toIso8601String(),
+        ...($organId === null ? [] : ['contextType' => 'organ', 'contextId' => $organId]),
+    ];
+
+    graded($this->student, $this->structure, correct: true);
+    graded($this->student, $this->structure, correct: false);
+    graded($this->student, $this->structure, correct: true);
+
+    $this->actingAs($this->student)
+        ->postJson('/api/v1/events', ['events' => [
+            $event('organ_viewed', 30, (int) $this->organ->getKey()),
+            $event('organ_viewed', 31, (int) $this->organ->getKey()),
+        ]])
+        ->assertAccepted();
+
+    $response = $this->actingAs($this->student)->getJson('/api/v1/progress')->assertOk();
+
+    expect(collect($response->json('data.recentActivity'))->pluck('label')->all())
+        ->toBe(['Answered 3 questions', 'Opened an organ · Heart ×2']);
+});

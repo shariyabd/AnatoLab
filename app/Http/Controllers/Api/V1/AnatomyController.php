@@ -10,6 +10,7 @@ use App\Http\Resources\Anatomy\OrganSummaryResource;
 use App\Http\Resources\Anatomy\StructureDetailResource;
 use App\Services\Anatomy\AnatomyService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -30,12 +31,12 @@ final class AnatomyController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return OrganSummaryResource::collection($this->anatomy->listPublishedOrgans());
+        return OrganSummaryResource::collection($this->anatomy->listPublishedOrgans(App::getLocale()));
     }
 
     public function show(string $organ): OrganResource
     {
-        $found = $this->anatomy->findPublishedOrganBySlug($organ);
+        $found = $this->anatomy->findPublishedOrganBySlug($organ, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published organ matches that slug.');
@@ -46,7 +47,7 @@ final class AnatomyController extends Controller
 
     public function structure(int $structure): StructureDetailResource
     {
-        $found = $this->anatomy->findPublishedStructure($structure);
+        $found = $this->anatomy->findPublishedStructure($structure, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published structure matches that id.');

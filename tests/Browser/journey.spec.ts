@@ -57,7 +57,7 @@ async function register(page: Page): Promise<string> {
   await page.goto('/register')
   await page.getByLabel('Name').fill('Demo Judge')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.getByLabel(/^Password\b/).fill(PASSWORD)
   await page.getByLabel('Confirm password').fill(PASSWORD)
   await page.getByRole('button', { name: /register|create/i }).click()
 
@@ -78,9 +78,12 @@ async function register(page: Page): Promise<string> {
  */
 const SPATIAL_ANSWERS: Record<string, string> = {
   'Find the chamber that pumps oxygenated blood into the aorta.': 'Left Ventricle',
-  'Find the vessel that returns deoxygenated blood from the head and arms.':
-    'Superior Vena Cava',
+  'Find the vessel that returns deoxygenated blood from the head and arms.': 'Superior Vena Cava',
   'Find the valve between the left atrium and the left ventricle.': 'Mitral Valve',
+  // Topped up by the showcase question bank (database/seeders/data/assessment/heart.php).
+  'Find the chamber that receives deoxygenated blood returning from the body.': 'Right Atrium',
+  'Find the vessel that carries deoxygenated blood from the right ventricle towards the lungs.':
+    'Pulmonary Trunk',
 }
 
 /** Trace the Blood, in the order the mission asks for it (PRD §13). */
@@ -131,22 +134,29 @@ test.describe('PRD §44 — the competition journey', () => {
       // somewhere to start instead of a grid of zeroes (handover 14,
       // "onboarding and first-run experience").
       await expect(
-        page.getByRole('heading', { name: /Welcome, Demo Judge — here is where to start/ }),
+        page.getByRole('heading', { name: /Demo Judge, here is where to start/ }),
       ).toBeVisible()
-      await expect(page.getByRole('link', { name: /Open the heart and click a chamber/ })).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: /Open the heart and click a chamber/ }),
+      ).toBeVisible()
 
       // The zeroes are still on the page — honest, just no longer the whole of it.
-      await expect(page.getByRole('heading', { name: 'Your progress' })).toBeVisible()
-      await expect(page.getByText(/Overall mastery\s*0%/)).toBeVisible()
+      // The redesigned dashboard carries them in its KPI row, "At a glance".
+      const glance = page.getByRole('region', { name: 'At a glance' })
+      await expect(glance).toBeVisible()
+      await expect(glance).toContainText(/Mastery\s*0%/)
     })
 
     /*
     | 2. Open an organ.  3. Interact with its 3D model.
     */
     await test.step('open the heart and interact with the model', async () => {
-      await page.getByRole('link', { name: 'Explore' }).click()
       await page
-        .getByRole('list', { name: 'Organs' })
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Explore', exact: true })
+        .click()
+      await page
+        .getByRole('region', { name: 'Organ library' })
         .getByRole('button', { name: /^Heart/i })
         .click()
 
@@ -186,6 +196,12 @@ test.describe('PRD §44 — the competition journey', () => {
     | context the tutor answers with is that selection.
     */
     await test.step('ask the tutor why the wall is thicker, and get a cited answer', async () => {
+      // The redesigned right panel puts the tutor behind its own tab.
+      await page
+        .getByRole('tablist', { name: 'About this organ' })
+        .getByRole('tab', { name: 'Tutor' })
+        .click()
+
       const tutor = page.getByRole('region', { name: 'Anatomy tutor' })
 
       // The panel knows what is selected without being told again.
@@ -199,9 +215,13 @@ test.describe('PRD §44 — the competition journey', () => {
 
       // Grounded means cited. A "Sources" block with the passage the demo
       // seeder indexed for this structure is the difference between an answer
-      // and an assertion (PRD §24).
-      await expect(answer.getByText('Sources', { exact: true })).toBeVisible()
-      await expect(answer).toContainText('Why the left ventricle has the thickest wall')
+      // and an assertion (PRD §24). The redesign collapses the sources into an
+      // "N sources" disclosure; open it so the citation is asserted as shown,
+      // not merely present in the DOM.
+      const sources = answer.getByText(/\d+ sources?\b/)
+      await expect(sources).toBeVisible()
+      await sources.click()
+      await expect(answer.getByText('Why the left ventricle has the thickest wall')).toBeVisible()
 
       // And the citation must be the reason for the answer, not decoration:
       // the excerpt shown is the passage that reached the prompt.
@@ -215,7 +235,9 @@ test.describe('PRD §44 — the competition journey', () => {
       await page.goto('/lessons/blood-circulation')
 
       await expect(page.getByRole('heading', { level: 1 })).toContainText(/blood/i)
-      await expect(page.getByRole('list', { name: 'Lesson steps' })).toBeVisible()
+      await expect(
+        page.getByRole('navigation', { name: 'Lesson steps' }).getByRole('list'),
+      ).toBeVisible()
 
       // Advancing a step is what records progress; opening the page is not
       // starting a lesson.
@@ -241,9 +263,12 @@ test.describe('PRD §44 — the competition journey', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
       const total = Number(
-        (await page.getByText(/of \d+ answered|Question \d+ of \d+/).first().textContent())?.match(
-          /of (\d+)/,
-        )?.[1] ?? 0,
+        (
+          await page
+            .getByText(/of \d+ answered|Question \d+ of \d+/)
+            .first()
+            .textContent()
+        )?.match(/of (\d+)/)?.[1] ?? 0,
       )
       expect(total).toBeGreaterThan(0)
 
@@ -263,15 +288,23 @@ test.describe('PRD §44 — the competition journey', () => {
           await activateStructure(page, structure as string)
           spatialAnswered += 1
         } else if (kind === 'mcq') {
-          await page.locator('#quiz-question').locator('xpath=../..').getByRole('button').first().click()
+          await page
+            .locator('#quiz-question')
+            .locator('xpath=../..')
+            .getByRole('button')
+            .first()
+            .click()
         } else {
-          await page.getByLabel('Your answer').fill('The left ventricle, because it pumps blood around the whole body.')
+          await page
+            .getByLabel('Your answer')
+            .fill('The left ventricle, because it pumps blood around the whole body.')
           await page.getByRole('button', { name: 'Submit answer' }).click()
         }
 
-        // The server graded it. The page waits out its own dwell before moving
-        // on, so the next prompt appearing is the signal the round advanced.
-        await page.waitForTimeout(2_600)
+        // The server graded it. The redesigned round does not auto-advance: the
+        // verdict stays until the student moves on, so the Continue button
+        // appearing is the signal the answer was graded (docs: Quiz/Show.vue).
+        await page.getByRole('button', { name: /^(Continue|See results)$/ }).click()
       }
 
       // At least one 3D spatial question was completed — the PRD §44 step.
@@ -293,7 +326,9 @@ test.describe('PRD §44 — the competition journey', () => {
       await expect(page.getByRole('heading', { level: 1 })).toContainText(/mitral valve/i)
 
       const readings = page.getByRole('region', { name: 'Readings' })
-      const before = await readings.getByRole('definition').allTextContents()
+      // Each reading is a list item since the redesign (was a <dl>).
+      await expect(readings.getByRole('listitem')).not.toHaveCount(0)
+      const before = await readings.getByRole('listitem').allTextContents()
 
       await page
         .getByRole('region', { name: 'What happens if…' })
@@ -304,7 +339,7 @@ test.describe('PRD §44 — the competition journey', () => {
       // the page narrates why. The prose is curated rather than generated —
       // this simulation never reaches a provider (SimulationExplainer).
       await expect(async () => {
-        const after = await readings.getByRole('definition').allTextContents()
+        const after = await readings.getByRole('listitem').allTextContents()
         expect(after).not.toEqual(before)
       }).toPass({ timeout: 15_000 })
 
@@ -358,8 +393,8 @@ test.describe('PRD §44 — the competition journey', () => {
       await expect(async () => {
         await page.goto('/dashboard')
 
-        const overall = await page.getByText(/Overall mastery/).textContent()
-        const score = Number(overall?.match(/(\d+)%/)?.[1] ?? '0')
+        const glance = await page.getByRole('region', { name: 'At a glance' }).textContent()
+        const score = Number(glance?.match(/Mastery\s*(\d+)%/)?.[1] ?? '0')
 
         expect(score).toBeGreaterThan(0)
       }).toPass({ timeout: 30_000, intervals: [1000, 2000, 3000] })

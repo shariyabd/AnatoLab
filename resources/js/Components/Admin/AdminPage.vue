@@ -1,40 +1,59 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import AppLayout from '@/Layouts/AppLayout.vue'
+import Icon from '@/Components/Atelier/Icon.vue'
+import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
+import { useI18n } from '@/i18n'
 
 /**
- * The chrome every admin screen shares: title, breadcrumb back to /admin, and
- * a slot for the actions that belong to this screen.
+ * The chrome every admin screen shares: breadcrumb back to /admin, title,
+ * description, and a slot for the actions that belong to this screen.
  *
- * Exists so the listings stay about their own content. It is layout, not
- * behaviour — no page logic lives here.
+ * Layout, not behaviour — no page logic lives here. It no longer wraps
+ * `AppLayout` itself: app.ts gives every page the shell by default, so
+ * wrapping it again here rendered two headers (fixed in handover 18).
+ *
+ * `back` is false only on the admin landing page, which has nowhere to go
+ * back to.
  */
-defineProps<{ title: string; description?: string }>()
+withDefaults(defineProps<{ title: string; description?: string; back?: boolean }>(), {
+  description: undefined,
+  back: true,
+})
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <Head :title="`${title} · Admin`" />
+  <Head :title="t('admin.page_title', { title })" />
 
-  <AppLayout>
-    <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <Link
-          href="/admin"
-          class="text-xs font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-        >
-          ← Admin
-        </Link>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ title }}</h1>
-        <p v-if="description" class="mt-1 text-sm text-[var(--color-ink-muted)]">
-          {{ description }}
-        </p>
-      </div>
+  <header
+    class="atelier-rise-in mb-8 flex flex-col gap-5 sm:mb-10 lg:flex-row lg:items-end lg:justify-between"
+  >
+    <div class="min-w-0 max-w-3xl">
+      <Link
+        v-if="back"
+        href="/admin"
+        class="inline-flex items-center gap-1.5 text-label uppercase text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+      >
+        <Icon name="arrow-left" class="size-3.5" />
+        {{ t('admin.breadcrumb') }}
+      </Link>
+      <SectionLabel v-else>{{ t('admin.breadcrumb') }}</SectionLabel>
 
-      <div class="flex items-center gap-2">
-        <slot name="actions" />
-      </div>
-    </header>
+      <h1
+        class="mt-2 font-display text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.015em] break-words sm:text-[2.375rem]"
+      >
+        {{ title }}
+      </h1>
+      <p v-if="description" class="mt-2 font-body text-subtitle text-[var(--color-ink-soft)]">
+        {{ description }}
+      </p>
+    </div>
 
-    <slot />
-  </AppLayout>
+    <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
+      <slot name="actions" />
+    </div>
+  </header>
+
+  <slot />
 </template>

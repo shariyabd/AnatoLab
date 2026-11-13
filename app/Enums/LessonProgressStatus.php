@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Enums\Concerns\TranslatesLabel;
+
 /**
  * How far one student has got through one lesson.
  *
@@ -18,16 +20,10 @@ namespace App\Enums;
  */
 enum LessonProgressStatus: string
 {
+    use TranslatesLabel;
+
     case InProgress = 'in_progress';
     case Completed = 'completed';
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::InProgress => 'In progress',
-            self::Completed => 'Completed',
-        };
-    }
 
     /**
      * @return list<string>

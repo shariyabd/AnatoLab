@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\AchievementCriterion;
 use App\Models\Achievement;
 use Database\Seeders\AchievementSeeder;
+use Database\Seeders\ExamAchievementSeeder;
+use Database\Seeders\ExtendedAchievementSeeder;
 
 /*
 | The badge catalogue is content, and content is seeded, so it gets the same
@@ -14,7 +16,12 @@ use Database\Seeders\AchievementSeeder;
 */
 
 beforeEach(function (): void {
+    // Every catalogue, in DatabaseSeeder order: the criterion-coverage check
+    // below spans the whole set, and handover 18's criteria live in the
+    // extended and exam seeders.
     $this->seed(AchievementSeeder::class);
+    $this->seed(ExtendedAchievementSeeder::class);
+    $this->seed(ExamAchievementSeeder::class);
 });
 
 it('seeds the badge catalogue', function (): void {
@@ -50,6 +57,8 @@ it('is idempotent', function (): void {
     $count = Achievement::query()->count();
 
     $this->seed(AchievementSeeder::class);
+    $this->seed(ExtendedAchievementSeeder::class);
+    $this->seed(ExamAchievementSeeder::class);
 
     expect(Achievement::query()->count())->toBe($count);
 });

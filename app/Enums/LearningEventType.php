@@ -42,6 +42,11 @@ enum LearningEventType: string
     case SimulationStarted = 'simulation_started';
     case SimulationCompleted = 'simulation_completed';
 
+    // Handover 18 (C4): written by App\Services\Progress\FlashcardService when a
+    // student grades a card. Server-recorded — it is worth XP and counts toward
+    // the Flash Fluent badge, so a browser may never assert it.
+    case FlashcardReviewed = 'flashcard_reviewed';
+
     /**
      * May the browser assert this event about itself?
      *

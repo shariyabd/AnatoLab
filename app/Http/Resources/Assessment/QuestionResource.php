@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Resources\Assessment;
 
 use App\Enums\QuestionType;
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Question;
+use App\Models\QuestionOption;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -36,21 +38,28 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class QuestionResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'id' => (string) $this->id,
             'type' => $this->type->value,
-            'question' => $this->question,
+            'question' => $this->translated('question'),
             'difficulty' => $this->difficulty,
-            'hint' => self::hintFrom($this->metadata),
+            'hint' => self::hintFor($this->metadata, self::locale()),
             // Empty for spatial and short-answer questions. Always present so
             // the client has one shape to type rather than an optional key.
             'options' => QuestionOptionResource::collection(
-                $this->type === QuestionType::Mcq ? $this->options : collect(),
+                // Stable hash order, not authored order, which often puts the key first.
+                $this->type === QuestionType::Mcq
+                    ? $this->options->sortBy(fn (QuestionOption $option): int => crc32($this->id.':'.$option->id))->values()
+                    : collect(),
             ),
         ];
     }
@@ -64,10 +73,22 @@ final class QuestionResource extends JsonResource
      * of it minus the rubric would ship the next answer-shaped key someone
      * adds.
      *
+     * A Bangla hint is authored beside the English one as `hint_bn`
+     * (handover 19, C3) and falls back to it; public so every Resource that
+     * emits a hint lifts it the same way.
+     *
      * @param  array<string, mixed>|null  $metadata
      */
-    private static function hintFrom(?array $metadata): ?string
+    public static function hintFor(?array $metadata, string $locale = 'en'): ?string
     {
+        if ($locale !== 'en') {
+            $own = $metadata['hint_'.$locale] ?? null;
+
+            if (is_string($own) && trim($own) !== '') {
+                return $own;
+            }
+        }
+
         $hint = $metadata['hint'] ?? null;
 
         return is_string($hint) && $hint !== '' ? $hint : null;

@@ -24,6 +24,7 @@
  */
 
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
+import { useI18n } from '@/i18n'
 import type { MissionDto, MissionOutcome, MissionPick, MissionStep } from '@/types/missions'
 
 export type MissionPhase = 'running' | 'submitting' | 'reviewing'
@@ -40,6 +41,7 @@ export interface MissionRunOptions {
 
 export function useMission(mission: MissionDto, options: MissionRunOptions = {}) {
   const now = options.now ?? (() => performance.now())
+  const { t } = useI18n()
 
   const index = ref(0)
   const phase = ref<MissionPhase>(mission.steps.length === 0 ? 'reviewing' : 'running')
@@ -155,7 +157,7 @@ export function useMission(mission: MissionDto, options: MissionRunOptions = {})
       })
 
       if (!response.ok) {
-        error.value = await messageFor(response)
+        error.value = await messageFor(response, t)
         // Back to the last step rather than to a dead end: the run was never
         // recorded, so the student has not spent it and may submit again.
         phase.value = 'running'
@@ -172,9 +174,7 @@ export function useMission(mission: MissionDto, options: MissionRunOptions = {})
     } catch {
       // fetch rejects only for a transport failure — it resolves on 4xx and
       // 5xx. So this really is "the network went away".
-      error.value =
-        'We could not send that run. Check your connection and try again — nothing has ' +
-        'been recorded.'
+      error.value = t('missions.errors.network')
       phase.value = 'running'
       index.value = Math.max(0, total.value - 1)
     }
@@ -230,18 +230,10 @@ function csrfToken(): string {
 }
 
 /** Turns a failed response into something a student can act on. */
-async function messageFor(response: Response): Promise<string> {
-  if (response.status === 429) {
-    return 'That is a lot of runs very quickly — give it a moment and try again.'
-  }
-
-  if (response.status === 401 || response.status === 419) {
-    return 'Your session expired. Reload the page and log in again to keep going.'
-  }
-
-  if (response.status === 404) {
-    return 'This mission is no longer available. Reload the page for the current list.'
-  }
+async function messageFor(response: Response, t: (key: string) => string): Promise<string> {
+  if (response.status === 429) return t('missions.errors.rate')
+  if (response.status === 401 || response.status === 419) return t('missions.errors.session')
+  if (response.status === 404) return t('missions.errors.gone')
 
   let message: string | null = null
 
@@ -252,5 +244,5 @@ async function messageFor(response: Response): Promise<string> {
     message = null
   }
 
-  return message ?? 'That run could not be sent. Try again in a moment.'
+  return message ?? t('missions.errors.generic')
 }

@@ -8,13 +8,16 @@ use App\Enums\QuestionStatus;
 use App\Enums\QuestionType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreQuestionRequest;
+use App\Http\Requests\Admin\TranslationRules;
 use App\Http\Requests\Admin\UpdateQuestionRequest;
 use App\Http\Resources\Admin\AdminQuestionResource;
-use App\Models\Organ;
 use App\Models\Question;
+use App\Services\Admin\AdminLookupService;
+use App\Services\Admin\ContentTranslationService;
 use App\Services\Assessment\AssessmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +41,11 @@ use InvalidArgumentException;
  */
 final class QuestionAdminController extends Controller
 {
-    public function __construct(private readonly AssessmentService $assessment) {}
+    public function __construct(
+        private readonly AssessmentService $assessment,
+        private readonly AdminLookupService $lookups,
+        private readonly ContentTranslationService $translations,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -80,20 +87,22 @@ final class QuestionAdminController extends Controller
 
         return Inertia::render('Admin/Questions/Edit', [
             'question' => null,
-            'options' => $this->formOptions(),
+            'options' => $this->editorOptions(),
+            'translations' => $this->translations->editorPayloads(Question::class, null),
         ]);
     }
 
     public function store(StoreQuestionRequest $request): RedirectResponse
     {
         $question = $this->assessment->createQuestion(
-            $request->safe()->except('options'),
-            self::optionsFrom($request),
+            $request->safe()->except(['options', 'translations']),
+            self::optionsFrom($request) ?? [],
         );
+        $this->translations->saveAll($question, TranslationRules::values($request));
 
         return redirect()
             ->route('admin.questions.edit', $question)
-            ->with('success', 'Question created.');
+            ->with('success', __('admin.flash.question.created'));
     }
 
     public function edit(Question $question): Response
@@ -101,10 +110,15 @@ final class QuestionAdminController extends Controller
         Gate::authorize('update', $question);
 
         return Inertia::render('Admin/Questions/Edit', [
-            'question' => new AdminQuestionResource(
+            // resolve(): a bare Resource prop reaches the page wrapped in
+            // `data`, and the editor reads `question.id` / `question.organ.id`
+            // directly — wrapped, it seeded an empty form and saved to
+            // `/admin/questions/undefined`.
+            'question' => (new AdminQuestionResource(
                 $question->loadMissing(['organ', 'options', 'correctStructure']),
-            ),
-            'options' => $this->formOptions(),
+            ))->resolve(),
+            'options' => $this->editorOptions(),
+            'translations' => $this->translations->editorPayloads(Question::class, $question),
         ]);
     }
 
@@ -112,11 +126,12 @@ final class QuestionAdminController extends Controller
     {
         $this->assessment->updateQuestion(
             $question,
-            $request->safe()->except('options'),
+            $request->safe()->except(['options', 'translations']),
             self::optionsFrom($request),
         );
+        $this->translations->saveAll($question, TranslationRules::values($request));
 
-        return back()->with('success', 'Saved.');
+        return back()->with('success', __('admin.flash.saved'));
     }
 
     /**
@@ -132,13 +147,14 @@ final class QuestionAdminController extends Controller
 
         try {
             $this->assessment->publishQuestion($question);
-        } catch (InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException) {
             // A question that cannot be answered is a validation failure the
             // reviewer can fix, not a 500.
-            throw ValidationException::withMessages(['status' => $exception->getMessage()]);
+            // The service's message is for logs; the admin reads it in their language.
+            throw ValidationException::withMessages(['status' => __('admin.validation.question_unanswerable')]);
         }
 
-        return back()->with('success', 'Approved — this question is now in the pool.');
+        return back()->with('success', __('admin.flash.question.approved'));
     }
 
     /**
@@ -166,7 +182,7 @@ final class QuestionAdminController extends Controller
 
         $this->assessment->setQuestionStatus($question, $status);
 
-        return back()->with('success', "Moved to {$status->label()}.");
+        return back()->with('success', __('admin.flash.question.moved', ['status' => $status->label()]));
     }
 
     public function destroy(Question $question): RedirectResponse
@@ -177,7 +193,7 @@ final class QuestionAdminController extends Controller
 
         return redirect()
             ->route('admin.questions.index')
-            ->with('success', 'Question deleted.');
+            ->with('success', __('admin.flash.question.deleted'));
     }
 
     /**
@@ -208,16 +224,26 @@ final class QuestionAdminController extends Controller
     private function formOptions(): array
     {
         return [
-            'organs' => Organ::query()
-                ->orderBy('name')
-                ->get(['id', 'name'])
-                ->map(static fn (Organ $organ): array => [
-                    'id' => (string) $organ->id,
-                    'name' => $organ->name,
-                ])
-                ->all(),
-            'types' => QuestionType::values(),
-            'statuses' => QuestionStatus::values(),
+            'organs' => $this->lookups->organOptions(App::getLocale()),
+            'types' => array_map(
+                static fn (QuestionType $case): array => ['value' => $case->value, 'label' => $case->label()],
+                QuestionType::cases(),
+            ),
+            'statuses' => array_map(
+                static fn (QuestionStatus $case): array => ['value' => $case->value, 'label' => $case->label()],
+                QuestionStatus::cases(),
+            ),
         ];
+    }
+
+    /**
+     * The listing's options plus the structure picker the editor needs for a
+     * spatial question's answer.
+     *
+     * @return array<string, mixed>
+     */
+    private function editorOptions(): array
+    {
+        return [...$this->formOptions(), 'structures' => $this->lookups->structureOptions(App::getLocale())];
     }
 }

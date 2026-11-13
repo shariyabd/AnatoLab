@@ -9,6 +9,7 @@ use App\Models\Question;
 use App\Services\Progress\AnalyticsService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -52,7 +53,7 @@ final class AnalyticsAdminController extends Controller
         $until = CarbonImmutable::now();
         $since = $until->subDays($days - 1)->startOfDay();
 
-        $overview = $this->analytics->overview($since, $until);
+        $overview = $this->analytics->overview($since, $until, App::getLocale());
 
         return Inertia::render('Admin/Analytics', [
             'days' => $days,

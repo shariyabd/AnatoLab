@@ -28,6 +28,12 @@ final class TutorHintRequest extends TutorRequest
         return [
             ...parent::rules(),
             'question' => ['nullable', 'string', 'max:'.self::MAX_QUESTION_LENGTH],
+            // The quiz question the student is stuck on (handover 18 C3). Only
+            // its stem and option labels reach the prompt — never the key. An
+            // id the student may not see is ignored in the service rather than
+            // rejected here, so the response cannot confirm it exists.
+            'question_id' => ['nullable', 'integer', 'min:1'],
+            'questionId' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

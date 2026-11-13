@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AgentController;
 use App\Http\Controllers\Api\V1\ConversationController;
 use App\Http\Controllers\Api\V1\TutorController;
 use App\Http\Controllers\Web\TutorPanelController;
@@ -51,6 +52,21 @@ Route::prefix('api/v1/ai')
             ->middleware('throttle:api')
             ->whereNumber('conversation')
             ->name('conversations.show');
+
+        /*
+        | Agents — handover 18 C3. The list is static, so the shared api
+        | limiter is enough. A study plan may call the provider for its
+        | summary, so it shares the tutor's per-minute and daily budgets.
+        | POST /ai/practice and /assessments/{id}/debrief belong to the glue
+        | lane (W2-AI-GLUE), not here.
+        */
+        Route::get('/agents', [AgentController::class, 'index'])
+            ->middleware('throttle:api')
+            ->name('agents.index');
+
+        Route::post('/study-plan', [AgentController::class, 'studyPlan'])
+            ->middleware(['throttle:ai-tutor', 'throttle:ai-tutor-daily'])
+            ->name('study-plan');
     });
 
 /*

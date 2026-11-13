@@ -1,0 +1,24 @@
+{
+  "aria": "Study plan",
+  "eyebrow": "Study coach",
+  "heading": "Your study plan",
+  "refresh": "Refresh",
+  "refresh_aria": "Refresh study plan",
+  "loading": "Building your study plan…",
+  "error_title": "Plan unavailable",
+  "try_again": "Try again",
+  "empty_title": "Nothing to plan yet",
+  "empty_description": "Answer a few quiz questions and the coach will build a plan around what you find hardest.",
+  "take_quiz": "Take a quiz",
+  "focus_areas": "Focus areas",
+  "mastery": "{percent}% mastery",
+  "mastery_aria": "{name} mastery",
+  "next_steps": "Next steps",
+  "errors": {
+    "not_available": "Your study coach is not available yet. Keep exploring — it plans from your progress.",
+    "rate_limited": "The coach needs a minute before planning again.",
+    "session_expired": "Your session expired. Reload the page and log in again.",
+    "failed": "Your study plan could not be built right now.",
+    "network": "We could not reach your study coach. Check your connection and try again."
+  }
+}

@@ -21,7 +21,7 @@ async function signIn(page: Page): Promise<void> {
   await page.goto('/register')
   await page.getByLabel('Name').fill('Explore Test User')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery')
+  await page.getByLabel(/^Password\b/).fill('correct-horse-battery')
   await page.getByLabel('Confirm password').fill('correct-horse-battery')
   await page.getByRole('button', { name: /register|create/i }).click()
 
@@ -34,7 +34,10 @@ test.describe('Explore', () => {
   })
 
   test('opens an organ, selects a structure, and explains it', async ({ page }) => {
-    await page.getByRole('link', { name: 'Explore' }).click()
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Explore', exact: true })
+      .click()
 
     // The nav lands on the first published organ, whichever that is — the
     // library is ordered by name, so naming one here would break the day an
@@ -45,7 +48,10 @@ test.describe('Explore', () => {
       page.getByRole('list', { name: 'Structures in this organ' }).getByRole('button'),
     ).not.toHaveCount(0)
 
-    await page.getByRole('list', { name: 'Organs' }).getByRole('button', { name: /^Heart/i }).click()
+    await page
+      .getByRole('region', { name: 'Organ library' })
+      .getByRole('button', { name: /^Heart/i })
+      .click()
 
     await expect(page).toHaveURL(/\/explore\/heart$/)
     await expect(page.getByRole('heading', { name: 'Heart', level: 1 })).toBeVisible()
@@ -62,7 +68,10 @@ test.describe('Explore', () => {
   test('switches organs without leaving the page', async ({ page }) => {
     await page.goto('/explore')
 
-    await page.getByRole('list', { name: 'Organs' }).getByRole('button', { name: /^Lungs/i }).click()
+    await page
+      .getByRole('region', { name: 'Organ library' })
+      .getByRole('button', { name: /^Lungs/i })
+      .click()
 
     await expect(page).toHaveURL(/\/explore\/lungs$/)
     await expect(page.getByRole('heading', { name: 'Lungs', level: 1 })).toBeVisible()

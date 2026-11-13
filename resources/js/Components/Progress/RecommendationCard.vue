@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
+import { UiBadge, UiButton } from '@/Components/Ui'
+import { useI18n } from '@/i18n'
 import type { RecommendationDto } from '@/types/progress'
 
 /**
@@ -11,29 +12,38 @@ import type { RecommendationDto } from '@/types/progress'
  * wording in a second place and quietly make that guarantee harder to check.
  */
 defineProps<{ recommendation: RecommendationDto }>()
+
+const { t, locale } = useI18n()
 </script>
 
 <template>
-  <article
-    class="rounded-lg border border-[var(--color-accent)] bg-[var(--color-surface-raised)] p-4"
-  >
-    <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
-      Recommended next
-    </p>
+  <article class="flex h-full flex-col">
+    <div class="flex items-center gap-2">
+      <UiBadge tone="accent" size="sm" icon="sparkles">{{
+        t('progress.recommendation.badge')
+      }}</UiBadge>
+      <span class="text-[0.75rem] text-[var(--color-ink-muted)]">
+        {{ recommendation.activityLabel }} · {{ recommendation.organName }}
+      </span>
+    </div>
 
-    <h3 class="mt-1 text-base font-semibold">{{ recommendation.title }}</h3>
+    <h3 class="mt-3 font-display text-[1.375rem] leading-tight font-semibold">
+      {{ recommendation.title }}
+    </h3>
 
-    <p class="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-      {{ recommendation.activityLabel }} · {{ recommendation.organName }}
-    </p>
+    <p class="mt-2 flex-1 font-body text-[var(--color-ink-soft)]">{{ recommendation.reason }}</p>
 
-    <p class="mt-3 text-sm">{{ recommendation.reason }}</p>
-
-    <Link
-      :href="recommendation.href"
-      class="mt-4 inline-block rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-[var(--color-accent-ink)]"
-    >
-      Start {{ recommendation.activityLabel.toLowerCase() }}
-    </Link>
+    <div class="mt-4">
+      <UiButton :href="recommendation.href" icon-right="arrow-right">
+        {{
+          t('progress.recommendation.start', {
+            activity:
+              locale === 'en'
+                ? recommendation.activityLabel.toLowerCase()
+                : recommendation.activityLabel,
+          })
+        }}
+      </UiButton>
+    </div>
   </article>
 </template>

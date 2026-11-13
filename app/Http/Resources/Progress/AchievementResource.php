@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Progress;
 
+use App\Http\Resources\Concerns\TranslatesContent;
 use App\Models\Achievement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,15 +21,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class AchievementResource extends JsonResource
 {
+    use TranslatesContent;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $this->preloadTranslations();
+
         return [
             'slug' => $this->slug,
-            'name' => $this->name,
-            'description' => $this->description,
+            'name' => $this->translated('name'),
+            'description' => $this->translated('description'),
             'icon' => $this->icon,
         ];
     }

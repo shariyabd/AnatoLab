@@ -12,6 +12,7 @@ use App\Http\Resources\Missions\MissionSummaryResource;
 use App\Services\Assessment\MissionDefinition;
 use App\Services\Assessment\MissionService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -40,7 +41,7 @@ final class MissionController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return MissionSummaryResource::collection($this->missions->listPublished());
+        return MissionSummaryResource::collection($this->missions->listPublished(App::getLocale()));
     }
 
     public function show(string $mission): MissionResource
@@ -64,6 +65,7 @@ final class MissionController extends Controller
                 $request->student(),
                 $this->missionOr404($mission),
                 $request->toData(),
+                App::getLocale(),
             ),
         );
     }
@@ -76,7 +78,7 @@ final class MissionController extends Controller
      */
     private function missionOr404(string $slug): MissionDefinition
     {
-        $found = $this->missions->findPublishedBySlug($slug);
+        $found = $this->missions->findPublishedBySlug($slug, App::getLocale());
 
         if ($found === null) {
             throw new NotFoundHttpException('No published mission matches that slug.');
