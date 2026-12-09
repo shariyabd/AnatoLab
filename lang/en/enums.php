@@ -174,4 +174,45 @@ return [
         'admin' => 'Administrator',
     ],
 
+    // Handover 36 — health content enums.
+
+    'health_topic_type' => [
+        'function' => 'Function',
+        'healthy_habits' => 'Healthy habits',
+        'nutrition' => 'Nutrition',
+        'risk_factors' => 'Risk factors',
+        'conditions' => 'Conditions',
+        'prevention' => 'Prevention',
+        'warning_signs' => 'Warning signs',
+        'professional_care' => 'Professional care',
+    ],
+
+    'health_source_type' => [
+        'government' => 'Government',
+        'public_health_org' => 'Public health organisation',
+        'medical_institution' => 'Medical institution',
+        'peer_reviewed' => 'Peer-reviewed',
+        'clinical_guideline' => 'Clinical guideline',
+    ],
+
+    'review_status' => [
+        'unreviewed' => 'Unreviewed',
+        'draft' => 'Draft',
+        'in_review' => 'In review',
+        'approved' => 'Approved',
+        'retired' => 'Retired',
+    ],
+
+    'health_age_band' => [
+        'all' => 'Everyone',
+        'under_13' => 'Under 13',
+        '13_18' => '13 to 18',
+        '18_plus' => '18 and over',
+    ],
+
+    'nutrition_role' => [
+        'encourage' => 'Encourage',
+        'limit' => 'Limit',
+    ],
+
 ];

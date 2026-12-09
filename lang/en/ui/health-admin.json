@@ -1,0 +1,154 @@
+{
+  "public": {
+    "disclaimer": "This is general health education, not medical advice. Talk to a doctor or another qualified health professional about your own health.",
+    "emergency_generic": "Contact your local emergency services."
+  },
+  "flash": {
+    "saved": "Saved.",
+    "submitted": "Sent for review.",
+    "approved": "Approved.",
+    "rejected": "Sent back to draft.",
+    "retired": "Retired. Learners no longer see it."
+  },
+  "errors": {
+    "transition": "That review step is not allowed from the current status.",
+    "retired": "A retired statement cannot be edited."
+  },
+  "nav": {
+    "statements": "Health review",
+    "sources": "Sources",
+    "red_flags": "Red flags"
+  },
+  "status": {
+    "unreviewed": "Unreviewed",
+    "draft": "Draft",
+    "in_review": "In review",
+    "approved": "Approved",
+    "retired": "Retired"
+  },
+  "topic": {
+    "function": "Function",
+    "healthy_habits": "Healthy habits",
+    "nutrition": "Nutrition",
+    "risk_factors": "Risk factors",
+    "conditions": "Conditions",
+    "prevention": "Prevention",
+    "warning_signs": "Warning signs",
+    "professional_care": "Professional care"
+  },
+  "age_band": {
+    "all": "Everyone",
+    "under_13": "Under 13",
+    "13_18": "13 to 18",
+    "18_plus": "18 and over"
+  },
+  "nutrition_role": {
+    "encourage": "Encourage",
+    "limit": "Limit"
+  },
+  "source_type": {
+    "government": "Government",
+    "public_health_org": "Public health organisation",
+    "medical_institution": "Medical institution",
+    "peer_reviewed": "Peer-reviewed",
+    "clinical_guideline": "Clinical guideline"
+  },
+  "subject_type": {
+    "body_system": "Body system",
+    "organ": "Organ",
+    "structure": "Structure"
+  },
+  "statements": {
+    "title": "Health review",
+    "description": "Sourced health statements. Learners see only what an administrator has approved.",
+    "all_statuses": "All statuses",
+    "all_organs": "All organs",
+    "all_topics": "All topics",
+    "filter_status": "Status",
+    "filter_organ": "Organ",
+    "filter_topic": "Topic",
+    "statement": "Statement",
+    "topic": "Topic",
+    "source": "Source",
+    "status": "Status",
+    "version": "Version",
+    "version_value": "v{version}",
+    "tier": "Tier {tier}",
+    "review": "Review",
+    "empty_title": "No statements match these filters"
+  },
+  "edit": {
+    "title": "Review statement",
+    "body": "Statement (English)",
+    "body_bn": "Statement (Bangla)",
+    "body_bn_hint": "Leave empty to show the English text.",
+    "age_band": "Written for",
+    "regions": "Regions",
+    "regions_hint": "Two-letter country codes separated by commas. Empty means everywhere.",
+    "nutrition_role": "Nutrition role",
+    "none": "None",
+    "source": "Source",
+    "evidence_reference": "Where in the source",
+    "save": "Save changes",
+    "save_hint": "Saving changes to an approved statement returns it to draft as a new version.",
+    "review_heading": "Review",
+    "current_status": "Status: {status}",
+    "reviewed_by": "Last approved by {name}",
+    "previous_notes": "Last review notes",
+    "notes": "Review notes",
+    "notes_hint": "Required. Say what you checked against the source, or what needs to change.",
+    "submit": "Send for review",
+    "approve": "Approve",
+    "reject": "Send back to draft",
+    "retire": "Retire",
+    "diff_heading": "Changes since last approval",
+    "diff_none": "No changes since the last approval.",
+    "diff_never": "Never approved, so there is nothing to compare with.",
+    "diff_added": "Added",
+    "diff_removed": "Removed"
+  },
+  "sources": {
+    "title": "Health sources",
+    "description": "Every health statement and red flag cites one of these sources.",
+    "new": "Add source",
+    "new_title": "Add a health source",
+    "edit_title": "Edit source",
+    "slug": "Slug",
+    "source_title": "Title",
+    "publisher": "Publisher",
+    "url": "Web address",
+    "type": "Type",
+    "trust_tier": "Trust tier",
+    "tier_1": "Tier 1: government or clinical guideline",
+    "tier_2": "Tier 2: major institution or peer-reviewed",
+    "tier_3": "Tier 3: general reference",
+    "accessed_at": "Accessed on",
+    "licence_note": "Licence note",
+    "cited": "Cited by",
+    "cited_value": "{statements} statements, {flags} red flags",
+    "save": "Save source",
+    "empty_title": "No sources yet"
+  },
+  "red_flags": {
+    "title": "Red flags",
+    "description": "Warning signs that mean someone should get help now. Learners see only approved ones.",
+    "label": "Warning sign",
+    "description_field": "Description",
+    "action_text": "What to do",
+    "body_system": "Body system",
+    "general": "General",
+    "source": "Source",
+    "status": "Status",
+    "approve": "Approve",
+    "edit_title": "Edit red flag",
+    "bn_heading": "Bangla",
+    "save": "Save changes",
+    "save_hint": "Saving changes to an approved red flag returns it to draft.",
+    "empty_title": "No red flags yet"
+  },
+  "common": {
+    "edit": "Edit",
+    "back": "Back",
+    "choose": "Choose…"
+  }
+}

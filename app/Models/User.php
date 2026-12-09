@@ -30,6 +30,7 @@ use Illuminate\Notifications\Notifiable;
  * @property int $xp
  * @property int $level
  * @property Locale|null $locale chosen interface language; null = never chosen (handover 19 C3)
+ * @property string|null $region ISO 3166-1 alpha-2, for region-specific health content (handover 36)
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  */
@@ -51,6 +52,7 @@ class User extends Authenticatable
         'password',
         'education_level',
         'difficulty_preference',
+        'region',
     ];
 
     /**

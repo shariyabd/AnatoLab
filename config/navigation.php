@@ -145,6 +145,15 @@ return [
             'order' => 10,
         ],
 
+        [
+            'key' => 'health-review',
+            'label' => 'Health review',
+            'route' => 'admin.health.statements.index',
+            'icon' => 'heart-pulse',
+            'roles' => ['admin'],
+            'order' => 20,
+        ],
+
     ],
 
 ];

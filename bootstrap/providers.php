@@ -24,4 +24,7 @@ return [
     // Handover 13. Registers the admin authorization map (policies). Binds
     // nothing else, so its position in this list does not matter.
     App\Providers\AdminServiceProvider::class,
+
+    // Handover 36. Health content service binding, cache observers, policies.
+    App\Providers\HealthServiceProvider::class,
 ];

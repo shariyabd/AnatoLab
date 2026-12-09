@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use App\Models\AnatomicalStructure;
+use App\Models\HealthSource;
+use App\Models\HealthStatement;
 use App\Models\KnowledgeDocument;
 use App\Models\Lesson;
 use App\Models\Mission;
 use App\Models\Organ;
 use App\Models\Question;
+use App\Models\RedFlag;
 use App\Models\User;
 
 /*
@@ -38,7 +41,7 @@ beforeEach(function (): void {
  *
  * @return list<array{0: string, 1: string}>
  */
-function adminRoutes(Organ $organ, AnatomicalStructure $structure, Lesson $lesson, Question $question, Mission $mission, KnowledgeDocument $document): array
+function adminRoutes(Organ $organ, AnatomicalStructure $structure, Lesson $lesson, Question $question, Mission $mission, KnowledgeDocument $document, HealthStatement $statement, HealthSource $source, RedFlag $redFlag): array
 {
     return [
         ['get', '/admin'],
@@ -89,6 +92,25 @@ function adminRoutes(Organ $organ, AnatomicalStructure $structure, Lesson $lesso
         ['post', '/admin/knowledge'],
         ['post', "/admin/knowledge/{$document->id}/reingest"],
         ['delete', "/admin/knowledge/{$document->id}"],
+
+        // Handover 36: health content review.
+        ['get', '/admin/health/statements'],
+        ['get', "/admin/health/statements/{$statement->id}"],
+        ['put', "/admin/health/statements/{$statement->id}"],
+        ['get', "/admin/health/statements/{$statement->id}/edit"],
+        ['post', "/admin/health/statements/{$statement->id}/submit"],
+        ['post', "/admin/health/statements/{$statement->id}/approve"],
+        ['post', "/admin/health/statements/{$statement->id}/reject"],
+        ['post', "/admin/health/statements/{$statement->id}/retire"],
+        ['get', '/admin/health/sources'],
+        ['get', '/admin/health/sources/create'],
+        ['post', '/admin/health/sources'],
+        ['get', "/admin/health/sources/{$source->id}/edit"],
+        ['put', "/admin/health/sources/{$source->id}"],
+        ['get', '/admin/health/red-flags'],
+        ['get', "/admin/health/red-flags/{$redFlag->id}/edit"],
+        ['put', "/admin/health/red-flags/{$redFlag->id}"],
+        ['post', "/admin/health/red-flags/{$redFlag->id}/approve"],
     ];
 }
 
@@ -101,6 +123,9 @@ function adminRouteFixtures(Organ $organ): array
         Question::factory()->for($organ)->create(),
         Mission::factory()->for($organ)->create(),
         KnowledgeDocument::factory()->create(),
+        HealthStatement::factory()->create(),
+        HealthSource::factory()->create(),
+        RedFlag::factory()->create(),
     ];
 }
 
@@ -141,6 +166,10 @@ it('lets an admin reach every admin page', function (): void {
         '/admin/missions',
         '/admin/missions/create',
         '/admin/knowledge',
+        '/admin/health/statements',
+        '/admin/health/sources',
+        '/admin/health/sources/create',
+        '/admin/health/red-flags',
     ];
 
     foreach ($pages as $url) {
@@ -178,7 +207,7 @@ it('offers the admin nav entry to an admin only', function (): void {
         ->get('/dashboard')
         ->viewData('page')['props']['navigation']['admin'] ?? [];
 
-    expect($adminNav($this->admin))->toHaveCount(1)
+    expect($adminNav($this->admin))->toHaveCount(2)
         ->and($adminNav($this->student))->toBeEmpty();
 });
 

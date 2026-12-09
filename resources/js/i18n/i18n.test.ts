@@ -115,7 +115,9 @@ describe('catalog', () => {
     const en = catalog('en')
 
     expect(bn['shell.log_in']).toBe('লগ ইন')
-    expect(Object.keys(bn)).toEqual(expect.arrayContaining(Object.keys(en)))
+    // A key lookup, not arrayContaining: that matcher is quadratic and timed
+    // out once the catalog grew past a few thousand keys.
+    expect(Object.keys(en).filter((key) => !(key in bn))).toEqual([])
   })
 
   it('has a Bangla string for every shell key', () => {

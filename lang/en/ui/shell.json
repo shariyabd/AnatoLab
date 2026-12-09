@@ -26,7 +26,8 @@
     "missions": "Missions",
     "simulations": "Simulations",
     "tutor": "Tutor",
-    "admin": "Admin"
+    "admin": "Admin",
+    "health-review": "Health review"
   },
   "sections": {
     "learn": "Learn",

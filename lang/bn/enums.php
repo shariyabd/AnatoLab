@@ -172,4 +172,45 @@ return [
         'admin' => 'প্রশাসক',
     ],
 
+    // Handover 36 — health content enums.
+
+    'health_topic_type' => [
+        'function' => 'কাজ',
+        'healthy_habits' => 'স্বাস্থ্যকর অভ্যাস',
+        'nutrition' => 'পুষ্টি',
+        'risk_factors' => 'ঝুঁকির কারণ',
+        'conditions' => 'রোগ ও অবস্থা',
+        'prevention' => 'প্রতিরোধ',
+        'warning_signs' => 'সতর্কতার লক্ষণ',
+        'professional_care' => 'পেশাদার চিকিৎসা',
+    ],
+
+    'health_source_type' => [
+        'government' => 'সরকারি',
+        'public_health_org' => 'জনস্বাস্থ্য সংস্থা',
+        'medical_institution' => 'চিকিৎসা প্রতিষ্ঠান',
+        'peer_reviewed' => 'পিয়ার-রিভিউড',
+        'clinical_guideline' => 'ক্লিনিক্যাল নির্দেশিকা',
+    ],
+
+    'review_status' => [
+        'unreviewed' => 'অপর্যালোচিত',
+        'draft' => 'খসড়া',
+        'in_review' => 'পর্যালোচনায়',
+        'approved' => 'অনুমোদিত',
+        'retired' => 'অবসরপ্রাপ্ত',
+    ],
+
+    'health_age_band' => [
+        'all' => 'সবার জন্য',
+        'under_13' => '১৩ বছরের কম',
+        '13_18' => '১৩ থেকে ১৮',
+        '18_plus' => '১৮ ও তার বেশি',
+    ],
+
+    'nutrition_role' => [
+        'encourage' => 'বেশি খান',
+        'limit' => 'কম খান',
+    ],
+
 ];

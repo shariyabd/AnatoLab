@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ConditionCategory;
 use App\Enums\PathologyPreset;
+use App\Enums\ReviewStatus;
 use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,6 +32,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property list<string> $causes
  * @property list<string> $signs
  * @property list<string> $prevention
+ * @property string|null $mechanism
+ * @property string|null $diagnosis_overview
+ * @property list<string>|null $treatment_categories
+ * @property list<string>|null $seek_help
+ * @property ReviewStatus $review_status `unreviewed` for rows written before handover 36
  * @property bool $is_published
  * @property int $position
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -59,6 +65,11 @@ class OrganCondition extends Model
         'causes',
         'signs',
         'prevention',
+        'mechanism',
+        'diagnosis_overview',
+        'treatment_categories',
+        'seek_help',
+        'review_status',
         'is_published',
         'position',
     ];
@@ -68,7 +79,7 @@ class OrganCondition extends Model
      */
     public function translatable(): array
     {
-        return ['name', 'summary', 'causes', 'signs', 'prevention'];
+        return ['name', 'summary', 'causes', 'signs', 'prevention', 'mechanism', 'diagnosis_overview', 'treatment_categories', 'seek_help'];
     }
 
     /**
@@ -83,6 +94,9 @@ class OrganCondition extends Model
             'causes' => 'array',
             'signs' => 'array',
             'prevention' => 'array',
+            'treatment_categories' => 'array',
+            'seek_help' => 'array',
+            'review_status' => ReviewStatus::class,
             'is_published' => 'boolean',
             'position' => 'integer',
         ];
