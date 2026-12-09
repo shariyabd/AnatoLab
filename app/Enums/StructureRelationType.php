@@ -29,6 +29,26 @@ enum StructureRelationType: string
     /** Paired across the midline, or the functional counterpart of the subject. */
     case Counterpart = 'counterpart';
 
+    /*
+    | Handover 20 (knowledge graph). Appended, never reordered: rows store the
+    | value and the cases above keep their meaning.
+    */
+
+    /** Directly continuous with it — a vessel joining a chamber, a duct opening into an organ. */
+    case ConnectsTo = 'connects_to';
+
+    /** The subject (an artery) carries blood to the related structure. */
+    case Supplies = 'supplies';
+
+    /** The subject (a vein) carries blood away from the related structure. */
+    case Drains = 'drains';
+
+    /** The subject (a nerve) carries nerve fibres to the related structure. */
+    case Innervates = 'innervates';
+
+    /** The subject controls the related structure's activity, by hormone or nerve signal. */
+    case Regulates = 'regulates';
+
     /**
      * @return list<string>
      */

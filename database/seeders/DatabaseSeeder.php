@@ -59,6 +59,8 @@ final class DatabaseSeeder extends Seeder
             // and every Bangla translation. After all content it translates,
             // before the demo seeders so new organs get demo history.
             BodyContentSeeder::class,
+            AnatomyPathwaySeeder::class,
+            StructureRelationExtensionSeeder::class,
 
             // Handover 14. Last on purpose: it asserts that every row PRD §44
             // walks over was produced by the seeders above, then adds the

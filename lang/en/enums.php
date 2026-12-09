@@ -156,6 +156,11 @@ return [
         'part_of' => 'Part of',
         'flows_into' => 'Flows into',
         'counterpart' => 'Counterpart of',
+        'connects_to' => 'Connects to',
+        'supplies' => 'Supplies blood to',
+        'drains' => 'Drains',
+        'innervates' => 'Innervates',
+        'regulates' => 'Regulates',
     ],
 
     'topic_type' => [

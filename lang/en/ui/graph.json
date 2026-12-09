@@ -1,0 +1,28 @@
+{
+  "relation": {
+    "adjacent": "Adjacent to",
+    "part_of": "Part of",
+    "flows_into": "Flows into",
+    "counterpart": "Counterpart of",
+    "connects_to": "Connects to",
+    "supplies": "Supplies blood to",
+    "drains": "Drains",
+    "innervates": "Innervates",
+    "regulates": "Regulates",
+    "pathway": "Next step"
+  },
+  "kind": {
+    "blood_flow": "Blood flow",
+    "airway": "Airway",
+    "oxygen": "Oxygen",
+    "digestive": "Digestion",
+    "neural": "Nerve signal",
+    "urinary": "Urine",
+    "lymph": "Lymph",
+    "hormonal": "Hormone"
+  },
+  "node": {
+    "structure": "Structure",
+    "organ": "Organ"
+  }
+}
