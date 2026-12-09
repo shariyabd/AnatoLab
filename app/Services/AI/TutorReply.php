@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\AI;
 
 use App\Contracts\RetrievedChunk;
+use App\Services\AI\Actions\TutorAction;
 
 /**
  * What the tutor pipeline produced, before an API Resource shapes it.
@@ -28,6 +29,7 @@ final readonly class TutorReply
      * @param  list<RetrievedChunk>  $sources
      * @param  string|null  $sourceNote  null once sources are cited
      * @param  string  $source  self::SOURCE_AI or self::SOURCE_OFFLINE
+     * @param  list<TutorAction>  $actions  validated 3D actions (handover 21); empty for hints
      */
     public function __construct(
         public string $answer,
@@ -36,5 +38,6 @@ final readonly class TutorReply
         public ?string $sourceNote,
         public int $conversationId,
         public string $source = self::SOURCE_AI,
+        public array $actions = [],
     ) {}
 }

@@ -30,8 +30,10 @@ import { useLearningEvents } from '@/composables/useLearningEvents'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { useSound } from '@/composables/useSound'
 import { useStructureDetail } from '@/composables/useStructureDetail'
+import { useViewerCommands, type CommandViewer } from '@/composables/useViewerCommands'
 import { useI18n } from '@/i18n'
 import type { OrganConditionDto, OrganStoryDto } from '@/types/body'
+import type { TutorActionPayload } from '@/types/tutor'
 import type {
   ExploreOrganCard,
   ExplorePanelTab,
@@ -382,6 +384,53 @@ const dividerValueText = computed(() => {
   const healthy = Math.round(compareSplit.value * 100)
   return `${t('health.healthy')} ${n(healthy)}% · ${condition.name} ${n(100 - healthy)}%`
 })
+
+// ------------------------------------------------------- tutor → 3D model
+
+/**
+ * The tutor's 3D actions (handover 21). The panel emits them; the command
+ * runner re-validates each one against the organ on stage and drives the
+ * stage through this adapter — the only way a tutor reply reaches the model.
+ * Layer changes made here are the tutor's, so they are not reported as the
+ * student's own `layer_changed`.
+ */
+const commandViewer: CommandViewer = {
+  focusStructure: (id) => stage.value?.focusStructure(id) ?? Promise.resolve(),
+  isolateStructure: (id) => stage.value?.isolateStructure(id),
+  setLayer: (layer) => stage.value?.setLayer(layer),
+  setStructureVisible: (id, visible) => stage.value?.setStructureVisible(id, visible),
+  triggerAnimation: (id) => stage.value?.triggerAnimation(id) ?? Promise.resolve(),
+  highlightStructures: (ids, tone) => stage.value?.highlightStructures(ids, tone),
+  clearHighlights: () => stage.value?.clearHighlights(),
+  orbitTo: (target) => stage.value?.orbitTo(target) ?? Promise.resolve(),
+  tracePath: (ids, options) => stage.value?.tracePath(ids, options) ?? Promise.resolve(),
+  clearTrace: () => stage.value?.clearTrace(),
+  listAnimations: () => stage.value?.listAnimations() ?? [],
+}
+
+const tutorCommands = useViewerCommands(
+  () => (stage.value?.canInteract === true ? commandViewer : null),
+  {
+    // SEAM — handover 35 implements compare.
+    onCompare: () => undefined,
+    // SEAM — handover 22 highlights the structure's graph neighbours.
+    onRelate: () => undefined,
+    // Offer only: the panel shows a link to the simulation and the student
+    // decides; nothing navigates from here.
+    onSimulate: () => undefined,
+  },
+  { structureIds: () => structures.value.map((structure) => structure.id) },
+)
+
+function runTutorActions(actions: readonly TutorActionPayload[]): void {
+  void tutorCommands.run(actions)
+}
+
+// The tutor's choreography belongs to the organ it was about.
+watch(
+  () => props.organ?.slug,
+  () => tutorCommands.cancel(),
+)
 
 // ------------------------------------------------------------- narration
 
@@ -758,6 +807,8 @@ async function addToFlashcards(): Promise<void> {
               :organ-name="organ?.name ?? null"
               :structure-id="selectedId === null ? null : Number(selectedId)"
               :structure-name="selected?.name ?? null"
+              :viewer-actions="canInteract"
+              @actions="runTutorActions"
             />
           </div>
         </template>

@@ -1,0 +1,10 @@
+{
+  "chip": {
+    "replay": "Show me again",
+    "replay_aria": "Show this answer on the 3D model again"
+  },
+  "offer": {
+    "simulation": "Try the simulation",
+    "simulation_aria": "Open the {slug} simulation"
+  }
+}

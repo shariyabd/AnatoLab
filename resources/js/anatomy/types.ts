@@ -254,6 +254,8 @@ export interface ViewerEventMap {
   'view:changed': ViewState
   /** A condition was applied, retuned or cleared, or compare mode changed (handover 19 C5). */
   'condition:changed': ConditionState
+  /** A traced path reached its `index`-th node (handover 21). */
+  'trace:step': TraceStep
 }
 
 export type ViewerEventName = keyof ViewerEventMap
@@ -271,4 +273,90 @@ export interface ViewerOptions {
   /** Device hint: lower pixel ratio, cheaper lighting. */
   readonly lowPower?: boolean
   readonly initialMode?: ViewerMode
+}
+
+/* ------------------------------------------------------------------------- *
+ * Handover 21 — the AI → 3D command bridge. Additive only.
+ * ------------------------------------------------------------------------- */
+
+/** A named camera direction, relative to the organ's own front. */
+export type CameraPreset =
+  'anterior' | 'posterior' | 'left' | 'right' | 'superior' | 'inferior' | 'reset'
+
+/** Where the camera is and what it looks at, in FIT_SIZE pivot space. */
+export interface CameraState {
+  readonly position: [number, number, number]
+  readonly target: [number, number, number]
+  /** Camera zoom factor (1 is the default framing's lens). */
+  readonly zoom: number
+}
+
+/** `orbitTo` target: a preset, or yaw/pitch in degrees around the orbit target. */
+export type OrbitTarget =
+  { readonly preset: CameraPreset } | { readonly yaw: number; readonly pitch: number }
+
+/** Two emphasis tones, both derived from the organ's accent colour. */
+export type HighlightTone = 'primary' | 'secondary'
+
+export interface TraceOptions {
+  /** Whole-path travel time for the pulse. Defaults to ~600 ms per segment. */
+  readonly durationMs?: number
+  /** Keep pulsing until `clearTrace`. The returned promise resolves after one pass. */
+  readonly loop?: boolean
+}
+
+/** Payload of `trace:step`. */
+export interface TraceStep {
+  readonly index: number
+  readonly structureId: StructureId
+}
+
+/**
+ * The closed vocabulary of actions a tutor reply may request. Mirrors
+ * `App\Enums\TutorActionType`; the server validates, `ViewerCommandRunner`
+ * re-validates, and nothing outside this union ever reaches the viewer.
+ */
+export type ViewerAction =
+  | { readonly type: 'focus'; readonly structureId: StructureId }
+  | {
+      readonly type: 'highlight'
+      readonly structureIds: readonly StructureId[]
+      readonly tone?: HighlightTone
+    }
+  | { readonly type: 'isolate'; readonly structureId: StructureId }
+  | { readonly type: 'clear' }
+  | { readonly type: 'camera'; readonly preset: CameraPreset }
+  | { readonly type: 'rotate'; readonly yaw: number; readonly pitch: number }
+  | { readonly type: 'layer'; readonly layer: ViewerLayer }
+  | { readonly type: 'visibility'; readonly structureId: StructureId; readonly visible: boolean }
+  | { readonly type: 'animate'; readonly animationId: string }
+  | { readonly type: 'trace'; readonly structureIds: readonly StructureId[] }
+  | { readonly type: 'compare'; readonly structureIds: readonly [StructureId, StructureId] }
+  | { readonly type: 'relate'; readonly structureId: StructureId }
+  | { readonly type: 'simulate'; readonly simulationSlug: string }
+
+export type ViewerActionType = ViewerAction['type']
+
+/** What one `ViewerCommandRunner.run` did. */
+export interface RunReport {
+  readonly executed: number
+  readonly skipped: readonly { readonly index: number; readonly reason: string }[]
+  readonly cancelled: boolean
+}
+
+/**
+ * The handover 21 viewer primitives. Optional members, so any viewer-shaped
+ * object (a test fake, an older build) still satisfies the contract;
+ * `AnatomyViewer` implements all of them.
+ */
+export interface ViewerCommandPrimitives {
+  highlightStructures?(ids: readonly StructureId[], tone: HighlightTone): void
+  clearHighlights?(): void
+  frameStructures?(ids: readonly StructureId[]): Promise<void>
+  orbitTo?(target: OrbitTarget): Promise<void>
+  getCameraState?(): CameraState
+  setCameraState?(state: CameraState, options?: { readonly animate?: boolean }): Promise<void>
+  tracePath?(ids: readonly StructureId[], options?: TraceOptions): Promise<void>
+  clearTrace?(): void
+  listAnimations?(): string[]
 }

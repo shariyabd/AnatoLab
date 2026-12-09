@@ -32,6 +32,19 @@ export interface TutorReply {
    * Absent on older servers.
    */
   readonly source?: TutorReplySource
+  /**
+   * Validated 3D actions (handover 21, additive): `{type, ...params}`. Typed
+   * loosely on purpose — the viewer's command runner re-validates every one
+   * before anything reaches the model. Absent on older servers; always empty
+   * for a hint.
+   */
+  readonly actions?: readonly TutorActionPayload[]
+}
+
+/** One tutor action as the server sends it; `ViewerCommandRunner` checks the rest. */
+export interface TutorActionPayload {
+  readonly type: string
+  readonly [param: string]: unknown
 }
 
 export type TutorReplySource = 'ai' | 'offline'
@@ -71,6 +84,8 @@ export interface TutorTurn {
   /** Which button produced the turn, for the assistant badge. */
   readonly task?: TutorTask
   readonly source?: TutorReplySource
+  /** The reply's 3D actions (handover 21), kept so the turn can replay them. */
+  readonly actions?: readonly TutorActionPayload[]
 }
 
 /** A small marker in a thread where the student switched structure. */

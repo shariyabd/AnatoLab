@@ -43,6 +43,7 @@ return [
             'simulation_started' => 'Started a simulation',
             'simulation_completed' => 'Completed a simulation',
             'flashcard_reviewed' => 'Reviewed a flashcard',
+            'tutor_action_run' => 'Watched the tutor show it on the model',
         ],
 
         'many' => [

@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3'
 import Icon from '@/Components/Atelier/Icon.vue'
 import { UiButton } from '@/Components/Ui'
 import { controlClasses } from '@/Components/Ui/controlClasses'
+import TutorActionChip from '@/Components/Tutor/TutorActionChip.vue'
 import TutorMessage from '@/Components/Tutor/TutorMessage.vue'
 import { toPlainText } from '@/Components/Tutor/markdown'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
@@ -12,7 +13,7 @@ import { useTutor } from '@/composables/useTutor'
 import { useTutorI18n } from '@/composables/useTutorI18n'
 import { useTutorPractice } from '@/composables/useTutorPractice'
 import { useVoice } from '@/composables/useVoice'
-import type { TutorConversation, TutorSubject, TutorTurn } from '@/types/tutor'
+import type { TutorActionPayload, TutorConversation, TutorSubject, TutorTurn } from '@/types/tutor'
 
 /**
  * The AI tutor, as a self-contained component — redesigned for handover 18 (C3).
@@ -44,6 +45,12 @@ const props = withDefaults(
     heading?: string
     /** Show the Explain / Hint / Quiz me row. */
     quickActions?: boolean
+    /**
+     * A 3D viewer is listening to `actions` (handover 21): show "Show me
+     * again" under replies that moved it. Off by default, so hosts with no
+     * viewer show only simulation offers.
+     */
+    viewerActions?: boolean
   }>(),
   {
     organSlug: null,
@@ -52,13 +59,26 @@ const props = withDefaults(
     structureName: null,
     heading: undefined,
     quickActions: true,
+    viewerActions: false,
   },
 )
 
 const emit = defineEmits<{
   /** The server id of the current thread, whenever a reply creates or continues one. */
   (event: 'conversation', id: number): void
+  /**
+   * A live reply carried 3D actions, or the student asked to see them again
+   * (handover 21). Already validated server-side; the host's command runner
+   * re-validates them before the viewer sees any.
+   */
+  (event: 'actions', actions: readonly TutorActionPayload[]): void
 }>()
+
+function actionsOf(entry: {
+  readonly actions?: readonly TutorActionPayload[]
+}): readonly TutorActionPayload[] {
+  return entry.actions ?? []
+}
 
 const subject = (): TutorSubject => ({
   organSlug: props.organSlug,
@@ -182,6 +202,11 @@ watch(latestLiveKey, (key) => {
   const reply = entries.value.find((entry) => entry.key === key)
   if (readAloud.value && reply !== undefined && reply.role === 'assistant') {
     voice.speak(toPlainText((reply as TutorTurn).content), speechLang.value)
+  }
+
+  if (reply !== undefined && reply.role === 'assistant') {
+    const actions = actionsOf(reply)
+    if (actions.length > 0) emit('actions', actions)
   }
 })
 
@@ -398,6 +423,17 @@ defineExpose({ ask: send, explain: runExplain, quizMe, focusInput, restoreConver
             @follow-up="(question) => send(question)"
             @revealed="scrollToEnd"
           />
+          <li
+            v-if="entry.role === 'assistant' && actionsOf(entry).length > 0"
+            class="pl-11"
+            data-actions-row
+          >
+            <TutorActionChip
+              :actions="actionsOf(entry)"
+              :replayable="viewerActions"
+              @replay="emit('actions', actionsOf(entry))"
+            />
+          </li>
         </template>
 
         <li v-if="isThinking" class="flex items-center gap-3" data-typing>

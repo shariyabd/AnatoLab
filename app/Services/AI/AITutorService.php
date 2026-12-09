@@ -8,6 +8,7 @@ use App\Contracts\AIProviderInterface;
 use App\Contracts\LearningContext;
 use App\Contracts\RetrievedChunk;
 use App\Enums\ConversationContextType;
+use App\Enums\LearningEventType;
 use App\Enums\MessageRole;
 use App\Enums\OrganStatus;
 use App\Enums\QuestionStatus;
@@ -20,11 +21,18 @@ use App\Models\Organ;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
+use App\Services\AI\Actions\TutorAction;
+use App\Services\AI\Actions\TutorActionParser;
+use App\Services\AI\Actions\TutorActionValidator;
 use App\Services\AI\Offline\CorpusExcerptFinder;
+use App\Services\AI\Prompt\PromptContext;
 use App\Services\Anatomy\AnatomyService;
 use App\Services\Assessment\AssessmentService;
+use App\Services\Progress\AnalyticsService;
+use App\Services\Progress\LearningEventData;
 use App\Services\Rag\RetrievalService;
 use App\Support\I18n\TranslationPreloader;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
@@ -54,6 +62,10 @@ final class AITutorService
         private readonly CorpusExcerptFinder $excerpts,
         private readonly OfflineTutorComposer $offline,
         private readonly AssessmentService $assessment,
+        // Handover 21: the tutor requests 3D actions; these decide what survives.
+        private readonly TutorActionParser $actionParser,
+        private readonly TutorActionValidator $actionValidator,
+        private readonly AnalyticsService $analytics,
     ) {}
 
     /**
@@ -111,7 +123,18 @@ final class AITutorService
                 quiz: $quizContext,
                 locale: $locale,
             ),
-            options: $this->prompts->chatOptions($context, $data->task, $locale),
+            options: $this->prompts->chatOptions(
+                context: $context,
+                task: $data->task,
+                locale: $locale,
+                prompt: new PromptContext(
+                    user: $user,
+                    task: $data->task,
+                    locale: $locale,
+                    organ: $organ,
+                    structure: $structure,
+                ),
+            ),
         );
 
         if ($response->offline) {
@@ -137,10 +160,15 @@ final class AITutorService
             }
 
             $split = ['answer' => $composed->answer, 'followUps' => $composed->followUps];
+            $rawActions = $composed->actions;
             $source = TutorReply::SOURCE_OFFLINE;
             $model = TutorReply::SOURCE_OFFLINE;
         } else {
-            $split = $this->prompts->splitFollowUps($response->content);
+            // The actions block comes out before anything else reads the
+            // reply, so a student never sees JSON in an answer.
+            $extracted = $this->actionParser->extract($response->content);
+            $split = $this->prompts->splitFollowUps($extracted['content']);
+            $rawActions = $extracted['raw'];
             $source = TutorReply::SOURCE_AI;
             $model = $response->model;
         }
@@ -151,9 +179,16 @@ final class AITutorService
         // the text the validator just threw away.
         $followUps = $validated->replaced ? [] : $split['followUps'];
 
+        // Hints never carry actions, and neither does a rejected answer: the
+        // actions illustrated the text the validator just threw away.
+        $actions = $data->task === TutorTask::Hint || $validated->replaced
+            ? []
+            : $this->actionValidator->validate($rawActions, $organ);
+
         $conversation ??= $this->startConversation($user, $organ, $structure, $question);
 
         $this->recordTurn($conversation, $question, $validated, $model, $sources, $followUps, $source);
+        $this->recordActionRun($user, $actions, $organ, $structure);
 
         return new TutorReply(
             answer: $validated->answer,
@@ -162,7 +197,37 @@ final class AITutorService
             sourceNote: $this->sourceNoteFor($sources, $curatedNotes, $structure, $locale, $source === TutorReply::SOURCE_OFFLINE),
             conversationId: (int) $conversation->getKey(),
             source: $source,
+            actions: $actions,
         );
+    }
+
+    /**
+     * `tutor_action_run`, once per reply that carries actions (handover 21).
+     *
+     * Recorded here rather than by the browser: the events endpoint accepts
+     * only `LearningEventType::clientReportable()`, which does not include it.
+     *
+     * @param  list<TutorAction>  $actions
+     */
+    private function recordActionRun(User $user, array $actions, ?Organ $organ, ?AnatomicalStructure $structure): void
+    {
+        if ($actions === []) {
+            return;
+        }
+
+        [$contextType, $contextId] = match (true) {
+            $structure instanceof AnatomicalStructure => ['structure', (int) $structure->getKey()],
+            $organ instanceof Organ => ['organ', (int) $organ->getKey()],
+            default => [null, null],
+        };
+
+        $this->analytics->record($user, [new LearningEventData(
+            type: LearningEventType::TutorActionRun,
+            occurredAt: CarbonImmutable::now(),
+            contextType: $contextType,
+            contextId: $contextId,
+            payload: ['count' => (string) count($actions)],
+        )]);
     }
 
     /*

@@ -42,6 +42,7 @@ return [
             'simulation_started' => 'একটি সিমুলেশন শুরু করেছেন',
             'simulation_completed' => 'একটি সিমুলেশন সম্পন্ন করেছেন',
             'flashcard_reviewed' => 'একটি ফ্ল্যাশকার্ড পুনরালোচনা করেছেন',
+            'tutor_action_run' => 'টিউটরকে মডেলে দেখাতে দেখেছেন',
         ],
 
         'many' => [

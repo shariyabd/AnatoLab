@@ -25,15 +25,19 @@ import { PATHOLOGY_PRESET_KEYS } from '@/anatomy/pathology'
 import type { AnimationStep } from '@/anatomy/animation'
 import type { SimulationState } from '@/anatomy/simulation'
 import type {
+  CameraState,
   CapabilityDegraded,
   CompareModeOptions,
   ConditionOptions,
   ConditionState,
   CrossSectionOptions,
+  HighlightTone,
+  OrbitTarget,
   OrganDto,
   SectionAxis,
   StructureDto,
   StructureId,
+  TraceOptions,
   Unsubscribe,
   ViewerEventMap,
   ViewerEventName,
@@ -344,6 +348,22 @@ export function useAnatomyViewer(options: UseAnatomyViewerOptions) {
     getCompareDividerX: (): number | null => viewer?.getCompareDividerX() ?? null,
     hitsCompareDivider: (clientX: number, tolerance?: number): boolean =>
       viewer?.hitsCompareDivider(clientX, tolerance) ?? false,
+
+    // The AI → 3D command primitives (handover 21). Optional-called so a
+    // viewer-shaped stand-in without them degrades to a no-op.
+    highlightStructures: (ids: readonly StructureId[], tone: HighlightTone): void =>
+      viewer?.highlightStructures?.(ids, tone),
+    clearHighlights: (): void => viewer?.clearHighlights?.(),
+    frameStructures: (ids: readonly StructureId[]): Promise<void> =>
+      viewer?.frameStructures?.(ids) ?? Promise.resolve(),
+    orbitTo: (target: OrbitTarget): Promise<void> => viewer?.orbitTo?.(target) ?? Promise.resolve(),
+    getCameraState: (): CameraState | null => viewer?.getCameraState?.() ?? null,
+    setCameraState: (state: CameraState, options?: { animate?: boolean }): Promise<void> =>
+      viewer?.setCameraState?.(state, options) ?? Promise.resolve(),
+    tracePath: (ids: readonly StructureId[], options?: TraceOptions): Promise<void> =>
+      viewer?.tracePath?.(ids, options) ?? Promise.resolve(),
+    clearTrace: (): void => viewer?.clearTrace?.(),
+    listAnimations: (): string[] => viewer?.listAnimations?.() ?? [],
 
     /** Escape hatch for an event the composable does not surface as state. */
     on: <E extends ViewerEventName>(

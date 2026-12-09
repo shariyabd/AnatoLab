@@ -12,6 +12,7 @@ use App\Models\AnatomicalStructure;
 use App\Models\Organ;
 use App\Models\OrganCondition;
 use App\Models\OrganStory;
+use App\Services\AI\Actions\OfflineActionPlanner;
 use App\Services\AI\Offline\ComposedAnswer;
 use App\Services\AI\Offline\QuestionIntent;
 use App\Services\AI\Offline\TextMatcher;
@@ -88,11 +89,52 @@ final class OfflineTutorComposer
     /** The locale of the reply being composed; set at each public entry point. */
     private string $locale = 'en';
 
+    /** The structure the reply being composed is about, once resolved (handover 21). */
+    private ?AnatomicalStructure $subject = null;
+
     public function __construct(
         private readonly TextMatcher $text,
         private readonly QuestionIntent $intent,
         private readonly BodyStoryService $stories,
+        private readonly OfflineActionPlanner $planner,
     ) {}
+
+    /**
+     * The reply, with the 3D actions the offline planner suggests for its
+     * subject (handover 21). The actions are raw: the caller validates them
+     * exactly as it validates a model's.
+     *
+     * @param  bool  $studentAsked  false when the question is the service's own
+     *                              default ("Explain X."), so intent is not read into it
+     * @param  list<RetrievedChunk>  $sources  already retrieved and cited
+     * @param  string  $locale  the reply's language: 'en' or 'bn'
+     */
+    public function compose(
+        TutorTask $task,
+        string $question,
+        bool $studentAsked,
+        LearningContext $context,
+        ?Organ $organ,
+        ?AnatomicalStructure $structure,
+        array $sources = [],
+        ?QuizQuestionContext $quiz = null,
+        string $locale = 'en',
+    ): ComposedAnswer {
+        $this->subject = null;
+
+        $composed = $this->composeAnswer($task, $question, $studentAsked, $context, $organ, $structure, $sources, $quiz, $locale);
+
+        return new ComposedAnswer(
+            answer: $composed->answer,
+            followUps: $composed->followUps,
+            actions: $this->planner->plan(
+                task: $task,
+                question: $question,
+                studentAsked: $studentAsked,
+                structure: $this->subject,
+            ),
+        );
+    }
 
     /**
      * @param  bool  $studentAsked  false when the question is the service's own
@@ -100,7 +142,7 @@ final class OfflineTutorComposer
      * @param  list<RetrievedChunk>  $sources  already retrieved and cited
      * @param  string  $locale  the reply's language: 'en' or 'bn'
      */
-    public function compose(
+    private function composeAnswer(
         TutorTask $task,
         string $question,
         bool $studentAsked,
@@ -123,6 +165,7 @@ final class OfflineTutorComposer
         }
 
         [$organ, $structure] = $this->subjectFrom($question, $organ, $structure, $locale);
+        $this->subject = $structure;
         // Intent is read with the subject's own name taken out: "মহাধমনি
         // কোথায়?" names a *ধমনি* but asks where, not about blood supply.
         $intents = $studentAsked ? $this->intent->detect($this->withoutSubjectNames($question, $organ, $structure)) : [];

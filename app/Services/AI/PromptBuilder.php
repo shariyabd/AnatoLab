@@ -8,6 +8,8 @@ use App\Contracts\LearningContext;
 use App\Contracts\RetrievedChunk;
 use App\Enums\EducationLevel;
 use App\Enums\TutorTask;
+use App\Services\AI\Prompt\PromptContext;
+use App\Services\AI\Prompt\PromptFragmentRegistry;
 
 /**
  * Owns the contract between this application and the model — in both directions.
@@ -30,6 +32,16 @@ final class PromptBuilder
     public const FOLLOW_UP_MARKER = 'FOLLOW-UP:';
 
     private const FOLLOW_UP_SEPARATOR = '||';
+
+    /**
+     * Handover 21: everything prompt text added after this file closed for
+     * edits arrives as a fragment tagged `ai.prompt-fragments`. Optional so a
+     * bare `new PromptBuilder` (and every prompt with no fragments) stays
+     * byte-identical to what it was.
+     */
+    public function __construct(
+        private readonly ?PromptFragmentRegistry $fragments = null,
+    ) {}
 
     /**
      * Provider-agnostic chat messages. The system prompt travels in $options
@@ -76,7 +88,32 @@ final class PromptBuilder
 
     private const BANGLA_REMINDER = 'উত্তরটি বাংলায় দিন (Answer in Bangla).';
 
-    public function systemPrompt(LearningContext $context, TutorTask $task, string $locale = 'en'): string
+    /**
+     * @param  PromptContext|null  $prompt  the turn, for the fragment registry;
+     *                                      null renders no fragments
+     */
+    public function systemPrompt(LearningContext $context, TutorTask $task, string $locale = 'en', ?PromptContext $prompt = null): string
+    {
+        return $this->withFragments($this->baseSystemPrompt($context, $task, $locale), $prompt);
+    }
+
+    /**
+     * The registry's output after the built-in rules, separated by a blank
+     * line. Nothing is appended — not even the separator — when no fragment
+     * applies.
+     */
+    private function withFragments(string $system, ?PromptContext $prompt): string
+    {
+        if (! $prompt instanceof PromptContext || ! $this->fragments instanceof PromptFragmentRegistry) {
+            return $system;
+        }
+
+        $extra = $this->fragments->render($prompt);
+
+        return $extra === '' ? $system : $system."\n\n".$extra;
+    }
+
+    private function baseSystemPrompt(LearningContext $context, TutorTask $task, string $locale): string
     {
         if (Phrasebook::isBangla($locale)) {
             return $this->banglaSystemPrompt($context, $task);
@@ -114,10 +151,10 @@ final class PromptBuilder
      *
      * @return array<string, mixed>
      */
-    public function chatOptions(LearningContext $context, TutorTask $task, string $locale = 'en'): array
+    public function chatOptions(LearningContext $context, TutorTask $task, string $locale = 'en', ?PromptContext $prompt = null): array
     {
         return [
-            'system' => $this->systemPrompt($context, $task, $locale),
+            'system' => $this->systemPrompt($context, $task, $locale, $prompt),
             'max_tokens' => (int) config('ai.tutor.max_tokens', 700),
             'temperature' => (float) config('ai.tutor.temperature', 0.3),
         ];

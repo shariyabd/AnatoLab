@@ -8,6 +8,10 @@ use App\Contracts\AIProviderInterface;
 use App\Infrastructure\AI\AnthropicProvider;
 use App\Infrastructure\AI\NullProvider;
 use App\Infrastructure\AI\OpenAIProvider;
+use App\Services\AI\Actions\NullPathwayResolver;
+use App\Services\AI\Actions\PathwayResolver;
+use App\Services\AI\Prompt\Fragments\ActionsFragment;
+use App\Services\AI\Prompt\PromptFragmentRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
@@ -32,6 +36,28 @@ final class AiServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(AIProviderInterface::class, fn (): AIProviderInterface => $this->makeProvider());
+
+        $this->registerTutorActions();
+    }
+
+    /**
+     * Handover 21: the prompt-fragment registry and the 3D action seams.
+     *
+     * Fragments are collected by tag, so a later handover adds prompt text by
+     * tagging a class in its own provider and never edits PromptBuilder.
+     */
+    private function registerTutorActions(): void
+    {
+        // Until handover 22 binds the graph-backed resolver, every pathway is
+        // unknown and `trace{pathwaySlug}` is dropped (final PRD program §8.1).
+        $this->app->bind(PathwayResolver::class, NullPathwayResolver::class);
+
+        $this->app->tag([ActionsFragment::class], PromptFragmentRegistry::TAG);
+
+        $this->app->singleton(
+            PromptFragmentRegistry::class,
+            fn (): PromptFragmentRegistry => new PromptFragmentRegistry($this->app->tagged(PromptFragmentRegistry::TAG)),
+        );
     }
 
     public function boot(): void

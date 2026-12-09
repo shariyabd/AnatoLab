@@ -270,6 +270,13 @@ function toggleIsolate(id: StructureId | null): void {
   if (next === null) dismissDegraded('isolate')
 }
 
+/** Isolate exactly `id` (or nothing), keeping the rail's state in step — for the tutor's commands. */
+function isolateStructure(id: StructureId | null): void {
+  isolatedId.value = id
+  viewer.isolateStructure(id)
+  if (id === null) dismissDegraded('isolate')
+}
+
 function showAllStructures(): void {
   for (const id of [...hiddenStructures.value]) viewer.setStructureVisible(id, true)
 }
@@ -467,6 +474,18 @@ defineExpose({
   setCompareMode: viewer.setCompareMode,
   dragCompareTo,
   nudgeCompare,
+
+  // AI → 3D command primitives (handover 21)
+  isolateStructure,
+  highlightStructures: viewer.highlightStructures,
+  clearHighlights: viewer.clearHighlights,
+  frameStructures: viewer.frameStructures,
+  orbitTo: viewer.orbitTo,
+  getCameraState: viewer.getCameraState,
+  setCameraState: viewer.setCameraState,
+  tracePath: viewer.tracePath,
+  clearTrace: viewer.clearTrace,
+  listAnimations: viewer.listAnimations,
 })
 </script>
 

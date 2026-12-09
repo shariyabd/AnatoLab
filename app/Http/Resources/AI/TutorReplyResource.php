@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\AI;
 
 use App\Contracts\RetrievedChunk;
+use App\Services\AI\Actions\TutorAction;
 use App\Services\AI\TutorReply;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -51,6 +52,12 @@ final class TutorReplyResource extends JsonResource
             // Additive (handover 18 C3): 'ai' when a model wrote the answer,
             // 'offline' when it was composed from the course database.
             'source' => $this->resource->source,
+            // Additive (handover 21): validated 3D actions, `{type, ...params}`
+            // with camelCase params; `[]` when none, and always for a hint.
+            'actions' => array_map(
+                static fn (TutorAction $action): array => $action->toArray(),
+                $this->resource->actions,
+            ),
         ];
     }
 }

@@ -214,6 +214,7 @@ export function useTutor(subject: () => TutorSubject) {
         followUps: reply.followUpQuestions,
         task,
         source: reply.source,
+        actions: Array.isArray(reply.actions) ? reply.actions : [],
       })
       latestLiveKey.value = replyKey
     } catch {

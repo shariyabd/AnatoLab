@@ -49,6 +49,7 @@ import {
   PMREMGenerator,
   Plane,
   Raycaster,
+  RingGeometry,
   SRGBColorSpace,
   Scene,
   Texture,
@@ -72,6 +73,16 @@ import { disposeObject3D, disposeMaterial } from './dispose'
 import { probeWebGL, type WebGLProbe } from './webgl'
 import { SHADOW_INK } from './palette'
 import { GUIDED_TOUR_ID, buildGuidedTour, type AnimationStep } from './animation'
+import {
+  anglesOf,
+  clampPitch,
+  normaliseYaw,
+  orbitPosition,
+  presetAngles,
+  shortestYaw,
+  type OrbitAngles,
+} from './cameraPresets'
+import { PathTrace } from './trace'
 import type { SimulationState, VisualDirectives } from './simulation'
 import {
   DEFAULT_SPLIT,
@@ -91,18 +102,23 @@ import {
 } from './pathology'
 import type {
   AppliedCondition,
+  CameraState,
   CompareModeOptions,
   CompareState,
   ConditionOptions,
   ConditionState,
   ConditionTargetMode,
   CrossSectionOptions,
+  HighlightTone,
+  OrbitTarget,
   OrganDto,
   SectionAxis,
   StructureDto,
   StructureId,
+  TraceOptions,
   Unsubscribe,
   Vec3,
+  ViewerCommandPrimitives,
   ViewerEventMap,
   ViewerEventName,
   ViewerFailureReason,
@@ -199,6 +215,18 @@ const ORGAN_TINT_SATURATION = 0.35
  */
 const CONDITION_TWEEN_S = 0.4
 
+/** Handover 21: tone rings around highlighted structures, as a fraction of camera distance. */
+const TONE_RING_SCALE = 0.028
+const TONE_RING_RENDER_ORDER = 13
+/** Emissive strength of a toned per-structure mesh. */
+const TONE_EMISSIVE = 0.45
+/** Pulse travel per segment of a traced path when no duration is given. */
+const TRACE_SEGMENT_MS = 650
+const TRACE_MIN_MS = 300
+const TRACE_MAX_MS = 20_000
+/** A framed group of structures fills this much of the view. */
+const FRAME_PADDING = 1.35
+
 /** Pointer travel, in pixels, above which a press is an orbit and not a click. */
 const CLICK_SLOP_PX = 6
 const CLICK_TIMEOUT_MS = 700
@@ -263,7 +291,7 @@ type MaterialBaseline = {
 
 type MaterialRecord = MaterialBaseline & { readonly material: ViewerMaterial }
 
-export class AnatomyViewer {
+export class AnatomyViewer implements ViewerCommandPrimitives {
   readonly #container: HTMLElement
   readonly #options: ViewerOptions
   readonly #emitter = new TypedEmitter()
@@ -350,6 +378,19 @@ export class AnatomyViewer {
   #conditionToken = 0
   /** The load token of the organ now on stage; differs from `#loadToken` mid-load. */
   #attachedToken = 0
+
+  // Handover 21 — the command primitives.
+  /** Structures under a tone, and the ring drawn around each. */
+  readonly #tones = new Map<StructureId, { tone: HighlightTone; ring: Mesh }>()
+  readonly #toneGroup = new Group()
+  /** Per-structure meshes swapped to a toned clone, to be put back on clear. */
+  readonly #tonedMeshes = new Map<Mesh, { original: Material; clone: Material }>()
+  #ringGeometry: RingGeometry | null = null
+  #trace: PathTrace | null = null
+  #traceToken = 0
+  /** The progress object the running trace pass tweens; killed on clear. */
+  #traceState: { t: number } | null = null
+  #orbitState: { yaw: number; pitch: number } | null = null
 
   #available: boolean
   #disposed = false
@@ -457,6 +498,10 @@ export class AnatomyViewer {
     // Revisited while it was still fading out: stop the fade so it cannot
     // finish by removing the organ that is now on screen.
     this.#crossfades.get(model.root)?.()
+    // Highlights and traces belong to the organ that is leaving; their mesh
+    // clones go back before the mesh registry forgets which mesh is whose.
+    this.clearHighlights()
+    this.clearTrace()
     // Hand the outgoing mesh its own material back before anything reads it.
     this.#structureMeshes.clear()
     // A condition belongs to the organ it was applied to. Dropped before the
@@ -674,7 +719,11 @@ export class AnatomyViewer {
 
   resetView(): void {
     if (this.#disposed || !this.#available) return
-    void this.#flyTo(
+    void this.#flyToDefault()
+  }
+
+  #flyToDefault(): Promise<void> {
+    return this.#flyTo(
       new Vector3(0, 0, 0),
       DEFAULT_CAMERA_DISTANCE,
       new Vector3(0, FIT_SIZE * 0.2, DEFAULT_CAMERA_DISTANCE),
@@ -1155,6 +1204,410 @@ export class AnatomyViewer {
     return this.#available
   }
 
+  // ----------------------------------------------------- command primitives
+  //
+  // Handover 21. The tutor never calls these: it requests actions, the server
+  // validates them, and `commands/ViewerCommandRunner` re-validates each one
+  // and calls the matching primitive. Every primitive here ignores an id the
+  // loaded organ does not have, the same way `focusStructure` does.
+
+  /**
+   * Emphasises up to a handful of structures in one of two tones derived from
+   * the organ accent. Replaces whatever was under the same tone; the other
+   * tone is kept, so a reply can mark "this" and "compared with that".
+   *
+   * Every structure gets a ring at its marker — the one thing a single-mesh
+   * organ and a per-structure organ both have. A structure with its own mesh
+   * also gets an emissive tint on a cloned material, never the shared one.
+   */
+  highlightStructures(ids: readonly StructureId[], tone: HighlightTone): void {
+    if (this.#disposed || !this.#available) return
+
+    for (const [id, entry] of [...this.#tones]) {
+      if (entry.tone === tone) this.#removeTone(id)
+    }
+
+    for (const id of ids) {
+      if (this.#hotspots.structureById(id) === null || this.#tones.has(id)) continue
+      this.#addTone(id, tone)
+    }
+
+    this.#requestRender()
+  }
+
+  clearHighlights(): void {
+    for (const id of [...this.#tones.keys()]) this.#removeTone(id)
+    this.#requestRender()
+  }
+
+  /** Structures under a tone, for tests and hosts that mirror state. */
+  getHighlights(): ReadonlyMap<StructureId, HighlightTone> {
+    return new Map([...this.#tones].map(([id, entry]) => [id, entry.tone]))
+  }
+
+  /**
+   * Flies the camera to show every structure in `ids` at once: the bounding
+   * sphere of their meshes, or of their anchors for dot-only structures.
+   * Resolves when the camera arrives, immediately when no id resolves.
+   */
+  frameStructures(ids: readonly StructureId[]): Promise<void> {
+    if (this.#disposed || !this.#available || this.#controls === null) return Promise.resolve()
+
+    const box = new Box3()
+    const meshes = this.#meshesById()
+    for (const id of ids) {
+      const object = meshes.get(id)
+      if (object !== undefined) {
+        box.expandByObject(object)
+        continue
+      }
+      const position = this.#hotspots.positionOf(id)
+      if (position !== null) box.expandByPoint(position)
+    }
+
+    if (box.isEmpty()) return Promise.resolve()
+
+    const centre = box.getCenter(new Vector3())
+    const radius = box.getSize(new Vector3()).length() / 2
+    const halfFov = (this.#camera.fov * Math.PI) / 360
+    // One structure has no extent of its own: frame it the way focus does.
+    const distance =
+      radius < 1e-6
+        ? FOCUS_DISTANCE
+        : clamp(
+            (radius * FRAME_PADDING) / Math.sin(halfFov),
+            MIN_CAMERA_DISTANCE,
+            MAX_CAMERA_DISTANCE,
+          )
+
+    return this.#flyTo(centre, distance)
+  }
+
+  /**
+   * Orbits the camera around its current target to a named direction or to a
+   * yaw/pitch in degrees (yaw wrapped to ±180, pitch clamped to ±80), keeping
+   * the current distance. `reset` is the default framing. Tweened along the
+   * orbit, never through the organ; instant under reduced motion.
+   */
+  async orbitTo(target: OrbitTarget): Promise<void> {
+    if (this.#disposed || !this.#available) return
+    const controls = this.#controls
+    if (controls === null) return
+
+    let angles: OrbitAngles
+    if ('preset' in target) {
+      const preset = presetAngles(target.preset)
+      if (preset === null) {
+        await this.#flyToDefault()
+        return
+      }
+      angles = preset
+    } else {
+      angles = { yaw: normaliseYaw(target.yaw), pitch: clampPitch(target.pitch) }
+    }
+
+    const centre: [number, number, number] = [
+      controls.target.x,
+      controls.target.y,
+      controls.target.z,
+    ]
+    const position: [number, number, number] = [
+      this.#camera.position.x,
+      this.#camera.position.y,
+      this.#camera.position.z,
+    ]
+    const distance = Math.max(
+      MIN_CAMERA_DISTANCE,
+      this.#camera.position.distanceTo(controls.target),
+    )
+    const place = (yaw: number, pitch: number): void => {
+      const [x, y, z] = orbitPosition(centre, distance, { yaw, pitch })
+      this.#camera.position.set(x, y, z)
+      this.#requestRender()
+    }
+
+    if (this.#orbitState !== null) gsap.killTweensOf(this.#orbitState)
+    gsap.killTweensOf(this.#camera.position)
+    this.#zoomDistance = null
+
+    if (this.#reducedMotion) {
+      place(angles.yaw, angles.pitch)
+      controls.update()
+      return
+    }
+
+    const from = anglesOf(position, centre)
+    const state = { yaw: from.yaw, pitch: from.pitch }
+    this.#orbitState = state
+
+    await this.#tween(state, {
+      yaw: shortestYaw(from.yaw, angles.yaw),
+      pitch: angles.pitch,
+      duration: CAMERA_TWEEN_S,
+      ease: 'power2.inOut',
+      onUpdate: () => place(state.yaw, state.pitch),
+    })
+
+    if (this.#orbitState === state) this.#orbitState = null
+    if (!this.#disposed) controls.update()
+  }
+
+  getCameraState(): CameraState {
+    const target = this.#controls?.target ?? new Vector3(0, 0, 0)
+    return {
+      position: [this.#camera.position.x, this.#camera.position.y, this.#camera.position.z],
+      target: [target.x, target.y, target.z],
+      zoom: this.#camera.zoom,
+    }
+  }
+
+  /**
+   * Restores a camera state. Non-finite numbers are refused rather than
+   * applied; the distance is clamped to the orbit limits.
+   */
+  async setCameraState(
+    state: CameraState,
+    options: { readonly animate?: boolean } = {},
+  ): Promise<void> {
+    if (this.#disposed || !this.#available) return
+    const controls = this.#controls
+    if (controls === null) return
+
+    const values = [...state.position, ...state.target, state.zoom]
+    if (!values.every((value) => Number.isFinite(value))) return
+
+    const target = new Vector3(...state.target)
+    const offset = new Vector3(...state.position).sub(target)
+    const length = offset.length()
+    if (length === 0) offset.set(0, 0, 1)
+    offset.setLength(clamp(length, MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE))
+    const position = target.clone().add(offset)
+
+    this.#camera.zoom = clamp(state.zoom, 0.25, 4)
+    this.#camera.updateProjectionMatrix()
+    this.#zoomDistance = null
+
+    if (options.animate !== true || this.#reducedMotion) {
+      gsap.killTweensOf(this.#camera.position)
+      gsap.killTweensOf(controls.target)
+      this.#camera.position.copy(position)
+      controls.target.copy(target)
+      controls.update()
+      this.#requestRender()
+      return
+    }
+
+    await this.#flyTo(target, offset.length(), offset)
+  }
+
+  /**
+   * Draws a path through the structures in `ids`, in order — mesh centroids
+   * where a structure has a mesh, its anchor otherwise — and sends a pulse
+   * along it, emitting `trace:step` as each node is reached. Ids the organ
+   * does not have are skipped; fewer than two left draws nothing.
+   *
+   * Resolves after one pass (with `loop`, the pulse keeps going until
+   * `clearTrace`). The render loop runs only while the pulse moves; the drawn
+   * path then stays at no frame cost. Under reduced motion the path is drawn
+   * statically, with no pulse, and every step is emitted at once.
+   */
+  async tracePath(ids: readonly StructureId[], options: TraceOptions = {}): Promise<void> {
+    if (this.#disposed || !this.#available) return
+
+    this.clearTrace()
+    const nodes = this.#traceNodes(ids)
+    if (nodes.length < 2) return
+
+    this.#traceToken += 1
+    const token = this.#traceToken
+    const trace = new PathTrace(
+      nodes.map((node) => node.point),
+      { color: this.#toneColor('primary'), reducedMotion: this.#reducedMotion },
+    )
+    this.#trace = trace
+    this.#scene.add(trace.group)
+    this.#requestRender()
+
+    if (this.#reducedMotion) {
+      nodes.forEach((node, index) =>
+        this.#emitter.emit('trace:step', { index, structureId: node.id }),
+      )
+      return
+    }
+
+    const duration =
+      clamp(
+        options.durationMs ?? TRACE_SEGMENT_MS * (nodes.length - 1),
+        TRACE_MIN_MS,
+        TRACE_MAX_MS,
+      ) / 1000
+
+    const pass = async (): Promise<void> => {
+      const state = { t: 0 }
+      this.#traceState = state
+      let reached = 0
+      trace.setProgress(0)
+      this.#emitter.emit('trace:step', { index: 0, structureId: nodes[0]!.id })
+
+      await this.#tween(state, {
+        t: 1,
+        duration,
+        ease: 'none',
+        onUpdate: () => {
+          if (token !== this.#traceToken) return
+          const index = trace.setProgress(state.t)
+          while (reached < index) {
+            reached += 1
+            this.#emitter.emit('trace:step', { index: reached, structureId: nodes[reached]!.id })
+          }
+          this.#requestRender()
+        },
+      })
+
+      if (token !== this.#traceToken || this.#disposed) return
+      while (reached < nodes.length - 1) {
+        reached += 1
+        this.#emitter.emit('trace:step', { index: reached, structureId: nodes[reached]!.id })
+      }
+    }
+
+    await pass()
+
+    if (options.loop === true) {
+      void (async () => {
+        while (token === this.#traceToken && !this.#disposed) await pass()
+      })()
+    }
+  }
+
+  /** Removes the traced path and stops its pulse. */
+  clearTrace(): void {
+    this.#traceToken += 1
+    if (this.#traceState !== null) gsap.killTweensOf(this.#traceState)
+    this.#traceState = null
+    if (this.#trace === null) return
+    this.#trace.dispose()
+    this.#trace = null
+    this.#requestRender()
+  }
+
+  /** True while a traced path is on the stage. */
+  get hasTrace(): boolean {
+    return this.#trace !== null
+  }
+
+  /** The ids `triggerAnimation` accepts without a step list. */
+  listAnimations(): string[] {
+    return [GUIDED_TOUR_ID]
+  }
+
+  #addTone(id: StructureId, tone: HighlightTone): void {
+    const position = this.#hotspots.positionOf(id)
+    this.#ringGeometry ??= new RingGeometry(0.72, 1, 40)
+    const ring = new Mesh(
+      this.#ringGeometry,
+      new MeshBasicMaterial({
+        color: this.#toneColor(tone),
+        transparent: true,
+        opacity: 0.95,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    )
+    ring.renderOrder = TONE_RING_RENDER_ORDER
+    if (position !== null) ring.position.copy(position)
+    this.#toneGroup.add(ring)
+    if (this.#toneGroup.parent === null) this.#scene.add(this.#toneGroup)
+    this.#tones.set(id, { tone, ring })
+
+    const object = this.#meshesById().get(id)
+    if (object === undefined) return
+
+    // The hover swap is undone first, so it can never end up restoring a
+    // toned clone this method is about to dispose.
+    this.#structureMeshes.setHovered(null, this.#accentColor)
+    object.traverse((child) => {
+      if (
+        !(child instanceof Mesh) ||
+        Array.isArray(child.material) ||
+        this.#tonedMeshes.has(child)
+      ) {
+        return
+      }
+      const original = child.material as Material
+      const clone = original.clone()
+      const tinted = clone as Material & { emissive?: Color }
+      tinted.emissive?.copy(this.#toneColor(tone)).multiplyScalar(TONE_EMISSIVE)
+      clone.needsUpdate = true
+      child.material = clone
+      this.#tonedMeshes.set(child, { original, clone })
+    })
+  }
+
+  #removeTone(id: StructureId): void {
+    const entry = this.#tones.get(id)
+    if (entry === undefined) return
+    this.#tones.delete(id)
+    entry.ring.removeFromParent()
+    ;(entry.ring.material as Material).dispose()
+
+    const object = this.#meshesById().get(id)
+    if (object === undefined) return
+
+    this.#structureMeshes.setHovered(null, this.#accentColor)
+    object.traverse((child) => {
+      if (!(child instanceof Mesh)) return
+      const swap = this.#tonedMeshes.get(child)
+      if (swap === undefined) return
+      child.material = swap.original
+      swap.clone.dispose()
+      this.#tonedMeshes.delete(child)
+    })
+  }
+
+  /** Primary is the organ accent; secondary its complement, lifted for contrast. */
+  #toneColor(tone: HighlightTone): Color {
+    const accent = new Color(this.#accentColor)
+    return tone === 'primary' ? accent : accent.offsetHSL(0.5, -0.1, 0.12)
+  }
+
+  /** Structure id → its own node, for a per-structure organ. Empty for a single mesh. */
+  #meshesById(): Map<StructureId, Object3D> {
+    const byId = new Map<StructureId, Object3D>()
+    for (const object of this.#structureMeshes.objects()) {
+      const id = this.#structureMeshes.resolve(object)
+      if (id !== null) byId.set(id, object)
+    }
+    return byId
+  }
+
+  #traceNodes(ids: readonly StructureId[]): { id: StructureId; point: Vector3 }[] {
+    const meshes = this.#meshesById()
+    const nodes: { id: StructureId; point: Vector3 }[] = []
+    for (const id of ids) {
+      if (this.#hotspots.structureById(id) === null) continue
+      const object = meshes.get(id)
+      const point =
+        object !== undefined
+          ? new Box3().setFromObject(object).getCenter(new Vector3())
+          : this.#hotspots.positionOf(id)
+      if (point === null) continue
+      const previous = nodes.at(-1)
+      if (previous !== undefined && previous.point.distanceToSquared(point) < 1e-8) continue
+      nodes.push({ id, point })
+    }
+    return nodes
+  }
+
+  /** Rings face the camera and keep a constant on-screen size. Per drawn frame only. */
+  #updateToneRings(): void {
+    if (this.#tones.size === 0) return
+    for (const { ring } of this.#tones.values()) {
+      ring.quaternion.copy(this.#camera.quaternion)
+      ring.scale.setScalar(this.#camera.position.distanceTo(ring.position) * TONE_RING_SCALE)
+    }
+  }
+
   // ---------------------------------------------------------------- disposal
 
   /**
@@ -1203,6 +1656,14 @@ export class AnatomyViewer {
 
     this.#hotspots.dispose()
     this.#labels.dispose()
+
+    // Handover 21: toned clones and rings, and any traced path.
+    this.clearHighlights()
+    this.clearTrace()
+    if (this.#orbitState !== null) gsap.killTweensOf(this.#orbitState)
+    this.#ringGeometry?.dispose()
+    this.#ringGeometry = null
+    this.#toneGroup.removeFromParent()
 
     // Restores the hovered mesh's own material and disposes the clone this
     // viewer made. Everything else in the registry belongs to the model and is
@@ -1436,6 +1897,7 @@ export class AnatomyViewer {
 
     controls.update()
     this.#hotspots.update(this.#camera)
+    this.#updateToneRings()
 
     const condition = this.#pathology.active
     if (condition) this.#pathology.sync()
