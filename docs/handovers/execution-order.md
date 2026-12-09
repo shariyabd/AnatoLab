@@ -1,0 +1,174 @@
+# Final PRD handovers: execution order and prompts
+
+The plan, contracts and file ownership for these handovers are in
+[`final-prd-program.md`](final-prd-program.md).
+
+**Status:** only stages 1–2 are active. Stages 3–8 are parked in [`later/`](later/).
+Handovers marked **\*** have no file yet; the program doc already covers their scope.
+
+---
+
+## Execution order
+
+**Active**
+
+1. `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel
+2. `22-point-and-ask.md`, `24-learning-modes.md`, `25-misconception-engine.md`, `47-realtime-foundation.md` — Parallel
+
+**Parked**
+
+3. `23-voice-tutor.md`, `26-adaptive-learner-profile.md`, `37-health-ai-safety-trusted-rag.md`, `45-assignments-class-quizzes.md` — Parallel
+4. `27-socratic-tutoring.md`, `28-predict-reveal-explain.md`\*, `38-organ-health-hub.md`, `48-shared-scene-sync.md` — Parallel
+5. `29-teach-back.md`\*, `30-show-me-mode.md`\*, `39-disease-awareness-get-help.md`, `46-teacher-dashboard.md` — Parallel
+6. `31-guided-tours.md`\*, `32-story-mode.md`\*, `33-missions-v2.md`\*, `40-system-health-maps.md` — Parallel
+7. `34-escape-room.md`\*, `35-compare-structures.md`\*, `49-live-classroom.md` — Parallel
+8. `41-my-body-a-z.md`, `42-advanced-assessment.md`, `43-gamification-v2.md`, `50-peer-collaboration-voice.md` — Parallel
+
+### Between stages (you, as the orchestrator)
+
+1. Merge every branch in the stage.
+2. Apply the registry lines each handover reported, in the orchestrator-only files:
+   - `DatabaseSeeder`
+   - `bootstrap/providers.php`
+   - `config/navigation.php`
+   - `package.json` and `composer.json`
+3. Run `/verify`. The stage is done only when it is green.
+4. **Before stage 1 only:** add the 19 `LearningEventType` cases listed in program doc §5.
+5. **Before un-parking a stage:**
+   1. Move its files out of `later/`.
+   2. Re-check each file's "Already exists" section against the code as it stands then.
+   3. Write any \* handover file first; its scope is already in the program doc (§4.8–§4.9).
+
+---
+
+## Prompts — active handovers
+
+Each prompt is complete on its own. Run **one handover per new session**: paste its prompt
+and nothing else. Handovers in the same stage can run at the same time in separate sessions.
+Start stage 2 only after stage 1 is merged and `/verify` is green.
+
+### Stage 1
+
+**20 — Anatomy knowledge graph**
+```
+Execute the handover docs/handovers/20-anatomy-knowledge-graph.md in this session, on a new branch feat/f20-anatomy-knowledge-graph created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.1, §6, §8), then the handover in full.
+2. No dependencies. This runs in parallel with handovers 21, 36 and 44.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint and PHPStan on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Add relation types append-only and keep every existing relation working. Use the HasTranslations trait for all new text.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+**21 — AI → 3D command bridge**
+```
+Execute the handover docs/handovers/21-ai-3d-command-bridge.md in this session, on a new branch feat/f21-ai-3d-command-bridge created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.2, §6, §8.1), then the handover in full.
+2. No dependencies. This runs in parallel with handovers 20, 36 and 44, so handover 20's graph does not exist yet: bind PathwayResolver to NullPathwayResolver.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Change types.ts additively only. The LLM never drives Three.js directly: every action goes through the closed vocabulary, TutorActionValidator and ViewerCommandRunner. With AI_PROVIDER=null the offline path must still emit actions.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+**36 — Health knowledge foundation**
+```
+Execute the handover docs/handovers/36-health-knowledge-foundation.md in this session, on a new branch feat/f36-health-knowledge-foundation created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2 (especially rule 8), §4.10, §8), then the handover in full.
+2. No dependencies. This runs in parallel with handovers 20, 21 and 44.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint and PHPStan on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Never write health claims yourself and never set review_status=approved. Approval is a human action. The heart and lungs pilot data is a sourced scaffold left as draft. Emergency numbers stay unverified until I verify them.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+**44 — Teacher classrooms**
+```
+Execute the handover docs/handovers/44-teacher-classrooms.md in this session, on a new branch feat/f44-teacher-classrooms created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.11, §8), then the handover in full.
+2. No dependencies. This runs in parallel with handovers 20, 21 and 36.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Only an admin can promote a user to teacher. Teachers see only their enrolled students' data. Register the teacher middleware alias in your own service provider, not bootstrap/app.php.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+### Stage 2
+
+**22 — Point-and-ask**
+```
+Execute the handover docs/handovers/22-point-and-ask.md in this session, on a new branch feat/f22-point-and-ask created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.3, §6, §8.1), then the handover in full.
+2. Confirm handovers 20 and 21 are merged into main. If either is not, stop and tell me.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Leave the frozen LearningContext unchanged; pass extra context through PointContext. Bind GraphPathwayResolver, implement the onRelate hook, and fix the lesson-context SEAM. Answer keep_healthy only from approved health statements.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+**24 — Learning modes**
+```
+Execute the handover docs/handovers/24-learning-modes.md in this session, on a new branch feat/f24-learning-modes created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.5, §6, §8), then the handover in full.
+2. Confirm handover 21 (the prompt-fragment registry) is merged into main. If it is not, stop and tell me.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Add prompt text only through a PromptFragment; never edit PromptBuilder.php. Handover 47 also edits HandleInertiaRequests.php, so keep your change there to one separate shared-prop line.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+**25 — Misconception engine**
+```
+Execute the handover docs/handovers/25-misconception-engine.md in this session, on a new branch feat/f25-misconception-engine created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.6, §8.1), then the handover in full.
+2. No unmerged dependencies. This runs in parallel with handovers 22, 24 and 47.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint and PHPStan on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Detect misconceptions through your own Attempt observer; never edit AttemptObserver. MisconceptionRecommendationSource stays a plain class, because handover 26 wires it up later. No answer key or misconception mapping ever reaches the client.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+**47 — Realtime foundation**
+```
+Execute the handover docs/handovers/47-realtime-foundation.md in this session, on a new branch feat/f47-realtime-foundation created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.11, §8.3), then the handover in full.
+2. No unmerged dependencies. This runs in parallel with handovers 22, 24 and 25.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Do not run composer require or npm install. List the packages, the bootstrap/app.php withBroadcasting change and the composer dev line for me to apply. The app must work fully with REALTIME_ENABLED=false. Handover 24 also edits HandleInertiaRequests.php, so keep your change there to one separate shared-prop line.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+Prompts for parked handovers are written when their stage is activated.
