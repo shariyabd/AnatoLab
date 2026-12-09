@@ -72,6 +72,10 @@ final class DatabaseSeeder extends Seeder
             // five weeks of history through the real services, and adds the
             // empty new@anatolab.test account for onboarding.
             ShowcaseDemoSeeder::class,
+
+            // Handover 44. After DemoSeeder: a demo teacher with one class and
+            // the demo student enrolled.
+            ClassroomDemoSeeder::class,
         ]);
     }
 }

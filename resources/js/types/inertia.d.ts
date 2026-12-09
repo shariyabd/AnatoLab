@@ -2,11 +2,13 @@ export interface AuthUser {
   id: number
   name: string
   email: string
-  role: 'student' | 'admin'
+  role: 'student' | 'admin' | 'teacher'
   educationLevel: string
   difficultyPreference: string
   xp: number
   level: number
+  /** Handover 44: display only, never an authorization decision. */
+  isTeacher?: boolean
 }
 
 export interface NavItem {

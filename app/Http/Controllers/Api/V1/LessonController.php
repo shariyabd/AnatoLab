@@ -15,6 +15,8 @@ use App\Http\Resources\Lessons\LessonProgressResource;
 use App\Http\Resources\Lessons\LessonResource;
 use App\Http\Resources\Lessons\LessonSummaryResource;
 use App\Models\Lesson;
+use App\Models\User;
+use App\Services\Classroom\TeacherLessonService;
 use App\Services\Lessons\InvalidKnowledgeCheckOption;
 use App\Services\Lessons\KnowledgeCheckUnavailable;
 use App\Services\Lessons\LessonService;
@@ -39,7 +41,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class LessonController extends Controller
 {
-    public function __construct(private readonly LessonService $lessons) {}
+    public function __construct(
+        private readonly LessonService $lessons,
+        private readonly TeacherLessonService $classLessons,
+    ) {}
 
     /**
      * @return AnonymousResourceCollection<int, LessonSummaryResource>
@@ -58,7 +63,7 @@ final class LessonController extends Controller
     public function show(LessonShowRequest $request, string $lesson): LessonResource
     {
         $student = $request->student();
-        $found = $this->resolve($lesson);
+        $found = $this->resolve($lesson, $student);
 
         return new LessonResource(
             $found,
@@ -81,7 +86,7 @@ final class LessonController extends Controller
         try {
             $result = $this->lessons->checkKnowledge(
                 $student,
-                $this->resolve($lesson),
+                $this->resolve($lesson, $student),
                 (int) $step,
                 $request->optionId(),
                 App::getLocale(),
@@ -100,7 +105,7 @@ final class LessonController extends Controller
         $student = $request->student();
 
         return new LessonProgressResource(
-            $this->lessons->complete($student, $this->resolve($lesson)),
+            $this->lessons->complete($student, $this->resolve($lesson, $student)),
         );
     }
 
@@ -111,7 +116,7 @@ final class LessonController extends Controller
         return new LessonProgressResource(
             $this->lessons->recordStepProgress(
                 user: $student,
-                lesson: $this->resolve($lesson),
+                lesson: $this->resolve($lesson, $student),
                 stepIndex: $request->stepIndex(),
             ),
         );
@@ -121,9 +126,10 @@ final class LessonController extends Controller
      * An unknown slug and an unpublished lesson are the same 404: a draft
      * lesson's existence is not something a URL guess should confirm.
      */
-    private function resolve(string $slug): Lesson
+    private function resolve(string $slug, User $reader): Lesson
     {
-        $found = $this->lessons->findPublishedBySlug($slug, App::getLocale());
+        $found = $this->lessons->findPublishedBySlug($slug, App::getLocale())
+            ?? $this->classLessons->findPublishedForReader($reader, $slug, App::getLocale()); // Handover 44: class lessons, members only.
 
         if ($found === null) {
             throw new NotFoundHttpException('No published lesson matches that slug.');

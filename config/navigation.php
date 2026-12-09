@@ -34,7 +34,7 @@ return [
             'label' => 'Dashboard',
             'route' => 'dashboard',
             'icon' => 'home',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 10,
         ],
 
@@ -43,7 +43,7 @@ return [
             'label' => 'Explore',
             'route' => 'explore.index',
             'icon' => 'cube',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 20,
         ],
 
@@ -52,7 +52,7 @@ return [
             'label' => 'Body Atlas',
             'route' => 'atlas.index',
             'icon' => 'body',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 25,
         ],
 
@@ -61,7 +61,7 @@ return [
             'label' => 'Living body',
             'route' => 'living.index',
             'icon' => 'activity',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 22,
         ],
 
@@ -70,7 +70,7 @@ return [
             'label' => 'Lessons',
             'route' => 'lessons.index',
             'icon' => 'book',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 30,
         ],
 
@@ -79,7 +79,7 @@ return [
             'label' => 'Practice',
             'route' => 'quiz.index',
             'icon' => 'target',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             // Key kept as 'quizzes' (tests and the active state key on it); the label
             // is 'Practice' since handover 18 made /exams the place for full papers.
             'order' => 40,
@@ -90,7 +90,7 @@ return [
             'label' => 'Exams',
             'route' => 'exams.index',
             'icon' => 'graduation-cap',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 42,
         ],
 
@@ -99,7 +99,7 @@ return [
             'label' => 'Review',
             'route' => 'review.index',
             'icon' => 'cards',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             // Flashcards (handover 18 C4). The layout shows a due-count badge from
             // the shared `flashcardsDue` prop.
             'order' => 44,
@@ -110,7 +110,7 @@ return [
             'label' => 'Missions',
             'route' => 'missions.index',
             'icon' => 'route',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 50,
         ],
 
@@ -119,7 +119,7 @@ return [
             'label' => 'Simulations',
             'route' => 'simulations.index',
             'icon' => 'activity',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 70,
         ],
 
@@ -128,8 +128,27 @@ return [
             'label' => 'Tutor',
             'route' => 'tutor.index',
             'icon' => 'sparkles',
-            'roles' => ['student', 'admin'],
+            'roles' => ['student', 'teacher', 'admin'],
             'order' => 80,
+        ],
+
+        // Handover 44. A student joins a class; a teacher (or admin) teaches.
+        [
+            'key' => 'classes-join',
+            'label' => 'Join a class',
+            'route' => 'classes.join',
+            'icon' => 'users',
+            'roles' => ['student'],
+            'order' => 90,
+        ],
+
+        [
+            'key' => 'teach',
+            'label' => 'Teach',
+            'route' => 'teach.index',
+            'icon' => 'graduation-cap',
+            'roles' => ['teacher', 'admin'],
+            'order' => 100,
         ],
 
     ],

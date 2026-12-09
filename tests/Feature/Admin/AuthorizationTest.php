@@ -111,6 +111,9 @@ function adminRoutes(Organ $organ, AnatomicalStructure $structure, Lesson $lesso
         ['get', "/admin/health/red-flags/{$redFlag->id}/edit"],
         ['put', "/admin/health/red-flags/{$redFlag->id}"],
         ['post', "/admin/health/red-flags/{$redFlag->id}/approve"],
+        // Handover 44 (routes/features/classrooms.php).
+        ['get', '/admin/teachers'],
+        ['put', '/admin/users/1/role'],
     ];
 }
 
@@ -170,6 +173,7 @@ it('lets an admin reach every admin page', function (): void {
         '/admin/health/sources',
         '/admin/health/sources/create',
         '/admin/health/red-flags',
+        '/admin/teachers',
     ];
 
     foreach ($pages as $url) {

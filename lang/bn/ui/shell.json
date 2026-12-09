@@ -27,7 +27,9 @@
     "simulations": "সিমুলেশন",
     "tutor": "টিউটর",
     "admin": "অ্যাডমিন",
-    "health-review": "স্বাস্থ্য পর্যালোচনা"
+    "health-review": "স্বাস্থ্য পর্যালোচনা",
+    "classes-join": "ক্লাসে যোগ দিন",
+    "teach": "পড়ান"
   },
   "sections": {
     "learn": "শিখুন",

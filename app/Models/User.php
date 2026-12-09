@@ -9,6 +9,8 @@ use App\Enums\EducationLevel;
 use App\Enums\UserRole;
 use App\Support\I18n\Locale;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -33,6 +35,9 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $region ISO 3166-1 alpha-2, for region-specific health content (handover 36)
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Classroom> $classroomsTaught
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ClassroomMember> $classroomMemberships
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Classroom> $classrooms
  */
 class User extends Authenticatable
 {
@@ -83,5 +88,43 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;
+    }
+
+    /**
+     * Handover 44. True only for the teacher role; admins pass teacher gates
+     * through the policies, not through this.
+     */
+    public function isTeacher(): bool
+    {
+        return $this->role === UserRole::Teacher;
+    }
+
+    /**
+     * Classes this account owns as their teacher.
+     *
+     * @return HasMany<Classroom, $this>
+     */
+    public function classroomsTaught(): HasMany
+    {
+        return $this->hasMany(Classroom::class, 'teacher_id');
+    }
+
+    /**
+     * @return HasMany<ClassroomMember, $this>
+     */
+    public function classroomMemberships(): HasMany
+    {
+        return $this->hasMany(ClassroomMember::class);
+    }
+
+    /**
+     * Classes this account has joined (as a student or co-teacher).
+     *
+     * @return BelongsToMany<Classroom, $this>
+     */
+    public function classrooms(): BelongsToMany
+    {
+        return $this->belongsToMany(Classroom::class, 'classroom_members')
+            ->withPivot(['role', 'joined_at']);
     }
 }

@@ -172,6 +172,12 @@ return [
     'user_role' => [
         'student' => 'Student',
         'admin' => 'Administrator',
+        'teacher' => 'Teacher',
+    ],
+
+    'classroom_member_role' => [
+        'student' => 'Student',
+        'co_teacher' => 'Co-teacher',
     ],
 
     // Handover 36 — health content enums.

@@ -27,4 +27,6 @@ return [
 
     // Handover 36. Health content service binding, cache observers, policies.
     App\Providers\HealthServiceProvider::class,
+    // Handover 44. Teacher middleware alias, classroom policies and gates.
+    App\Providers\ClassroomServiceProvider::class,
 ];

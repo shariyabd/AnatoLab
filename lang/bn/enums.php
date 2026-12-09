@@ -170,6 +170,12 @@ return [
     'user_role' => [
         'student' => 'শিক্ষার্থী',
         'admin' => 'প্রশাসক',
+        'teacher' => 'শিক্ষক',
+    ],
+
+    'classroom_member_role' => [
+        'student' => 'শিক্ষার্থী',
+        'co_teacher' => 'সহ-শিক্ষক',
     ],
 
     // Handover 36 — health content enums.

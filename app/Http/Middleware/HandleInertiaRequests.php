@@ -55,6 +55,9 @@ final class HandleInertiaRequests extends Middleware
                     'difficultyPreference' => $user->difficulty_preference->value,
                     'xp' => $user->xp,
                     'level' => $user->level,
+                    // Handover 44: shows the teacher entry points. Never an
+                    // authorization decision — the policies make those.
+                    'isTeacher' => $user->isTeacher(),
                 ] : null,
             ],
 

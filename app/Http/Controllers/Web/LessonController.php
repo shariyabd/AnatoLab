@@ -10,6 +10,7 @@ use App\Http\Requests\Lessons\LessonIndexRequest;
 use App\Http\Requests\Lessons\LessonShowRequest;
 use App\Http\Resources\Lessons\LessonResource;
 use App\Http\Resources\Lessons\LessonSummaryResource;
+use App\Services\Classroom\TeacherLessonService;
 use App\Services\Lessons\LessonService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
@@ -35,7 +36,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class LessonController extends Controller
 {
-    public function __construct(private readonly LessonService $lessons) {}
+    public function __construct(
+        private readonly LessonService $lessons,
+        private readonly TeacherLessonService $classLessons,
+    ) {}
 
     public function index(LessonIndexRequest $request): Response
     {
@@ -70,7 +74,8 @@ final class LessonController extends Controller
     {
         $student = $request->student();
         $locale = App::getLocale();
-        $found = $this->lessons->findPublishedBySlug($lesson, $locale);
+        $found = $this->lessons->findPublishedBySlug($lesson, $locale)
+            ?? $this->classLessons->findPublishedForReader($student, $lesson, $locale); // Handover 44: class lessons, members only.
 
         if ($found === null) {
             throw new NotFoundHttpException('No published lesson matches that slug.');

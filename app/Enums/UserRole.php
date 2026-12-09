@@ -7,7 +7,7 @@ namespace App\Enums;
 use App\Enums\Concerns\TranslatesLabel;
 
 /**
- * Two roles, one users table.
+ * Every kind of account, one users table.
  *
  * The audited inherited codebase ran a second `admins` table with its own guard
  * and middleware; docs/architecture.md §14 rejects that. A role column is
@@ -20,6 +20,10 @@ enum UserRole: string
 
     case Student = 'student';
     case Admin = 'admin';
+
+    // Handover 44. A teacher is also a learner and can use every student page;
+    // only an administrator can grant the role (TeacherRoleAdminController).
+    case Teacher = 'teacher';
 
     /**
      * @return list<string>

@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int $organ_id
+ * @property int|null $classroom_id null = a public curriculum lesson (handover 44)
+ * @property int|null $author_id
  * @property string $slug
  * @property string $title
  * @property string|null $description
@@ -41,6 +43,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read Organ $organ
+ * @property-read Classroom|null $classroom
+ * @property-read User|null $author
  * @property-read \Illuminate\Database\Eloquent\Collection<int, LessonProgress> $progress
  */
 #[ObservedBy(LessonObserver::class)]
@@ -129,6 +133,58 @@ class Lesson extends Model
      */
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('status', LessonStatus::Published);
+        // Handover 44: a class lesson is never part of the public library,
+        // search, recommendations or counts. Class members reach it through
+        // scopeVisibleTo(). A no-op for every lesson that existed before.
+        return $query->where('status', LessonStatus::Published)
+            ->whereNull($query->qualifyColumn('classroom_id'));
+    }
+
+    /**
+     * The class this lesson belongs to; null for a public curriculum lesson
+     * (handover 44).
+     *
+     * @return BelongsTo<Classroom, $this>
+     */
+    public function classroom(): BelongsTo
+    {
+        return $this->belongsTo(Classroom::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /**
+     * Lessons this account may read: every public lesson, plus the lessons
+     * of the active classes they teach or belong to. An admin sees all.
+     *
+     * Status is not considered here; combine with a status filter as needed.
+     *
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        $column = $query->qualifyColumn('classroom_id');
+
+        return $query->where(static fn (Builder $visible): Builder => $visible
+            ->whereNull($column)
+            ->orWhereIn($column, Classroom::query()
+                ->active()
+                ->where('teacher_id', $user->getKey())
+                ->select('id'))
+            ->orWhereIn($column, ClassroomMember::query()
+                ->where('user_id', $user->getKey())
+                ->whereIn('classroom_id', Classroom::query()->active()->select('id'))
+                ->select('classroom_id')));
     }
 }
