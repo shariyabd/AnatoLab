@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\AI;
 
+use App\Enums\LessonStatus;
+use App\Enums\TutorIntent;
 use App\Enums\TutorTask;
+use App\Models\Lesson;
 use App\Models\User;
+use App\Services\AI\Actions\TutorActionValidator;
 use App\Services\AI\TutorRequestData;
+use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Shared validation for the three tutor endpoints.
@@ -47,7 +53,42 @@ abstract class TutorRequest extends FormRequest
             'organSlug' => ['nullable', 'string', 'max:120'],
             'structureId' => ['nullable', 'integer', 'min:1'],
             'conversationId' => ['nullable', 'integer', 'min:1'],
+            // Handover 22: Point-and-Ask. The intent and the view are closed
+            // vocabularies; the lesson is a slug, and only its title — read
+            // from the database — ever reaches a prompt.
+            'intent' => ['nullable', 'string', Rule::enum(TutorIntent::class)],
+            'lesson_slug' => ['nullable', 'string', 'max:120', $this->publishedLesson(...)],
+            'view' => ['nullable', 'array:nearest_preset,isolated,layer,cross_section'],
+            'view.nearest_preset' => ['nullable', 'string', Rule::in(TutorActionValidator::CAMERA_PRESETS)],
+            'view.isolated' => ['required_with:view', 'boolean'],
+            'view.layer' => ['required_with:view', 'string', Rule::in(TutorActionValidator::LAYERS)],
+            'view.cross_section' => ['required_with:view', 'boolean'],
         ];
+    }
+
+    /**
+     * A published lesson this student may read: a public one, or one of a
+     * class they belong to.
+     */
+    private function publishedLesson(string $attribute, mixed $value, Closure $fail): void
+    {
+        $user = $this->user();
+
+        if (! is_string($value) || ! $user instanceof User) {
+            $fail(__('validation.exists', ['attribute' => 'lesson']));
+
+            return;
+        }
+
+        $exists = Lesson::query()
+            ->where('slug', $value)
+            ->where('status', LessonStatus::Published)
+            ->visibleTo($user)
+            ->exists();
+
+        if (! $exists) {
+            $fail(__('validation.exists', ['attribute' => 'lesson']));
+        }
     }
 
     abstract protected function task(): TutorTask;

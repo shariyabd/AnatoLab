@@ -13,6 +13,7 @@ use App\Enums\MessageRole;
 use App\Enums\OrganStatus;
 use App\Enums\QuestionStatus;
 use App\Enums\QuestionType;
+use App\Enums\TutorIntent;
 use App\Enums\TutorTask;
 use App\Models\AnatomicalStructure;
 use App\Models\Conversation;
@@ -82,18 +83,27 @@ final class AITutorService
         $quiz = $this->quizQuestionFor($user, $data, $locale);
         [$organ, $structure] = $this->resolveSubject($data, $quiz['organ'] ?? null, $locale);
 
+        // Handover 22 closes handover 08's lesson SEAM: the lesson comes from a
+        // validated slug or the student's own in-progress lesson, and only its
+        // database title reaches the prompt — never client text.
+        $lesson = $this->contextBuilder->lessonFor($user, $data->lessonSlug, $organ);
+
         $context = $this->contextBuilder->build(
             user: $user,
             organ: $organ,
             structure: $structure,
-            // SEAM — Handover 06 (`lessons`, `lesson_progress`). PRD §39 puts
-            // the current lesson and its objective in the prompt. It must be
-            // resolved server-side from the student's in-progress lesson and
-            // never accepted from the request: unverified client text going
-            // straight into a prompt is the cheapest injection surface a tutor
-            // has. Pass the title of the user's most recent in-progress lesson
-            // here once `lesson_progress` exists.
-            lessonTitle: null,
+            lessonTitle: $this->contextBuilder->lessonTitle($lesson, $locale),
+            locale: $locale,
+        );
+
+        // Body system, view and intent travel beside the frozen LearningContext.
+        $point = $this->contextBuilder->pointContext(
+            user: $user,
+            organ: $organ,
+            structure: $structure,
+            lesson: $lesson,
+            view: $data->view,
+            intent: $data->intent,
             locale: $locale,
         );
 
@@ -133,6 +143,8 @@ final class AITutorService
                     locale: $locale,
                     organ: $organ,
                     structure: $structure,
+                    intent: $data->intent?->value,
+                    point: $point,
                 ),
             ),
         );
@@ -150,6 +162,8 @@ final class AITutorService
                 sources: $sources,
                 quiz: $quizContext,
                 locale: $locale,
+                intent: $data->intent,
+                user: $user,
             );
 
             if (Phrasebook::isBangla($locale)) {
@@ -189,6 +203,7 @@ final class AITutorService
 
         $this->recordTurn($conversation, $question, $validated, $model, $sources, $followUps, $source);
         $this->recordActionRun($user, $actions, $organ, $structure);
+        $this->recordPointAsk($user, $data->intent, $organ, $structure);
 
         return new TutorReply(
             answer: $validated->answer,
@@ -227,6 +242,33 @@ final class AITutorService
             contextType: $contextType,
             contextId: $contextId,
             payload: ['count' => (string) count($actions)],
+        )]);
+    }
+
+    /**
+     * `point_ask`, once per Point-and-Ask question (handover 22).
+     *
+     * Recorded here for the same reason as `tutor_action_run`: the events
+     * endpoint does not accept it from the browser.
+     */
+    private function recordPointAsk(User $user, ?TutorIntent $intent, ?Organ $organ, ?AnatomicalStructure $structure): void
+    {
+        if (! $intent instanceof TutorIntent) {
+            return;
+        }
+
+        [$contextType, $contextId] = match (true) {
+            $structure instanceof AnatomicalStructure => ['structure', (int) $structure->getKey()],
+            $organ instanceof Organ => ['organ', (int) $organ->getKey()],
+            default => [null, null],
+        };
+
+        $this->analytics->record($user, [new LearningEventData(
+            type: LearningEventType::PointAsk,
+            occurredAt: CarbonImmutable::now(),
+            contextType: $contextType,
+            contextId: $contextId,
+            payload: ['intent' => $intent->value],
         )]);
     }
 
@@ -409,6 +451,11 @@ final class AITutorService
 
         if ($quiz instanceof QuizQuestionContext && $data->task === TutorTask::Hint) {
             return Phrasebook::text('service.q_hint_quiz', $locale);
+        }
+
+        // A tapped chip with no text of its own asks its own question.
+        if ($data->intent instanceof TutorIntent && $data->intent !== TutorIntent::Free && $data->task !== TutorTask::Hint) {
+            return $data->intent->defaultQuestion($locale);
         }
 
         $subject = $context->structureName ?? $context->organName ?? Phrasebook::text('service.this_structure', $locale);

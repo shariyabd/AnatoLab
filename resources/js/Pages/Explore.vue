@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import CompareDivider from '@/Components/Anatomy/CompareDivider.vue'
+import RelationshipGraph from '@/Components/Anatomy/RelationshipGraph.vue'
 import ViewerStage from '@/Components/Anatomy/ViewerStage.vue'
 import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
 import AutoRotateSwitch from '@/Components/Explore/AutoRotateSwitch.vue'
@@ -11,6 +12,7 @@ import HealthPanel from '@/Components/Explore/HealthPanel.vue'
 import InfoPanel from '@/Components/Explore/InfoPanel.vue'
 import OrganLibrary from '@/Components/Explore/OrganLibrary.vue'
 import PanelTabs from '@/Components/Explore/PanelTabs.vue'
+import PointAskChips from '@/Components/Explore/PointAskChips.vue'
 import StructureIndex from '@/Components/Explore/StructureIndex.vue'
 import StoryPanel from '@/Components/Explore/StoryPanel.vue'
 import StructurePanel from '@/Components/Explore/StructurePanel.vue'
@@ -27,13 +29,15 @@ import Icon from '@/Components/Atelier/Icon.vue'
 import TutorPanel from '@/Components/Tutor/TutorPanel.vue'
 import { GUIDED_TOUR_ID } from '@/composables/useAnatomyViewer'
 import { useLearningEvents } from '@/composables/useLearningEvents'
+import { buildView } from '@/composables/usePointAsk'
+import { fetchRelationGraph, neighbourIds } from '@/composables/useRelationshipGraph'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { useSound } from '@/composables/useSound'
 import { useStructureDetail } from '@/composables/useStructureDetail'
 import { useViewerCommands, type CommandViewer } from '@/composables/useViewerCommands'
 import { useI18n } from '@/i18n'
 import type { OrganConditionDto, OrganStoryDto } from '@/types/body'
-import type { TutorActionPayload } from '@/types/tutor'
+import type { PendingQuestion, PointAskView, TutorActionPayload } from '@/types/tutor'
 import type {
   ExploreOrganCard,
   ExplorePanelTab,
@@ -108,17 +112,19 @@ const selected = computed<StructureDto | null>(
   () => structures.value.find((structure) => structure.id === selectedId.value) ?? null,
 )
 
-const activeTab = ref<ExplorePanelTab>('overview')
+/** Handover 22 adds the Connections tab beside handover 18's five. */
+type PanelTab = ExplorePanelTab | 'connections'
 
-const panelTabs = computed<ReadonlyArray<{ key: ExplorePanelTab; label: string; icon: string }>>(
-  () => [
-    { key: 'overview', label: t('explore.tabs.overview'), icon: 'book-open' },
-    { key: 'structure', label: t('explore.tabs.structure'), icon: 'crosshair' },
-    { key: 'story', label: t('explore.tabs.story'), icon: 'message' },
-    { key: 'health', label: t('explore.tabs.health'), icon: 'heart-pulse' },
-    { key: 'tutor', label: t('explore.tabs.tutor'), icon: 'sparkles' },
-  ],
-)
+const activeTab = ref<PanelTab>('overview')
+
+const panelTabs = computed<ReadonlyArray<{ key: PanelTab; label: string; icon: string }>>(() => [
+  { key: 'overview', label: t('explore.tabs.overview'), icon: 'book-open' },
+  { key: 'structure', label: t('explore.tabs.structure'), icon: 'crosshair' },
+  { key: 'connections', label: t('point-ask.graph.tab'), icon: 'share' },
+  { key: 'story', label: t('explore.tabs.story'), icon: 'message' },
+  { key: 'health', label: t('explore.tabs.health'), icon: 'heart-pulse' },
+  { key: 'tutor', label: t('explore.tabs.tutor'), icon: 'sparkles' },
+])
 
 /** The other direction: a marker clicked in the canvas. */
 function onViewerSelected(structure: StructureDto | null): void {
@@ -150,7 +156,9 @@ watch(
   () => props.organ?.slug,
   () => {
     selectedId.value = null
-    if (activeTab.value === 'structure') activeTab.value = 'overview'
+    if (activeTab.value === 'structure' || activeTab.value === 'connections') {
+      activeTab.value = 'overview'
+    }
   },
 )
 
@@ -408,13 +416,70 @@ const commandViewer: CommandViewer = {
   listAnimations: () => stage.value?.listAnimations() ?? [],
 }
 
+// --------------------------------------------- point-and-ask (handover 22)
+
+/** The chip the student tapped, handed to the tutor panel to send. */
+const pendingQuestion = ref<PendingQuestion | null>(null)
+
+/** A chip opens the tutor with its question; a new object is a new question. */
+function onPointAsk(question: PendingQuestion): void {
+  pendingQuestion.value = { ...question }
+  activeTab.value = 'tutor'
+}
+
+/** The 3D view, read at the moment a question is sent. */
+function currentView(): PointAskView | null {
+  const current = stage.value
+  if (current === null || !current.canInteract) return null
+
+  return buildView({
+    viewState: current.viewState ?? null,
+    isolated: (current.isolatedId ?? null) !== null,
+    camera: current.getCameraState?.() ?? null,
+  })
+}
+
+/**
+ * `relate` (handover 21's hook, implemented here): the structure in the
+ * primary tone, its graph neighbours on this organ in the secondary tone, and
+ * the Connections tab open on it. The graph comes from the same memoised
+ * request the panel makes.
+ */
+async function relateTo(id: StructureId): Promise<void> {
+  selectedId.value = id
+  activeTab.value = 'connections'
+  stage.value?.highlightStructures([id], 'primary')
+
+  try {
+    const graph = await fetchRelationGraph(id, 2, locale.value)
+    const onStage = new Set(structures.value.map((structure) => structure.id))
+    const neighbours = neighbourIds(graph).filter((other) => onStage.has(other))
+
+    if (selectedId.value === id && neighbours.length > 0) {
+      stage.value?.highlightStructures(neighbours, 'secondary')
+    }
+  } catch {
+    // The panel shows the failure; the model keeps the primary highlight.
+  }
+}
+
+/** A part chosen in the Connections tree: select it and fly to it. */
+function onGraphSelect(id: StructureId): void {
+  openStructure(id)
+  stage.value?.highlightStructures([id], 'primary')
+}
+
+function onGraphHover(id: StructureId | null): void {
+  stage.value?.highlightStructures(id === null ? [] : [id], 'secondary')
+}
+
 const tutorCommands = useViewerCommands(
   () => (stage.value?.canInteract === true ? commandViewer : null),
   {
     // SEAM — handover 35 implements compare.
     onCompare: () => undefined,
-    // SEAM — handover 22 highlights the structure's graph neighbours.
-    onRelate: () => undefined,
+    // Handover 22: highlight the structure and its graph neighbours.
+    onRelate: (id) => relateTo(id),
     // Offer only: the panel shows a link to the simulation and the student
     // decides; nothing navigates from here.
     onSimulate: () => undefined,
@@ -725,7 +790,7 @@ async function addToFlashcards(): Promise<void> {
         v-else
         v-model="activeTab"
         :tabs="panelTabs"
-        :lazy="['tutor']"
+        :lazy="['tutor', 'connections']"
         :label="t('explore.page.panel_label')"
       >
         <template #overview>
@@ -759,6 +824,24 @@ async function addToFlashcards(): Promise<void> {
             :selectable-ids="selectableIds"
             :organ-slug="organ?.slug ?? null"
             @select-related="openStructure"
+          />
+          <PointAskChips
+            v-if="selected"
+            class="mt-4"
+            :structure-id="selected.id"
+            :structure-name="selected.name"
+            :organ-slug="organ?.slug ?? null"
+            @ask="onPointAsk"
+          />
+        </template>
+
+        <template #connections>
+          <RelationshipGraph
+            :structure-id="selectedId"
+            :structure-name="selected?.name ?? null"
+            :selectable-ids="selectableIds"
+            @select="onGraphSelect"
+            @hover="onGraphHover"
           />
         </template>
 
@@ -808,6 +891,8 @@ async function addToFlashcards(): Promise<void> {
               :structure-id="selectedId === null ? null : Number(selectedId)"
               :structure-name="selected?.name ?? null"
               :viewer-actions="canInteract"
+              :pending-question="pendingQuestion"
+              :view-context="currentView"
               @actions="runTutorActions"
             />
           </div>

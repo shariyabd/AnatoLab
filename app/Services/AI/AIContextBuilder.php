@@ -5,13 +5,21 @@ declare(strict_types=1);
 namespace App\Services\AI;
 
 use App\Contracts\LearningContext;
+use App\Enums\LessonProgressStatus;
+use App\Enums\LessonStatus;
 use App\Enums\TopicType;
+use App\Enums\TutorIntent;
 use App\Models\AnatomicalStructure;
 use App\Models\Attempt;
 use App\Models\BodySystem;
 use App\Models\LearningMastery;
+use App\Models\Lesson;
+use App\Models\LessonProgress;
 use App\Models\Organ;
 use App\Models\User;
+use App\Services\AI\Context\PointContext;
+use App\Services\AI\Context\PointContextBuilder;
+use App\Services\AI\Context\ViewContext;
 use App\Support\I18n\TranslationPreloader;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -30,6 +38,16 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class AIContextBuilder
 {
+    private readonly PointContextBuilder $points;
+
+    /**
+     * Optional so a bare `new AIContextBuilder` keeps working (handover 22).
+     */
+    public function __construct(?PointContextBuilder $points = null)
+    {
+        $this->points = $points ?? new PointContextBuilder;
+    }
+
     public function build(
         User $user,
         ?Organ $organ = null,
@@ -48,6 +66,76 @@ final class AIContextBuilder
             lessonTitle: $lessonTitle,
             recentMistakes: $this->recentMistakesFor($user, $organ, $locale),
             masteryGaps: $this->masteryGapsFor($user),
+        );
+    }
+
+    /**
+     * The lesson the student is in (handover 22; closes handover 08's SEAM).
+     *
+     * A slug the client sent is only honoured for a published lesson this
+     * student may read — the FormRequest already checked, this re-checks so a
+     * queued caller cannot skip it. With no slug, the student's most recently
+     * touched in-progress lesson on the organ on screen is used, so the tutor
+     * knows the lesson even when the page did not say. Only the title, read
+     * from the database, ever reaches a prompt.
+     */
+    public function lessonFor(User $user, ?string $lessonSlug, ?Organ $organ): ?Lesson
+    {
+        if ($lessonSlug !== null && $lessonSlug !== '') {
+            return Lesson::query()
+                ->where('slug', $lessonSlug)
+                ->where('status', LessonStatus::Published)
+                ->visibleTo($user)
+                ->first();
+        }
+
+        if (! $organ instanceof Organ) {
+            return null;
+        }
+
+        $progress = LessonProgress::query()
+            ->where('user_id', $user->getKey())
+            ->where('status', LessonProgressStatus::InProgress)
+            ->whereIn('lesson_id', Lesson::query()
+                ->where('organ_id', $organ->getKey())
+                ->where('status', LessonStatus::Published)
+                ->visibleTo($user)
+                ->select('id'))
+            ->with('lesson')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->first();
+
+        return $progress?->lesson;
+    }
+
+    /** The lesson's title in the student's language, else English. */
+    public function lessonTitle(?Lesson $lesson, string $locale = 'en'): ?string
+    {
+        return $this->points->lessonTitle($lesson, $locale);
+    }
+
+    /**
+     * Point-and-Ask context (handover 22): built beside the frozen
+     * LearningContext, never inside it.
+     */
+    public function pointContext(
+        User $user,
+        ?Organ $organ = null,
+        ?AnatomicalStructure $structure = null,
+        ?Lesson $lesson = null,
+        ?ViewContext $view = null,
+        ?TutorIntent $intent = null,
+        string $locale = 'en',
+    ): PointContext {
+        return $this->points->build(
+            user: $user,
+            organ: $organ,
+            structure: $structure,
+            lesson: $lesson,
+            view: $view,
+            intent: $intent,
+            locale: $locale,
         );
     }
 

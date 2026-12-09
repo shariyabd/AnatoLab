@@ -155,3 +155,33 @@ export interface StudyPlan {
   /** Whether a model phrased the summary or the templated fallback did. */
   readonly source?: TutorReplySource
 }
+
+/* ------------------------------------------------------------------------- *
+ * Point-and-Ask — handover 22 (additive request fields).
+ * ------------------------------------------------------------------------- */
+
+/** Mirrors App\Enums\TutorIntent. */
+export type TutorIntent =
+  'what_is' | 'function' | 'importance' | 'connections' | 'failure' | 'keep_healthy' | 'free'
+
+/** The 3D view when the student asked, as the tutor requests send it. */
+export interface PointAskView {
+  readonly nearest_preset:
+    'anterior' | 'posterior' | 'left' | 'right' | 'superior' | 'inferior' | null
+  readonly isolated: boolean
+  readonly layer: 'solid' | 'wireframe' | 'section'
+  readonly cross_section: boolean
+}
+
+/** Extra context a tutor request may carry. Every field is optional. */
+export interface TutorAskContext {
+  readonly intent?: TutorIntent | null
+  readonly lessonSlug?: string | null
+  readonly view?: PointAskView | null
+}
+
+/** One tapped chip, handed to the tutor panel to send. */
+export interface PendingQuestion {
+  readonly intent: TutorIntent
+  readonly text: string
+}

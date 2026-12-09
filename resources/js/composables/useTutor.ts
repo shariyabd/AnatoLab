@@ -15,6 +15,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { useTutorI18n } from '@/composables/useTutorI18n'
 import type {
+  TutorAskContext,
   TutorConversation,
   TutorEntry,
   TutorReply,
@@ -166,7 +167,16 @@ export function useTutor(subject: () => TutorSubject) {
     error.value = null
   }
 
-  async function send(task: TutorTask, question: string): Promise<void> {
+  /**
+   * `extra` carries Point-and-Ask context (handover 22): the tapped intent,
+   * the lesson slug and the 3D view. Omitted fields are not sent, so older
+   * callers send exactly what they always did.
+   */
+  async function send(
+    task: TutorTask,
+    question: string,
+    extra: TutorAskContext = {},
+  ): Promise<void> {
     if (isThinking.value) return
 
     const { organSlug, structureId } = subject()
@@ -192,6 +202,9 @@ export function useTutor(subject: () => TutorSubject) {
           organSlug: organSlug ?? undefined,
           structureId: structureId ?? undefined,
           conversationId: thread(key).conversationId ?? undefined,
+          intent: extra.intent ?? undefined,
+          lesson_slug: extra.lessonSlug ?? undefined,
+          view: extra.view ?? undefined,
         }),
       })
 
@@ -263,8 +276,8 @@ export function useTutor(subject: () => TutorSubject) {
     reset,
     restore,
     noteContextChange,
-    ask: (question: string): Promise<void> => send('ask', question),
-    explain: (): Promise<void> => send('explain', ''),
+    ask: (question: string, extra?: TutorAskContext): Promise<void> => send('ask', question, extra),
+    explain: (extra?: TutorAskContext): Promise<void> => send('explain', '', extra),
     hint: (question = ''): Promise<void> => send('hint', question),
   }
 }

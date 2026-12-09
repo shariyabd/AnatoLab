@@ -6,6 +6,7 @@ use App\Enums\TutorActionType;
 use App\Models\AnatomicalStructure;
 use App\Models\Organ;
 use App\Models\Simulation;
+use App\Services\AI\Actions\GraphPathwayResolver;
 use App\Services\AI\Actions\NullPathwayResolver;
 use App\Services\AI\Actions\PathwayResolver;
 use App\Services\AI\Actions\TutorAction;
@@ -184,6 +185,6 @@ it('resolves a pathway through the bound resolver, held to the same rules', func
     expect(wire($actions))->toBe([['type' => 'trace', 'structureIds' => [$this->t, $this->v, $this->a]]]);
 });
 
-it('binds the null pathway resolver until handover 22 lands', function (): void {
-    expect(app(PathwayResolver::class))->toBeInstanceOf(NullPathwayResolver::class);
+it('binds the graph pathway resolver now that handover 22 has landed', function (): void {
+    expect(app(PathwayResolver::class))->toBeInstanceOf(GraphPathwayResolver::class);
 });

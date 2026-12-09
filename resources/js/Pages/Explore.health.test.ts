@@ -158,12 +158,13 @@ afterEach(() => {
 })
 
 describe('the panel tabs', () => {
-  it('offers Overview, Structure, Body story, Health and Tutor', () => {
+  it('offers Overview, Structure, Connections, Body story, Health and Tutor', () => {
     const wrapper = mountPage()
 
     expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
       'Overview',
       'Structure',
+      'Connections',
       'Body story',
       'Health',
       'Tutor',
@@ -336,6 +337,7 @@ describe('in Bangla', () => {
     expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
       'পরিচিতি',
       'গঠন',
+      'সংযোগ',
       'দেহের গল্প',
       'স্বাস্থ্য',
       'টিউটর',

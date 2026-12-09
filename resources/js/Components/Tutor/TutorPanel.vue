@@ -13,7 +13,16 @@ import { useTutor } from '@/composables/useTutor'
 import { useTutorI18n } from '@/composables/useTutorI18n'
 import { useTutorPractice } from '@/composables/useTutorPractice'
 import { useVoice } from '@/composables/useVoice'
-import type { TutorActionPayload, TutorConversation, TutorSubject, TutorTurn } from '@/types/tutor'
+import type {
+  PendingQuestion,
+  PointAskView,
+  TutorActionPayload,
+  TutorAskContext,
+  TutorConversation,
+  TutorIntent,
+  TutorSubject,
+  TutorTurn,
+} from '@/types/tutor'
 
 /**
  * The AI tutor, as a self-contained component — redesigned for handover 18 (C3).
@@ -51,6 +60,15 @@ const props = withDefaults(
      * viewer show only simulation offers.
      */
     viewerActions?: boolean
+    /**
+     * Point-and-Ask (handover 22): a tapped chip for the panel to send. A new
+     * object is a new question; the same object is never sent twice.
+     */
+    pendingQuestion?: PendingQuestion | null
+    /** The lesson the student is in; the server reads its title, not this. */
+    lessonSlug?: string | null
+    /** Reads the 3D view at the moment a question is sent. */
+    viewContext?: (() => PointAskView | null) | null
   }>(),
   {
     organSlug: null,
@@ -60,6 +78,9 @@ const props = withDefaults(
     heading: undefined,
     quickActions: true,
     viewerActions: false,
+    pendingQuestion: null,
+    lessonSlug: null,
+    viewContext: null,
   },
 )
 
@@ -230,11 +251,37 @@ watch(() => [entries.value.length, isThinking.value, error.value], scrollToEnd)
 
 /* ---- Actions ---------------------------------------------------------- */
 
-async function send(question: string): Promise<void> {
+/** Lesson and view travel with every question (handover 22). */
+function askContext(intent: TutorIntent | null = null): TutorAskContext {
+  return {
+    intent,
+    lessonSlug: props.lessonSlug,
+    view: props.viewContext?.() ?? null,
+  }
+}
+
+async function send(question: string, intent: TutorIntent | null = null): Promise<void> {
   voice.stopSpeaking()
   notice.value = null
-  await ask(question)
+  await ask(question, askContext(intent))
 }
+
+/** A Point-and-Ask chip: its question, sent with its intent. */
+async function askIntent(intent: TutorIntent, text: string): Promise<void> {
+  await send(text, intent)
+}
+
+let handledQuestion: PendingQuestion | null = null
+
+watch(
+  () => props.pendingQuestion,
+  (question) => {
+    if (question === null || question === undefined || question === handledQuestion) return
+    handledQuestion = question
+    void askIntent(question.intent, question.text)
+  },
+  { immediate: true },
+)
 
 async function submit(): Promise<void> {
   if (!canSend.value) return
@@ -247,7 +294,7 @@ async function submit(): Promise<void> {
 async function runExplain(): Promise<void> {
   voice.stopSpeaking()
   notice.value = null
-  await explain()
+  await explain(askContext())
 }
 
 async function runHint(): Promise<void> {
@@ -316,7 +363,7 @@ function onInput(event: Event): void {
   draft.value = (event.target as HTMLInputElement).value
 }
 
-defineExpose({ ask: send, explain: runExplain, quizMe, focusInput, restoreConversation })
+defineExpose({ ask: send, askIntent, explain: runExplain, quizMe, focusInput, restoreConversation })
 </script>
 
 <template>

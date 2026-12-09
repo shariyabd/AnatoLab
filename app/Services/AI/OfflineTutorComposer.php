@@ -7,13 +7,16 @@ namespace App\Services\AI;
 use App\Contracts\LearningContext;
 use App\Contracts\RetrievedChunk;
 use App\Enums\StructureRelationType;
+use App\Enums\TutorIntent;
 use App\Enums\TutorTask;
 use App\Models\AnatomicalStructure;
 use App\Models\Organ;
 use App\Models\OrganCondition;
 use App\Models\OrganStory;
+use App\Models\User;
 use App\Services\AI\Actions\OfflineActionPlanner;
 use App\Services\AI\Offline\ComposedAnswer;
+use App\Services\AI\Offline\IntentAnswerer;
 use App\Services\AI\Offline\QuestionIntent;
 use App\Services\AI\Offline\TextMatcher;
 use App\Services\Anatomy\BodyStoryService;
@@ -97,6 +100,7 @@ final class OfflineTutorComposer
         private readonly QuestionIntent $intent,
         private readonly BodyStoryService $stories,
         private readonly OfflineActionPlanner $planner,
+        private readonly IntentAnswerer $intents,
     ) {}
 
     /**
@@ -108,6 +112,9 @@ final class OfflineTutorComposer
      *                              default ("Explain X."), so intent is not read into it
      * @param  list<RetrievedChunk>  $sources  already retrieved and cited
      * @param  string  $locale  the reply's language: 'en' or 'bn'
+     * @param  TutorIntent|null  $intent  a Point-and-Ask question (handover 22):
+     *                                    answered by IntentAnswerer when it can
+     * @param  User|null  $user  the student, for health content's audience
      */
     public function compose(
         TutorTask $task,
@@ -119,8 +126,21 @@ final class OfflineTutorComposer
         array $sources = [],
         ?QuizQuestionContext $quiz = null,
         string $locale = 'en',
+        ?TutorIntent $intent = null,
+        ?User $user = null,
     ): ComposedAnswer {
         $this->subject = null;
+
+        // Handover 22: a tapped question about what is selected is answered
+        // from that intent's own grounding. Hints never take this path, and
+        // nothing grounded to say falls through to the ordinary answer.
+        if ($intent instanceof TutorIntent && $intent !== TutorIntent::Free && $task !== TutorTask::Hint) {
+            $answered = $this->intents->answer($intent, $organ, $structure, $user, $locale);
+
+            if ($answered instanceof ComposedAnswer) {
+                return $answered;
+            }
+        }
 
         $composed = $this->composeAnswer($task, $question, $studentAsked, $context, $organ, $structure, $sources, $quiz, $locale);
 

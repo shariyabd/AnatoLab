@@ -1,0 +1,50 @@
+{
+  "intent": {
+    "what_is": {
+      "label": "What is this?",
+      "question": "What is this structure?"
+    },
+    "function": {
+      "label": "What does it do?",
+      "question": "What does this structure do?"
+    },
+    "importance": {
+      "label": "Why is it important?",
+      "question": "Why is this structure important?"
+    },
+    "connections": {
+      "label": "What is it connected to?",
+      "question": "What is this structure connected to?"
+    },
+    "failure": {
+      "label": "What if it fails?",
+      "question": "What happens if this structure does not work properly?"
+    },
+    "keep_healthy": {
+      "label": "How do I keep it healthy?",
+      "question": "How can I keep this part of my body healthy?"
+    },
+    "free": {
+      "label": "Ask anything",
+      "question": "Tell me about this structure."
+    }
+  },
+  "chips": {
+    "heading": "Ask about {name}",
+    "aria": "Quick questions about {name}"
+  },
+  "graph": {
+    "tab": "Connections",
+    "heading": "What {name} is connected to",
+    "aria": "Connections of {name}",
+    "loading": "Loading connections…",
+    "failed": "The connections could not be loaded.",
+    "retry": "Try again",
+    "empty": "No connections are recorded for {name} yet.",
+    "none_selected": "Select a structure to see what it is connected to.",
+    "other_organ": "in another organ",
+    "hint": "Choose a connected part to show it on the model.",
+    "edge_out": "{relation} {name}",
+    "edge_in": "{name} — {relation} {parent}"
+  }
+}

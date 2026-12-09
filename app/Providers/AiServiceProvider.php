@@ -8,9 +8,11 @@ use App\Contracts\AIProviderInterface;
 use App\Infrastructure\AI\AnthropicProvider;
 use App\Infrastructure\AI\NullProvider;
 use App\Infrastructure\AI\OpenAIProvider;
-use App\Services\AI\Actions\NullPathwayResolver;
+use App\Services\AI\Actions\GraphPathwayResolver;
 use App\Services\AI\Actions\PathwayResolver;
 use App\Services\AI\Prompt\Fragments\ActionsFragment;
+use App\Services\AI\Prompt\Fragments\IntentFragment;
+use App\Services\AI\Prompt\Fragments\PointContextFragment;
 use App\Services\AI\Prompt\PromptFragmentRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -48,11 +50,14 @@ final class AiServiceProvider extends ServiceProvider
      */
     private function registerTutorActions(): void
     {
-        // Until handover 22 binds the graph-backed resolver, every pathway is
-        // unknown and `trace{pathwaySlug}` is dropped (final PRD program §8.1).
-        $this->app->bind(PathwayResolver::class, NullPathwayResolver::class);
+        // Handover 22: pathways resolve through the knowledge graph (handover
+        // 20), so `trace{pathwaySlug}` now draws (final PRD program §8.1).
+        $this->app->bind(PathwayResolver::class, GraphPathwayResolver::class);
 
-        $this->app->tag([ActionsFragment::class], PromptFragmentRegistry::TAG);
+        $this->app->tag(
+            [ActionsFragment::class, PointContextFragment::class, IntentFragment::class],
+            PromptFragmentRegistry::TAG,
+        );
 
         $this->app->singleton(
             PromptFragmentRegistry::class,

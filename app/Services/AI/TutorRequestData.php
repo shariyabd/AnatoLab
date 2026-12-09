@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\AI;
 
+use App\Enums\TutorIntent;
 use App\Enums\TutorTask;
+use App\Services\AI\Context\ViewContext;
 
 /**
  * A validated tutor request, on its way from a FormRequest into the service.
@@ -31,6 +33,10 @@ final readonly class TutorRequestData
      * @param  int|null  $questionId  the quiz question a hint is for. Only its
      *                                stem and option labels ever reach a prompt;
      *                                visibility is checked in the service
+     * @param  TutorIntent|null  $intent  the Point-and-Ask question (handover 22)
+     * @param  string|null  $lessonSlug  a published lesson the student is in; only
+     *                                   its server-side title reaches a prompt
+     * @param  ViewContext|null  $view  the 3D view when the student asked
      */
     public function __construct(
         public TutorTask $task,
@@ -39,6 +45,9 @@ final readonly class TutorRequestData
         public ?int $structureId = null,
         public ?int $conversationId = null,
         public ?int $questionId = null,
+        public ?TutorIntent $intent = null,
+        public ?string $lessonSlug = null,
+        public ?ViewContext $view = null,
     ) {}
 
     /**
@@ -59,6 +68,9 @@ final readonly class TutorRequestData
                 isset($validated['question_id']) => (int) $validated['question_id'],
                 default => null,
             },
+            intent: isset($validated['intent']) ? TutorIntent::tryFrom((string) $validated['intent']) : null,
+            lessonSlug: isset($validated['lesson_slug']) ? (string) $validated['lesson_slug'] : null,
+            view: isset($validated['view']) && is_array($validated['view']) ? ViewContext::fromValidated($validated['view']) : null,
         );
     }
 }

@@ -44,6 +44,7 @@ return [
             'simulation_completed' => 'Completed a simulation',
             'flashcard_reviewed' => 'Reviewed a flashcard',
             'tutor_action_run' => 'Watched the tutor show it on the model',
+            'point_ask' => 'Asked a quick question about a structure',
         ],
 
         'many' => [
