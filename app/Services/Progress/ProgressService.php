@@ -459,6 +459,9 @@ final class ProgressService
             LearningEventType::AiQuestionAsked,
             LearningEventType::SimulationStarted,
             LearningEventType::SimulationCompleted => false,
+            // Final PRD program cases: their owning handovers decide whether
+            // the context is worth naming; until then it is not shown.
+            default => false,
         };
 
         return $named && $context !== null

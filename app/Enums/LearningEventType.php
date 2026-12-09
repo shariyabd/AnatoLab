@@ -47,6 +47,29 @@ enum LearningEventType: string
     // the Flash Fluent badge, so a browser may never assert it.
     case FlashcardReviewed = 'flashcard_reviewed';
 
+    // Final PRD program (docs/handovers/final-prd-program.md §5): pre-allocated
+    // by the orchestrator so parallel handovers never edit this file. Each is
+    // server-recorded unless its owning handover's contract says otherwise.
+    case TutorActionRun = 'tutor_action_run'; // handover 21
+    case PointAsk = 'point_ask'; // handover 22
+    case VoiceTurn = 'voice_turn'; // handover 23
+    case MisconceptionDetected = 'misconception_detected'; // handover 25
+    case SocraticAnswered = 'socratic_answered'; // handover 27
+    case PredictionMade = 'prediction_made'; // handover 28
+    case TeachBackSubmitted = 'teach_back_submitted'; // handover 29
+    case DemonstrationCompleted = 'demonstration_completed'; // handover 30
+    case TourCompleted = 'tour_completed'; // handover 31
+    case StoryChapterCompleted = 'story_chapter_completed'; // handover 32
+    case StoryCompleted = 'story_completed'; // handover 32
+    case EscapeRoomCompleted = 'escape_room_completed'; // handover 34
+    case ComparisonViewed = 'comparison_viewed'; // handover 35
+    case HealthTopicViewed = 'health_topic_viewed'; // handover 38
+    case ConditionViewed = 'condition_viewed'; // handover 39
+    case RedFlagsViewed = 'red_flags_viewed'; // handover 39
+    case SystemMapViewed = 'system_map_viewed'; // handover 40
+    case LiveSessionJoined = 'live_session_joined'; // handover 49
+    case PeerSessionJoined = 'peer_session_joined'; // handover 50
+
     /**
      * May the browser assert this event about itself?
      *
