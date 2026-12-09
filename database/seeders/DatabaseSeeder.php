@@ -62,6 +62,7 @@ final class DatabaseSeeder extends Seeder
             AnatomyPathwaySeeder::class,
             StructureRelationExtensionSeeder::class,
             HealthContentSeeder::class,
+            StructureModeTextSeeder::class,
 
             // Handover 14. Last on purpose: it asserts that every row PRD §44
             // walks over was produced by the seeders above, then adds the

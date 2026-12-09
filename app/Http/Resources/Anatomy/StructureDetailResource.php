@@ -34,6 +34,10 @@ final class StructureDetailResource extends JsonResource
         return [
             ...(new StructureResource($this->resource))->toArray($request),
             'location' => $this->translated('location'),
+            // Handover 24: mode texts (nullable, translated). Here rather than in
+            // StructureResource, whose keys are frozen by types.ts StructureDto.
+            'explorerDescription' => $this->translated('explorer_description'),
+            'advancedNotes' => $this->translated('advanced_notes'),
             // Cast so an empty bag encodes as `{}` rather than `[]`. PHP's
             // empty array is ambiguous in JSON and a client that indexes into
             // it gets an array on one row and an object on the next.

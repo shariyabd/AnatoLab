@@ -20,6 +20,9 @@
  */
 @import './theme.css';
 
+/* Learning-mode presentation tokens (handover 24), keyed off data-learning-mode. */
+@import './modes.css';
+
 /*
  | What is left of the pre-atelier palette — remapped warm (handover 18, C7).
  |

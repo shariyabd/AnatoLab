@@ -5,6 +5,7 @@ import Icon from '@/Components/Atelier/Icon.vue'
 import { UiButton, UiInput, UiSelect, type UiOption } from '@/Components/Ui'
 import { useI18n } from '@/i18n'
 import AuthShell from './Partials/AuthShell.vue'
+import { LEARNING_MODES } from '@/composables/useLearningMode'
 
 /**
  * Create an account — handover 18, W2-PAGES-A.
@@ -34,6 +35,8 @@ const form = useForm({
   password_confirmation: '',
   education_level: props.educationLevels[0]?.value ?? '',
   difficulty_preference: props.difficultyPreferences[0]?.value ?? '',
+  // Handover 24: optional; '' follows the education level.
+  learning_mode: '',
 })
 
 const educationOptions = computed<UiOption[]>(() =>
@@ -42,6 +45,11 @@ const educationOptions = computed<UiOption[]>(() =>
 const difficultyOptions = computed<UiOption[]>(() =>
   props.difficultyPreferences.map((option) => ({ value: option.value, label: option.label })),
 )
+
+const modeOptions = computed<UiOption[]>(() => [
+  { value: '', label: t('learning-mode.register_auto') },
+  ...LEARNING_MODES.map((mode) => ({ value: mode, label: t(`learning-mode.modes.${mode}.title`) })),
+])
 
 const hasErrors = computed(() => Object.keys(form.errors).length > 0)
 
@@ -107,6 +115,15 @@ function submit(): void {
           :error="form.errors.difficulty_preference ?? null"
         />
       </div>
+
+      <UiSelect
+        id="learning_mode"
+        v-model="form.learning_mode"
+        :label="t('learning-mode.register_label')"
+        :hint="t('learning-mode.register_hint')"
+        :options="modeOptions"
+        :error="form.errors.learning_mode ?? null"
+      />
 
       <div class="grid gap-5 sm:grid-cols-2">
         <UiInput

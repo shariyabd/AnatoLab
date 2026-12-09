@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue'
 import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
+import ModeTerm from '@/Components/Learning/ModeTerm.vue'
 import { UiBadge, UiButton, UiEmptyState, UiSkeleton, type UiTone } from '@/Components/Ui'
 import { useI18n } from '@/i18n'
 import type { StructureDetail, StructureDto, StructureId } from '@/types/explore'
@@ -169,9 +170,14 @@ const rows = computed<CompareRow[]>(() => {
         </UiBadge>
       </div>
 
-      <p v-if="structure.description" class="font-body text-body text-[var(--color-ink-soft)]">
-        {{ structure.description }}
-      </p>
+      <!-- Handover 24: the description by learning mode. -->
+      <ModeTerm
+        :name="structure.name"
+        :ta-term="structure.taTerm"
+        :description="structure.description"
+        :explorer-description="currentDetail?.explorerDescription ?? null"
+        :advanced-notes="currentDetail?.advancedNotes ?? null"
+      />
 
       <div v-if="structure.function">
         <SectionLabel tag="h4">{{ t('explore.structure.what_it_does') }}</SectionLabel>

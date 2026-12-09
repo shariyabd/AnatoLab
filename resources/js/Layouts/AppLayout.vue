@@ -11,6 +11,8 @@ import { DEFAULT_PRIMARY, fitCount, splitNav, useFlashcardsDue } from '@/Compone
 import LocaleSwitcher from '@/Components/Shell/LocaleSwitcher.vue'
 import SoundToggle from '@/Components/Shell/SoundToggle.vue'
 import UserMenu from '@/Components/Shell/UserMenu.vue'
+import NarratorAvatar from '@/Components/Learning/NarratorAvatar.vue'
+import { useLearningMode } from '@/composables/useLearningMode'
 import { useI18n } from '@/i18n'
 
 /**
@@ -56,6 +58,8 @@ import { useI18n } from '@/i18n'
  */
 const page = usePage()
 const { t, n } = useI18n()
+// Handover 24: presentation mode on the root; narrator avatar when one is chosen.
+const { mode: learningMode, narrator } = useLearningMode()
 
 // Optional chaining throughout: an error page rendered before the session
 // started (a 500 thrown in early middleware) carries no shared props at all.
@@ -180,7 +184,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
+  <div
+    class="flex min-h-screen flex-col bg-[var(--color-paper)] text-[var(--color-ink)]"
+    :data-learning-mode="learningMode"
+  >
     <!-- First tab stop on every page: skip the nav, reach the content. -->
     <a href="#main-content" class="skip-link">{{ t('shell.skip_to_content') }}</a>
 
@@ -406,6 +413,15 @@ onBeforeUnmount(() => {
         <slot />
       </div>
     </main>
+
+    <!-- Handover 24: the chosen narrator keeps the learner company. -->
+    <NarratorAvatar
+      v-if="user && narrator !== 'none'"
+      :persona="narrator"
+      :size="56"
+      class="pointer-events-none fixed right-4 bottom-4 z-30 drop-shadow-md max-sm:hidden"
+      data-testid="narrator-avatar"
+    />
 
     <!--
       Attribution has to be reachable from every page and without an account:

@@ -34,6 +34,8 @@ declare module '@inertiajs/core' {
   interface PageProps {
     auth: { user: AuthUser | null }
     navigation: Record<string, NavItem[]>
+    /** Handover 24: presentation mode and narrator (LearningModeResolver::sharedProp). */
+    learningMode: { mode: 'explorer' | 'student' | 'advanced'; narrator: string }
     flash: { success: string | null; error: string | null }
     /** Kept in step with the meta tag by app.ts; see HandleInertiaRequests. */
     csrfToken: string

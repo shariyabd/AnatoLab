@@ -1,0 +1,43 @@
+{
+  "meta_title": "Learning mode",
+  "title": "Learning mode",
+  "lead": "Choose how AnatoLab talks to you. Modes change the words and the look, never what is correct.",
+  "mode_legend": "Mode",
+  "following_level": "Following your education level until you choose.",
+  "modes": {
+    "explorer": {
+      "title": "Explorer",
+      "summary": "Simple words, bigger buttons and more animation. For younger learners.",
+      "audience": "Ages 9–12"
+    },
+    "student": {
+      "title": "Student",
+      "summary": "The standard experience, with biology terms explained as you go.",
+      "audience": "Ages 13–18"
+    },
+    "advanced": {
+      "title": "Advanced",
+      "summary": "Latin (TA) terms, deeper notes and harder questions by default.",
+      "audience": "University and pre-med"
+    }
+  },
+  "narrator_legend": "Narrator",
+  "narrator_hint": "A guide who keeps you company. A narrator changes the tone, never the facts.",
+  "narrators": {
+    "none": "No narrator",
+    "heart_buddy": "Heart Buddy",
+    "lab_guide": "Lab Guide",
+    "professor": "The Professor"
+  },
+  "save": "Save",
+  "saving": "Saving…",
+  "saved": "Saved. Your learning mode is updated.",
+  "register_label": "Learning mode (optional)",
+  "register_hint": "Leave it on automatic to match your education level. You can change it later.",
+  "register_auto": "Automatic",
+  "term": {
+    "latin": "Latin (TA) term",
+    "notes": "Advanced notes"
+  },
+  "avatar_label": "Your narrator: {name}"
+}

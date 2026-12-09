@@ -89,6 +89,10 @@ export interface RelatedStructure {
  */
 export interface StructureDetail extends StructureDto {
   readonly location: string | null
+  /** Handover 24: simpler text for Explorer mode; null falls back to `description`. */
+  readonly explorerDescription?: string | null
+  /** Handover 24: deeper notes for Advanced mode. */
+  readonly advancedNotes?: string | null
   readonly metadata: Readonly<Record<string, unknown>>
   readonly organ: {
     readonly id: string

@@ -42,6 +42,7 @@ final class RegisterRequest extends FormRequest
 
             'education_level' => ['required', Rule::enum(EducationLevel::class)],
             'difficulty_preference' => ['required', Rule::enum(DifficultyPreference::class)],
+            'learning_mode' => ['nullable', Rule::enum(\App\Enums\LearningMode::class)], // handover 24: optional
         ];
     }
 }

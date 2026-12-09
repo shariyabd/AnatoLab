@@ -1,0 +1,94 @@
+/*
+ | Learning-mode presentation tokens — handover 24.
+ |
+ | AppLayout puts `data-learning-mode` on its root; everything below is keyed
+ | off that attribute, so no Vue component is forked per mode. Student mode
+ | is the unmodified product and has no block here.
+ |
+ | Colour changes only re-tint the *soft* status grounds; every ink keeps its
+ | value, and each new pairing is checked for AA (4.5:1) in
+ | resources/js/design/modes.contrast.test.ts.
+ */
+
+/* ---------------------------------------------------------------- Explorer */
+
+[data-learning-mode='explorer'] {
+  --control-scale: 1.25;
+  --touch-target-min: 52px;
+  --font-size-base: 18px; /* the 16px base + 2px */
+
+  /* Rounder. */
+  --radius-card: 1.5rem;
+  --radius-tile: 1rem;
+
+  /* Brighter feedback grounds (inks unchanged). */
+  --color-success-soft: #dcf5e7; /* success-ink 4.5:1+ */
+  --color-warning-soft: #fce9bf; /* warning-ink 4.9:1 */
+  --color-info-soft: #dbe8fb; /* info-ink 5.2:1 */
+  --color-danger-soft: #fcdcd9; /* danger-ink 5.1:1 */
+}
+
+/* The +2px base: rem-sized type and spacing grow together. */
+html:has([data-learning-mode='explorer']) {
+  font-size: 112.5%;
+}
+
+/*
+ | Larger targets. Every button and button-like control in the page body
+ | (UiButton, the Explore ToolRail, chips) is at least --touch-target-min
+ | in both directions. Through the token, never a component prop.
+ */
+[data-learning-mode='explorer'] main :is(button, [role='button'], a.rounded-full):not(.sr-only),
+[data-learning-mode='explorer'] [role='toolbar'] > button {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+}
+
+/* Extra success feedback, never for reduced-motion users. */
+@keyframes mode-celebrate {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mode-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-learning-mode='explorer'] :is([data-state='correct'], [data-state='right']) {
+    animation: mode-celebrate 480ms var(--ease-atelier) 1;
+  }
+
+  [data-learning-mode='explorer'] .narrator-avatar {
+    animation: mode-bob 2.4s ease-in-out infinite;
+  }
+}
+
+/* ---------------------------------------------------------------- Advanced */
+
+[data-learning-mode='advanced'] {
+  --control-scale: 1;
+  --touch-target-min: 40px;
+
+  /* Denser: tighter radii and reading leading, less vertical padding. */
+  --radius-card: 0.75rem;
+  --radius-tile: 0.5rem;
+  --text-body--line-height: 1.55;
+}
+
+[data-learning-mode='advanced'] main {
+  padding-block: 1.25rem;
+}

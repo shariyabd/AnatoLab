@@ -29,4 +29,6 @@ return [
     App\Providers\HealthServiceProvider::class,
     // Handover 44. Teacher middleware alias, classroom policies and gates.
     App\Providers\ClassroomServiceProvider::class,
+    // Handover 24. Tags the learning-mode and narrator prompt fragments.
+    App\Providers\LearningServiceProvider::class,
 ];

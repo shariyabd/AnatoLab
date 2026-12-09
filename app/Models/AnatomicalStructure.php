@@ -34,6 +34,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $scientific_name
  * @property string|null $description
  * @property string|null $function
+ * @property string|null $explorer_description simpler text for Explorer mode (handover 24)
+ * @property string|null $advanced_notes deeper notes for Advanced mode (handover 24)
  * @property string|null $location
  * @property int $difficulty
  * @property array{0: float, 1: float, 2: float} $anchor_position
@@ -86,7 +88,7 @@ class AnatomicalStructure extends Model
      */
     public function translatable(): array
     {
-        return ['name', 'description', 'function', 'location'];
+        return ['name', 'description', 'function', 'location', 'explorer_description', 'advanced_notes'];
     }
 
     /**

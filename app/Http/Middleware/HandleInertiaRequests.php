@@ -65,6 +65,9 @@ final class HandleInertiaRequests extends Middleware
             // edit the layout (docs/feature-plan.md §7.4).
             'navigation' => $this->navigationFor($user, $messages),
 
+            // Handover 24: presentation mode and narrator for the layout and useLearningMode().
+            'learningMode' => app(\App\Services\Learning\LearningModeResolver::class)->sharedProp($user instanceof User ? $user : null),
+
             /*
             | Localisation — handover 19 (C3). `messages` is the flat UI
             | catalog for the current locale with English laid underneath

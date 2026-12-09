@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\DifficultyPreference;
 use App\Enums\EducationLevel;
+use App\Enums\LearningMode;
+use App\Enums\NarratorPersona;
 use App\Enums\UserRole;
 use App\Support\I18n\Locale;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,6 +35,8 @@ use Illuminate\Notifications\Notifiable;
  * @property int $level
  * @property Locale|null $locale chosen interface language; null = never chosen (handover 19 C3)
  * @property string|null $region ISO 3166-1 alpha-2, for region-specific health content (handover 36)
+ * @property LearningMode|null $learning_mode explicit learning mode; null = follow education_level (handover 24)
+ * @property NarratorPersona|null $narrator on-screen guide persona; null = none (handover 24)
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Classroom> $classroomsTaught
@@ -58,6 +62,8 @@ class User extends Authenticatable
         'education_level',
         'difficulty_preference',
         'region',
+        'learning_mode',
+        'narrator',
     ];
 
     /**
@@ -82,6 +88,8 @@ class User extends Authenticatable
             'xp' => 'integer',
             'level' => 'integer',
             'locale' => Locale::class,
+            'learning_mode' => LearningMode::class,
+            'narrator' => NarratorPersona::class,
         ];
     }
 

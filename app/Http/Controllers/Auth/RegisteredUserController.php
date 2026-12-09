@@ -32,6 +32,7 @@ final class RegisteredUserController extends Controller
             'password',
             'education_level',
             'difficulty_preference',
+            'learning_mode', // handover 24: optional; null follows education_level
         ]));
 
         Auth::login($user);
