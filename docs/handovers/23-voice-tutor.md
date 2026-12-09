@@ -1,10 +1,10 @@
 # Handover 23 — Conversational Voice Tutor
 
 **PRD:** Final PRD 5.1 (Conversational Voice Anatomy Tutor), §15 (STT/TTS provider interfaces)
-· **Stage:** S3 · **Mode:** Parallel with 26, 37, 45 · **Branch:** `feat/f23-voice-tutor`
+· **Stage:** S3 (re-planned 2026-12-09) · **Mode:** Solo; it may run at the same time as 25 and 47, which share no file with it · **Branch:** `feat/f23-voice-tutor`
 
-**Depends on:** 21 (actions executed during voice turns), 22 (enriched context: lesson, view, level)
-**Consumed by:** 29 (teach-back voice input), 42 (`voice_answer` question type), 50 (voice UI patterns)
+**Depends on:** 21 (actions executed during voice turns), 22 (enriched context: lesson, view, level). Both are merged on `main` (`a122329`, `1010781`).
+**Consumed by:** 30 (runs after 23; also edits `TutorPanel.vue`), 29 (teach-back voice input), 42 (`voice_answer` question type), 50 (voice UI patterns)
 
 > Read first: `docs/handovers/final-prd-program.md` (§2 rule 3, §4.4, §6) · `CLAUDE.md` invariants 1–3 ·
 > handover 19 decision D5 (browser speech, Bangla voice caveats) · handover 18 C3 · handover 22
@@ -26,6 +26,12 @@ behind STT/TTS interfaces so a local/open-source or free-tier provider can be pl
 - `TutorPanel.vue`: click-toggle mic, auto-send transcripts ≥ 3 chars, read-aloud toggle, "no voice" note.
 - `useNarration.ts` (organ narration) — **not touched**.
 - Tutor pipeline incl. 21 actions and 22 context.
+- `TutorPanel.vue` as it is after stages 1–2, all of which must keep working:
+  - from 21: the `viewerActions` prop, the `actions` emit and `TutorActionChip` ("Show me again");
+  - from 22: the `pendingQuestion`, `lessonSlug` and `viewContext` props and the exposed `askIntent()`;
+  - `useTutor.ask()` / `explain()` take an optional `TutorAskContext` (intent, lesson slug, view).
+  A voice turn sends the same context a typed question would.
+- From 24: `useLearningMode()` (mode and narrator). Voice replies read aloud the same text the panel shows, so the mode and narrator apply unchanged.
 
 ## Out of scope
 

@@ -102,13 +102,13 @@ Every handover has these sections:
 
 ## 3. The handovers
 
-**Folder layout and status (2026-12-09).** Only stages 1–2 are being executed now.
+**Folder layout and status (re-planned 2026-12-09).** Stage 1 is done. In stage 2, 22 and 24 are done and 25 and 47 are open. PRD 5.1–5.5 were pulled forward: 23, 30 and 31 are now active stages 3–5. The order in §7.1 supersedes §7.
 
 | Where | What | Status |
 |---|---|---|
-| `docs/handovers/` | Stage 1–2 handovers: 20, 21, 22, 24, 25, 36, 44, 47 | **Active**: ready to execute |
-| `docs/handovers/later/` | Stage 3–8 handovers already written: 23, 26, 27, 37–43, 45, 46, 48–50 | **Parked**: complete drafts |
-| *(no file yet)* | 28, 29, 30, 31, 32, 33, 34, 35 | **Planned only**: their contracts are in §4 and their order in §7, but the handover files still need writing |
+| `docs/handovers/` | Active handovers: 20, 21, 22, 24, 36, 44 (done); 25, 47 (open); 23, 30, 31 (stages 3–5) | **Active** |
+| `docs/handovers/later/` | Parked handovers already written: 26, 27, 37–43, 45, 46, 48–50 | **Parked**: complete drafts |
+| *(no file yet)* | 28, 29, 32, 33, 34, 35 | **Planned only**: their contracts are in §4 and their order in §7.1, but the handover files still need writing |
 
 Moving a stage from parked to active:
 
@@ -414,8 +414,8 @@ No two handovers in the same stage touch any of these files.
 
 | File | Handovers (stage) |
 |---|---|
-| `Pages/Explore.vue` | 21 (S1) · 22 (S2) · 38 (S4) · 30 (S5) · 31 (S6) · 35 (S7) |
-| `Components/Tutor/TutorPanel.vue` | 21 (S1) · 22 (S2) · 23 (S3) · 27 (S4) · 30 (S5) |
+| `Pages/Explore.vue` | 21 (S1) · 22 (S2) · 30 (S4) · 31 (S5) · 38 (S7) · 35 (S10) — stages as re-planned in §7.1 |
+| `Components/Tutor/TutorPanel.vue` | 21 (S1) · 22 (S2) · 23 (S3) · 30 (S4) · 27 (S7) — stages as re-planned in §7.1 |
 | `AITutorService.php` | 21 (S1) · 22 (S2) · 37 (S3) |
 | `AIContextBuilder.php` | 22 (S2) only |
 | `PromptBuilder.php` | 21 (S1) only. Afterwards, fragments only |
@@ -447,6 +447,38 @@ pages and services). The orchestrator merges a stage, applies the registry lines
 6. `31-guided-tours.md`, `32-story-mode.md`, `33-missions-v2.md`, `40-system-health-maps.md` — Parallel
 7. `34-escape-room.md`, `35-compare-structures.md`, `49-live-classroom.md` — Parallel
 8. `41-my-body-a-z.md`, `42-advanced-assessment.md`, `43-gamification-v2.md`, `50-peer-collaboration-voice.md` — Parallel
+
+### 7.1 Re-plan (2026-12-09): PRD 5.1–5.5 pulled forward
+
+**This order supersedes the list above.** PRD 5.1–5.5 are the current priority:
+
+- 5.2 (21) and 5.3 (22) are done.
+- 5.1 (23), 5.4 (30) and 5.5 (31) become active stages 3–5.
+- The parked stages move to 6–11.
+
+A stage number written in a parked handover's header is superseded by this list.
+
+1. ✅ `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel
+2. `22-point-and-ask.md` ✅, `24-learning-modes.md` ✅, `25-misconception-engine.md`, `47-realtime-foundation.md` — Parallel
+3. `23-voice-tutor.md` — Solo. It shares no file with 25 or 47, so those can still be running.
+4. `30-show-me-mode.md` — Solo. It runs after 23 because both edit `TutorPanel.vue`.
+5. `31-guided-tours.md` — Solo. It reuses 30's player and overlay.
+6. `26-adaptive-learner-profile.md`, `37-health-ai-safety-trusted-rag.md`, `45-assignments-class-quizzes.md` — Parallel (parked)
+7. `27-socratic-tutoring.md`, `28-predict-reveal-explain.md`, `38-organ-health-hub.md`, `48-shared-scene-sync.md` — Parallel (parked)
+8. `29-teach-back.md`, `39-disease-awareness-get-help.md`, `46-teacher-dashboard.md` — Parallel (parked)
+9. `32-story-mode.md`, `33-missions-v2.md`, `40-system-health-maps.md` — Parallel (parked)
+10. `34-escape-room.md`, `35-compare-structures.md`, `49-live-classroom.md` — Parallel (parked)
+11. `41-my-body-a-z.md`, `42-advanced-assessment.md`, `43-gamification-v2.md`, `50-peer-collaboration-voice.md` — Parallel (parked)
+
+**Dependency changes made by the re-plan:**
+
+| Handover | Change |
+|---|---|
+| 30 | Its `predict` step kind stays in the contract. Until 28 lands, the player shows it as a reflective pause, and `predictionSlug` is ignored. 28 fills that seam later. |
+| 31 | No longer needs 26. The closing assessment uses a fixed question set per tour, and adaptive selection is a seam for 26. It now needs only 20, 21, 22 and 30. |
+| 32, 43 | Still satisfied: 30 and 31 now land earlier. |
+| 31 | Adds a fourth table, `tour_questions`, beyond §4.9. The assessment engine has no quiz table and questions have no slug, so the tour's fixed question set needs its own table. |
+| 30 | Appends the alias "oxygenated blood" (EN and BN) to 20's `systemic-circulation.php`, so that the PRD's own example matches deterministically. |
 
 ### Dependency check
 

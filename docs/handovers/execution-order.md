@@ -4,7 +4,9 @@ The plan, contracts and file ownership for these handovers are in
 [`final-prd-program.md`](final-prd-program.md).
 
 **Status (2026-12-09):** stage 1 is complete. In stage 2, handovers 22 and 24 are complete;
-25 and 47 are assigned to a teammate and still open. Stages 3–8 are parked in [`later/`](later/).
+25 and 47 are assigned to a teammate and still open. PRD 5.1–5.5 are the current priority, so
+23 (5.1 voice), 30 (5.4 show-me) and 31 (5.5 guided tours) are now active stages 3–5. The
+other handovers are parked in [`later/`](later/) as stages 6–11. The order is program doc §7.1.
 Handovers marked **\*** have no file yet; the program doc already covers their scope.
 
 ## Progress
@@ -20,6 +22,11 @@ Handovers marked **\*** have no file yet; the program doc already covers their s
 | 2 | 24 — Learning modes | ✅ Done | `73d68fe` |
 | 2 | 25 — Misconception engine | ⏳ Open (teammate) | — |
 | 2 | 47 — Realtime foundation | ⏳ Open (teammate) | — |
+| 3 | 23 — Voice tutor (PRD 5.1) | ▶ Next | — |
+| 4 | 30 — Show-me mode (PRD 5.4) | Waiting for 23 | — |
+| 5 | 31 — Guided tours (PRD 5.5) | Waiting for 30 | — |
+
+PRD 5.2 (AI ↔ 3D sync) is handover 21, and PRD 5.3 (Point-and-Ask) is handover 22. Both are done.
 
 **Verification at `73d68fe`:**
 
@@ -40,7 +47,7 @@ The Playwright specs were written but have not been run. They need a seeded data
   - Approve them in `/admin/health/statements`.
   - Confirm WHO's reuse terms.
   - Verify and fill the emergency numbers in `config/health.php`.
-- **20:** editing an organ, structure or relation does not flush the graph cache, so it can be stale for up to 1 hour. The heart has no valve structures, so valves appear only as edge labels.
+- **20:** editing an organ, structure or relation does not flush the graph cache, so it can be stale for up to 1 hour. Of the heart valves, only the mitral valve is a structure; the tricuspid, pulmonary and aortic valves appear only as edge labels.
 - **22:** `keep_healthy` uses the organ story's general guidance, labelled as not yet reviewed, until health statements are approved. `Lessons/Show.vue` has no tutor panel.
 - **24:** `/settings/learning` is not linked from the user menu yet.
 - **44:** the `teach` nav entry is in the `main` group, because `AppLayout` renders only the `main` and `admin` groups.
@@ -53,15 +60,18 @@ The Playwright specs were written but have not been run. They need a seeded data
 
 1. ✅ `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel (all done)
 2. `22-point-and-ask.md` ✅, `24-learning-modes.md` ✅, `25-misconception-engine.md` ⏳, `47-realtime-foundation.md` ⏳ — Parallel
+3. `23-voice-tutor.md` — Solo (may run alongside 25 and 47, since they share no file)
+4. `30-show-me-mode.md` — Solo (after 23; both edit `TutorPanel.vue`)
+5. `31-guided-tours.md` — Solo (after 30; reuses its player and overlay)
 
 **Parked**
 
-3. `23-voice-tutor.md`, `26-adaptive-learner-profile.md`, `37-health-ai-safety-trusted-rag.md`, `45-assignments-class-quizzes.md` — Parallel
-4. `27-socratic-tutoring.md`, `28-predict-reveal-explain.md`\*, `38-organ-health-hub.md`, `48-shared-scene-sync.md` — Parallel
-5. `29-teach-back.md`\*, `30-show-me-mode.md`\*, `39-disease-awareness-get-help.md`, `46-teacher-dashboard.md` — Parallel
-6. `31-guided-tours.md`\*, `32-story-mode.md`\*, `33-missions-v2.md`\*, `40-system-health-maps.md` — Parallel
-7. `34-escape-room.md`\*, `35-compare-structures.md`\*, `49-live-classroom.md` — Parallel
-8. `41-my-body-a-z.md`, `42-advanced-assessment.md`, `43-gamification-v2.md`, `50-peer-collaboration-voice.md` — Parallel
+6. `26-adaptive-learner-profile.md`, `37-health-ai-safety-trusted-rag.md`, `45-assignments-class-quizzes.md` — Parallel
+7. `27-socratic-tutoring.md`, `28-predict-reveal-explain.md`\*, `38-organ-health-hub.md`, `48-shared-scene-sync.md` — Parallel
+8. `29-teach-back.md`\*, `39-disease-awareness-get-help.md`, `46-teacher-dashboard.md` — Parallel
+9. `32-story-mode.md`\*, `33-missions-v2.md`\*, `40-system-health-maps.md` — Parallel
+10. `34-escape-room.md`\*, `35-compare-structures.md`\*, `49-live-classroom.md` — Parallel
+11. `41-my-body-a-z.md`, `42-advanced-assessment.md`, `43-gamification-v2.md`, `50-peer-collaboration-voice.md` — Parallel
 
 ### Between stages (you, as the orchestrator)
 
@@ -86,7 +96,7 @@ Each prompt is complete on its own. Run **one handover per new session**: paste 
 and nothing else. Handovers in the same stage can run at the same time in separate sessions.
 Start stage 2 only after stage 1 is merged and `/verify` is green.
 
-The prompts for completed handovers are kept for reference. Only **25** and **47** remain to run.
+The prompts for completed handovers are kept for reference. Still to run: **25** and **47** (teammate), then **23 → 30 → 31**.
 
 ### Stage 1
 
@@ -206,6 +216,57 @@ Execute the handover docs/handovers/47-realtime-foundation.md in this session, o
 3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
 4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
 5. Do not run composer require or npm install. List the packages, the bootstrap/app.php withBroadcasting change and the composer dev line for me to apply. The app must work fully with REALTIME_ENABLED=false. HandleInertiaRequests.php already has handover 24's learningMode line: add your shared prop as one separate line below it, and add the same prop name to the $shared list in tests/Feature/Design/DesignTokensPageTest.php.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+### Stage 3
+
+**23 — Voice tutor (PRD 5.1)** — ▶ next
+```
+Execute the handover docs/handovers/23-voice-tutor.md in this session, on a new branch feat/f23-voice-tutor created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.4, §6, §7.1, §8), then the handover in full.
+2. Confirm handovers 21 and 22 are merged into main. If either is not, stop and tell me. Handovers 25 and 47 may be running at the same time; they share no file with this one.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. The new app/Contracts voice interfaces are approval-gated: show them to me and wait for my approval before building on them. Browser Web Speech stays the default, with no paid provider and no new npm or composer package. Keep every existing useVoice export and TutorPanel behaviour (21's action chip, 22's point-ask props) working. Voice turns send the same context as typed questions.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+### Stage 4
+
+**30 — Show-me mode (PRD 5.4)** — waiting for 23
+```
+Execute the handover docs/handovers/30-show-me-mode.md in this session, on a new branch feat/f30-show-me-mode created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.2, §4.9, §6, §7.1, §8), then the handover in full.
+2. Confirm handovers 20, 21, 22 and 23 are merged into main. If any is not, stop and tell me.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Demonstrations are deterministic and built from published pathways in the knowledge graph. The LLM may only choose which pathway matches the request, and offline matching must work with AI_PROVIDER=null. Every action goes through TutorActionValidator and ViewerCommandRunner. Handover 28 is not built, so a predict step plays as a reflective pause. resources/js/anatomy stays framework-free.
+6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
+7. Do not commit or push.
+
+When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
+```
+
+### Stage 5
+
+**31 — Guided tours (PRD 5.5)** — waiting for 30
+```
+Execute the handover docs/handovers/31-guided-tours.md in this session, on a new branch feat/f31-guided-tours created from main.
+
+1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.9, §6, §7.1, §8), then the handover in full.
+2. Confirm handovers 20, 21, 22 and 30 are merged into main. If any is not, stop and tell me. Handover 26 is not needed.
+3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
+4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
+5. Reuse 30's DemonstrationPlayer, overlay and composable without editing them. No answer key reaches the client in the closing assessment. The health-concepts stop shows only approved health statements and is skipped when none exist; never write health claims.
 6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
 7. Do not commit or push.
 
