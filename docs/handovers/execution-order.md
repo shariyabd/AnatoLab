@@ -3,8 +3,47 @@
 The plan, contracts and file ownership for these handovers are in
 [`final-prd-program.md`](final-prd-program.md).
 
-**Status:** only stages 1–2 are active. Stages 3–8 are parked in [`later/`](later/).
+**Status (2026-12-09):** stage 1 is complete. In stage 2, handovers 22 and 24 are complete;
+25 and 47 are assigned to a teammate and still open. Stages 3–8 are parked in [`later/`](later/).
 Handovers marked **\*** have no file yet; the program doc already covers their scope.
+
+## Progress
+
+| Stage | Handover | Status | Commit |
+|---|---|---|---|
+| prep | 19 pre-allocated `LearningEventType` cases (program doc §5) | ✅ Done | `4a236fa` |
+| 1 | 20 — Anatomy knowledge graph | ✅ Done | `a890c0a` |
+| 1 | 21 — AI → 3D command bridge | ✅ Done | `a122329` |
+| 1 | 36 — Health knowledge foundation | ✅ Done (content needs a human, see below) | `570cf71` |
+| 1 | 44 — Teacher classrooms | ✅ Done | `688d22d` |
+| 2 | 22 — Point-and-ask | ✅ Done | `1010781` |
+| 2 | 24 — Learning modes | ✅ Done | `73d68fe` |
+| 2 | 25 — Misconception engine | ⏳ Open (teammate) | — |
+| 2 | 47 — Realtime foundation | ⏳ Open (teammate) | — |
+
+**Verification at `73d68fe`:**
+
+| Check | Result |
+|---|---|
+| Pest, full suite | 1,985 passed, 0 failed, 1 todo |
+| PHPStan | 0 errors |
+| Pint | passed |
+| vue-tsc | passed |
+| Vitest | 1,532 passed. 2 failures in `Pages/Exams` (`Result.test.ts`, `Take.test.ts`) were already failing before stage 1. |
+
+The Playwright specs were written but have not been run. They need a seeded database and a running server.
+
+### Open follow-ups from completed handovers
+
+- **36:**
+  - Write the heart and lungs health statements and red flags. The data files carry WHO sources and topic skeletons, but no statement text.
+  - Approve them in `/admin/health/statements`.
+  - Confirm WHO's reuse terms.
+  - Verify and fill the emergency numbers in `config/health.php`.
+- **20:** editing an organ, structure or relation does not flush the graph cache, so it can be stale for up to 1 hour. The heart has no valve structures, so valves appear only as edge labels.
+- **22:** `keep_healthy` uses the organ story's general guidance, labelled as not yet reviewed, until health statements are approved. `Lessons/Show.vue` has no tutor panel.
+- **24:** `/settings/learning` is not linked from the user menu yet.
+- **44:** the `teach` nav entry is in the `main` group, because `AppLayout` renders only the `main` and `admin` groups.
 
 ---
 
@@ -12,8 +51,8 @@ Handovers marked **\*** have no file yet; the program doc already covers their s
 
 **Active**
 
-1. `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel
-2. `22-point-and-ask.md`, `24-learning-modes.md`, `25-misconception-engine.md`, `47-realtime-foundation.md` — Parallel
+1. ✅ `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel (all done)
+2. `22-point-and-ask.md` ✅, `24-learning-modes.md` ✅, `25-misconception-engine.md` ⏳, `47-realtime-foundation.md` ⏳ — Parallel
 
 **Parked**
 
@@ -33,7 +72,7 @@ Handovers marked **\*** have no file yet; the program doc already covers their s
    - `config/navigation.php`
    - `package.json` and `composer.json`
 3. Run `/verify`. The stage is done only when it is green.
-4. **Before stage 1 only:** add the 19 `LearningEventType` cases listed in program doc §5.
+4. ✅ **Before stage 1 only:** add the 19 `LearningEventType` cases listed in program doc §5 (done in `4a236fa`).
 5. **Before un-parking a stage:**
    1. Move its files out of `later/`.
    2. Re-check each file's "Already exists" section against the code as it stands then.
@@ -47,9 +86,11 @@ Each prompt is complete on its own. Run **one handover per new session**: paste 
 and nothing else. Handovers in the same stage can run at the same time in separate sessions.
 Start stage 2 only after stage 1 is merged and `/verify` is green.
 
+The prompts for completed handovers are kept for reference. Only **25** and **47** remain to run.
+
 ### Stage 1
 
-**20 — Anatomy knowledge graph**
+**20 — Anatomy knowledge graph** — ✅ done (`a890c0a`)
 ```
 Execute the handover docs/handovers/20-anatomy-knowledge-graph.md in this session, on a new branch feat/f20-anatomy-knowledge-graph created from main.
 
@@ -64,7 +105,7 @@ Execute the handover docs/handovers/20-anatomy-knowledge-graph.md in this sessio
 When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
 ```
 
-**21 — AI → 3D command bridge**
+**21 — AI → 3D command bridge** — ✅ done (`a122329`)
 ```
 Execute the handover docs/handovers/21-ai-3d-command-bridge.md in this session, on a new branch feat/f21-ai-3d-command-bridge created from main.
 
@@ -79,7 +120,7 @@ Execute the handover docs/handovers/21-ai-3d-command-bridge.md in this session, 
 When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
 ```
 
-**36 — Health knowledge foundation**
+**36 — Health knowledge foundation** — ✅ done (`570cf71`)
 ```
 Execute the handover docs/handovers/36-health-knowledge-foundation.md in this session, on a new branch feat/f36-health-knowledge-foundation created from main.
 
@@ -94,7 +135,7 @@ Execute the handover docs/handovers/36-health-knowledge-foundation.md in this se
 When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
 ```
 
-**44 — Teacher classrooms**
+**44 — Teacher classrooms** — ✅ done (`688d22d`)
 ```
 Execute the handover docs/handovers/44-teacher-classrooms.md in this session, on a new branch feat/f44-teacher-classrooms created from main.
 
@@ -111,7 +152,7 @@ When the last phase is done, report: each phase's result, the tests run with the
 
 ### Stage 2
 
-**22 — Point-and-ask**
+**22 — Point-and-ask** — ✅ done (`1010781`)
 ```
 Execute the handover docs/handovers/22-point-and-ask.md in this session, on a new branch feat/f22-point-and-ask created from main.
 
@@ -126,7 +167,7 @@ Execute the handover docs/handovers/22-point-and-ask.md in this session, on a ne
 When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
 ```
 
-**24 — Learning modes**
+**24 — Learning modes** — ✅ done (`73d68fe`)
 ```
 Execute the handover docs/handovers/24-learning-modes.md in this session, on a new branch feat/f24-learning-modes created from main.
 
@@ -141,12 +182,12 @@ Execute the handover docs/handovers/24-learning-modes.md in this session, on a n
 When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
 ```
 
-**25 — Misconception engine**
+**25 — Misconception engine** — ⏳ open
 ```
 Execute the handover docs/handovers/25-misconception-engine.md in this session, on a new branch feat/f25-misconception-engine created from main.
 
 1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.6, §8.1), then the handover in full.
-2. No unmerged dependencies. This runs in parallel with handovers 22, 24 and 47.
+2. No unmerged dependencies. Stage 1, 22 and 24 are already on main (up to commit 73d68fe), so pull main first. This runs in parallel with handover 47.
 3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
 4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint and PHPStan on the files it touched, show me the real output, and stop for my review before the next phase.
 5. Detect misconceptions through your own Attempt observer; never edit AttemptObserver. MisconceptionRecommendationSource stays a plain class, because handover 26 wires it up later. No answer key or misconception mapping ever reaches the client.
@@ -156,15 +197,15 @@ Execute the handover docs/handovers/25-misconception-engine.md in this session, 
 When the last phase is done, report: each phase's result, the tests run with their output, the registry lines I need to add, and any known gaps.
 ```
 
-**47 — Realtime foundation**
+**47 — Realtime foundation** — ⏳ open
 ```
 Execute the handover docs/handovers/47-realtime-foundation.md in this session, on a new branch feat/f47-realtime-foundation created from main.
 
 1. Read CLAUDE.md, then docs/handovers/final-prd-program.md (§2, §4.11, §8.3), then the handover in full.
-2. No unmerged dependencies. This runs in parallel with handovers 22, 24 and 25.
+2. No unmerged dependencies. Stage 1, 22 and 24 are already on main (up to commit 73d68fe), so pull main first. This runs in parallel with handover 25.
 3. Check the handover's "Already exists" section against the current code. If anything has drifted, report it and stop before writing code.
 4. Work through the phases in order, one sub-agent per phase. After each phase, run that phase's listed tests plus Pint, PHPStan and vue-tsc on the files it touched, show me the real output, and stop for my review before the next phase.
-5. Do not run composer require or npm install. List the packages, the bootstrap/app.php withBroadcasting change and the composer dev line for me to apply. The app must work fully with REALTIME_ENABLED=false. Handover 24 also edits HandleInertiaRequests.php, so keep your change there to one separate shared-prop line.
+5. Do not run composer require or npm install. List the packages, the bootstrap/app.php withBroadcasting change and the composer dev line for me to apply. The app must work fully with REALTIME_ENABLED=false. HandleInertiaRequests.php already has handover 24's learningMode line: add your shared prop as one separate line below it, and add the same prop name to the $shared list in tests/Feature/Design/DesignTokensPageTest.php.
 6. Touch only the files this handover owns, plus its listed additive edits. Never edit orchestrator-only files (DatabaseSeeder, bootstrap/providers.php, config/navigation.php, routes/web.php, routes/api.php, package.json, composer.json, .env, LearningEventType); list the exact lines you need instead.
 7. Do not commit or push.
 
