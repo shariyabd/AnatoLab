@@ -18,8 +18,8 @@ return [
         'bn' => 'বড় একটি চক্র: হৃৎপিণ্ডের বাম দিক থেকে অক্সিজেনসমৃদ্ধ রক্ত দেহের প্রতিটি কলায় যায় এবং অক্সিজেনহীন রক্ত হৃৎপিণ্ডের ডান দিকে ফিরে আসে।',
     ],
     'aliases' => [
-        'en' => ['systemic circulation', 'blood flow to the body', 'heart to body', 'systemic circuit'],
-        'bn' => ['দেহ-সংবহন', 'সিস্টেমিক সংবহন', 'দেহে রক্ত প্রবাহ'],
+        'en' => ['systemic circulation', 'blood flow to the body', 'heart to body', 'systemic circuit', 'oxygenated blood', 'oxygen-rich blood'],
+        'bn' => ['দেহ-সংবহন', 'সিস্টেমিক সংবহন', 'দেহে রক্ত প্রবাহ', 'অক্সিজেনসমৃদ্ধ রক্ত'],
     ],
     'steps' => [
         [

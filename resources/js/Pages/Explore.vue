@@ -5,6 +5,8 @@ import CompareDivider from '@/Components/Anatomy/CompareDivider.vue'
 import RelationshipGraph from '@/Components/Anatomy/RelationshipGraph.vue'
 import ViewerStage from '@/Components/Anatomy/ViewerStage.vue'
 import SectionLabel from '@/Components/Atelier/SectionLabel.vue'
+import DemonstrationOverlay from '@/Components/Demo/DemonstrationOverlay.vue'
+import ShowMeMenu from '@/Components/Demo/ShowMeMenu.vue'
 import AutoRotateSwitch from '@/Components/Explore/AutoRotateSwitch.vue'
 import ComingSoonPanel from '@/Components/Explore/ComingSoonPanel.vue'
 import ExploreToast from '@/Components/Explore/ExploreToast.vue'
@@ -29,10 +31,12 @@ import Icon from '@/Components/Atelier/Icon.vue'
 import TutorPanel from '@/Components/Tutor/TutorPanel.vue'
 import { GUIDED_TOUR_ID } from '@/composables/useAnatomyViewer'
 import { useLearningEvents } from '@/composables/useLearningEvents'
+import { useDemonstration } from '@/composables/useDemonstration'
 import { buildView } from '@/composables/usePointAsk'
 import { fetchRelationGraph, neighbourIds } from '@/composables/useRelationshipGraph'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { useSound } from '@/composables/useSound'
+import { useShowMe, type ShowMeOfferPayload } from '@/composables/useShowMe'
 import { useStructureDetail } from '@/composables/useStructureDetail'
 import { useViewerCommands, type CommandViewer } from '@/composables/useViewerCommands'
 import { useI18n } from '@/i18n'
@@ -129,6 +133,7 @@ const panelTabs = computed<ReadonlyArray<{ key: PanelTab; label: string; icon: s
 /** The other direction: a marker clicked in the canvas. */
 function onViewerSelected(structure: StructureDto | null): void {
   selectedId.value = structure?.id ?? null
+  pauseDemonstrationForStudent()
 
   if (structure !== null) {
     track('structure_selected', { contextType: 'structure', contextId: structure.id })
@@ -231,6 +236,7 @@ function prefetchOrgan(organ: ExploreOrganCard): void {
  */
 function openStructure(id: StructureId): void {
   selectedId.value = id
+  pauseDemonstrationForStudent()
   void stage.value?.focusStructure(id)
 
   track('structure_selected', { contextType: 'structure', contextId: id })
@@ -491,10 +497,76 @@ function runTutorActions(actions: readonly TutorActionPayload[]): void {
   void tutorCommands.run(actions)
 }
 
-// The tutor's choreography belongs to the organ it was about.
+// ------------------------------------------- show me (handover 30)
+
+/**
+ * "Show me" demonstrations. The player runs through `tutorCommands`, the
+ * same channel as the tutor's actions, so the two can never fight over the
+ * camera. Scripts are built server-side from published pathways; this page
+ * only fetches one and plays it.
+ */
+const showMe = useShowMe()
+
+/** The organ the camera state was captured on; it is restored only onto that organ. */
+let demonstrationCameraOrgan: string | null = null
+
+const demo = useDemonstration({
+  executor: tutorCommands,
+  camera: () => ({
+    get: () => {
+      demonstrationCameraOrgan = props.organ?.slug ?? null
+      return stage.value?.getCameraState?.() ?? null
+    },
+    set: (state) =>
+      demonstrationCameraOrgan === (props.organ?.slug ?? null)
+        ? (stage.value?.setCameraState?.(state) ?? Promise.resolve())
+        : Promise.resolve(),
+  }),
+  locale: () => locale.value,
+  onEnded: ({ script, stepsSeen }) => {
+    if (script.pathwaySlug !== undefined) void showMe.complete(script.pathwaySlug, stepsSeen)
+  },
+})
+
+async function startDemonstration(pathwaySlug: string): Promise<void> {
+  const organSlug = props.organ?.slug
+  if (organSlug === undefined) return
+
+  const result = await showMe.script({ organSlug, pathwaySlug })
+  if (props.organ?.slug !== organSlug) return
+
+  if (!result.ok) {
+    showToast(t(`show-me.errors.${result.error}`), 'info')
+    return
+  }
+
+  demo.load(result.script)
+  demo.start()
+}
+
+/** The tutor's "Watch: …" chip. A link offer is a plain link and never arrives here. */
+function startFromOffer(offer: ShowMeOfferPayload): void {
+  if (offer.kind === 'demonstration' && offer.pathwaySlug !== undefined) {
+    void startDemonstration(offer.pathwaySlug)
+  }
+}
+
+/**
+ * The student picked a structure mid-demonstration: pause it. The
+ * demonstration's own focus actions also select (the viewer selects as it
+ * flies), but those arrive while the command runner is busy.
+ */
+function pauseDemonstrationForStudent(): void {
+  if (demo.state.value === 'playing' && !tutorCommands.isRunning.value) demo.pause()
+}
+
+// The tutor's choreography belongs to the organ it was about; so does a demonstration.
 watch(
   () => props.organ?.slug,
-  () => tutorCommands.cancel(),
+  () => {
+    tutorCommands.cancel()
+    void demo.exit()
+  },
 )
 
 // ------------------------------------------------------------- narration
@@ -701,6 +773,31 @@ async function addToFlashcards(): Promise<void> {
           "
         />
 
+        <!-- Show me (handover 30): the organ's demonstrable pathways, and the player. -->
+        <ShowMeMenu
+          v-if="canInteract && organ"
+          :organ-slug="organ.slug"
+          :structure-id="demo.active.value ? null : selectedId"
+          :disabled="!canInteract"
+          @choose="startDemonstration"
+        />
+        <DemonstrationOverlay
+          v-if="demo.active.value && demo.script.value"
+          :title="demo.script.value.title"
+          :step="demo.step.value"
+          :index="demo.index.value"
+          :total="demo.total.value"
+          :state="demo.state.value"
+          :narration="demo.narration.value"
+          @play="demo.play"
+          @pause="demo.pause"
+          @next="demo.next"
+          @previous="demo.previous"
+          @exit="demo.exit"
+          @continue="demo.continue"
+          @toggle-narration="demo.toggleNarration"
+        />
+
         <!--
           Healthy | condition: the handle over the viewer's own split (C5). The
           viewer draws both halves; this is only what the student drags.
@@ -893,7 +990,9 @@ async function addToFlashcards(): Promise<void> {
               :viewer-actions="canInteract"
               :pending-question="pendingQuestion"
               :view-context="currentView"
+              :show-me-offers="canInteract"
               @actions="runTutorActions"
+              @show-me="startFromOffer"
             />
           </div>
         </template>

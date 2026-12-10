@@ -46,6 +46,7 @@ return [
             'tutor_action_run' => 'Watched the tutor show it on the model',
             'point_ask' => 'Asked a quick question about a structure',
             'voice_turn' => 'Asked the tutor by voice',
+            'demonstration_completed' => 'Watched a guided demonstration on the model',
         ],
 
         'many' => [

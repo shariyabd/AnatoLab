@@ -33,4 +33,6 @@ return [
     App\Providers\LearningServiceProvider::class,
     // Handover 23. Speech contracts, the `voice` limiter, the voiceProvider prop.
     App\Providers\VoiceServiceProvider::class,
+    // Handover 30. The `show-me` limiter and the demo offer sources.
+    App\Providers\DemoServiceProvider::class,
 ];

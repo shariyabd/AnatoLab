@@ -4,6 +4,7 @@ import { router, usePage } from '@inertiajs/vue3'
 import Icon from '@/Components/Atelier/Icon.vue'
 import { UiButton } from '@/Components/Ui'
 import { controlClasses } from '@/Components/Ui/controlClasses'
+import ShowMeOfferChip from '@/Components/Demo/ShowMeOfferChip.vue'
 import TutorActionChip from '@/Components/Tutor/TutorActionChip.vue'
 import TutorMessage from '@/Components/Tutor/TutorMessage.vue'
 import ListeningIndicator, { type IndicatorState } from '@/Components/Voice/ListeningIndicator.vue'
@@ -11,6 +12,7 @@ import VoiceButton from '@/Components/Voice/VoiceButton.vue'
 import VoiceSettings from '@/Components/Voice/VoiceSettings.vue'
 import { toPlainText } from '@/Components/Tutor/markdown'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
+import { useShowMe, type ShowMeOfferPayload } from '@/composables/useShowMe'
 import { useSound } from '@/composables/useSound'
 import { jsonHeaders, useTutor } from '@/composables/useTutor'
 import { useTutorI18n } from '@/composables/useTutorI18n'
@@ -63,6 +65,11 @@ import type {
  * read-aloud), saved per learner. A spoken question is sent exactly like a
  * typed one, with the same lesson and view context, so 3D actions in the
  * reply run while it is read aloud.
+ *
+ * Handover 30: with `showMeOffers`, a free-text question (typed or spoken)
+ * also asks, without delaying the reply, whether there is something to
+ * demonstrate; a match shows a "Watch: …" chip under the reply. The chip only
+ * emits `show-me`; nothing plays until the student presses it.
  */
 const props = withDefaults(
   defineProps<{
@@ -89,6 +96,8 @@ const props = withDefaults(
     lessonSlug?: string | null
     /** Reads the 3D view at the moment a question is sent. */
     viewContext?: (() => PointAskView | null) | null
+    /** Handover 30: offer "Show me" demonstrations for free-text questions. */
+    showMeOffers?: boolean
   }>(),
   {
     organSlug: null,
@@ -101,6 +110,7 @@ const props = withDefaults(
     pendingQuestion: null,
     lessonSlug: null,
     viewContext: null,
+    showMeOffers: false,
   },
 )
 
@@ -113,6 +123,8 @@ const emit = defineEmits<{
    * re-validates them before the viewer sees any.
    */
   (event: 'actions', actions: readonly TutorActionPayload[]): void
+  /** The student pressed a show-me offer's chip (handover 30). */
+  (event: 'show-me', offer: ShowMeOfferPayload): void
 }>()
 
 function actionsOf(entry: {
@@ -367,10 +379,33 @@ function askContext(intent: TutorIntent | null = null): TutorAskContext {
   }
 }
 
+/* ---- Show me offers (handover 30) ------------------------------------- */
+
+const showMe = useShowMe()
+
+/** The offer for the latest question, shown under the reply that followed it. */
+const showMeOffer = ref<{ offer: ShowMeOfferPayload; after: string | null } | null>(null)
+let showMeTicket = 0
+
+/** Asks in the background; a failed or stale match shows nothing. */
+function offerShowMe(question: string, ticket: number): void {
+  const organSlug = props.organSlug
+  if (organSlug === null) return
+
+  const after = latestLiveKey.value
+  void showMe.match(question, organSlug, props.structureId).then((offer) => {
+    if (ticket === showMeTicket && offer !== null) showMeOffer.value = { offer, after }
+  })
+}
+
 async function send(question: string, intent: TutorIntent | null = null): Promise<void> {
   voice.stopSpeaking()
   notice.value = null
-  await ask(question, askContext(intent))
+  showMeOffer.value = null
+  const ticket = ++showMeTicket
+  const reply = ask(question, askContext(intent))
+  if (intent === null && props.showMeOffers) offerShowMe(question, ticket)
+  await reply
 }
 
 /** A Point-and-Ask chip: its question, sent with its intent. */
@@ -701,6 +736,21 @@ defineExpose({ ask: send, askIntent, explain: runExplain, quizMe, focusInput, re
               :actions="actionsOf(entry)"
               :replayable="viewerActions"
               @replay="emit('actions', actionsOf(entry))"
+            />
+          </li>
+          <li
+            v-if="
+              showMeOffer !== null &&
+              entry.role === 'assistant' &&
+              entry.key === latestLiveKey &&
+              entry.key !== showMeOffer.after
+            "
+            class="pl-11"
+            data-show-me-row
+          >
+            <ShowMeOfferChip
+              :offer="showMeOffer.offer"
+              @start="(offer: ShowMeOfferPayload) => emit('show-me', offer)"
             />
           </li>
         </template>

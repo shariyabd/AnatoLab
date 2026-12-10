@@ -1,0 +1,30 @@
+{
+  "overlay": {
+    "label": "Show me: {title}",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "previous": "Previous step",
+    "exit": "Exit demonstration",
+    "continue": "Continue",
+    "step_of": "Step {n} of {total}",
+    "narration_on": "Narration on",
+    "narration_off": "Narration off",
+    "narration_unavailable": "No voice on this device. Captions only."
+  },
+  "menu": {
+    "button": "Show me",
+    "empty": "Nothing to demonstrate on this organ yet."
+  },
+  "offer": {
+    "watch": "Watch: {title}",
+    "open": "Open: {title}"
+  },
+  "script": {
+    "summary": "Here is the whole route again, from start to finish."
+  },
+  "errors": {
+    "not_demonstrable": "That cannot be demonstrated on this organ.",
+    "failed": "The demonstration could not be loaded. Please try again."
+  }
+}
