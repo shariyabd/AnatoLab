@@ -35,4 +35,6 @@ return [
     App\Providers\VoiceServiceProvider::class,
     // Handover 30. The `show-me` limiter and the demo offer sources.
     App\Providers\DemoServiceProvider::class,
+    // Handover 31. Tags the tour offer source into the demo offer registry.
+    App\Providers\TourServiceProvider::class,
 ];

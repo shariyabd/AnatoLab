@@ -63,6 +63,8 @@ final class DatabaseSeeder extends Seeder
             StructureRelationExtensionSeeder::class,
             HealthContentSeeder::class,
             StructureModeTextSeeder::class,
+            // Handover 31. Needs organs, structures, pathways and the question bank.
+            TourSeeder::class,
 
             // Handover 14. Last on purpose: it asserts that every row PRD §44
             // walks over was produced by the seeders above, then adds the

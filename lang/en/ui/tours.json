@@ -1,0 +1,56 @@
+{
+  "head_title": "Guided tours",
+  "index": {
+    "eyebrow": "Learn",
+    "title": "Guided tours",
+    "lead": "Short guided walks through an organ. Pause any time to ask the tutor, then finish with a quick check.",
+    "minutes": "About {count} min|About {count} min",
+    "stops": "{count} stop|{count} stops",
+    "open": "Start the tour",
+    "empty_title": "No tours yet",
+    "empty_body": "Guided tours will appear here once they are published."
+  },
+  "show": {
+    "estimate": "About {count} min|About {count} min",
+    "stop_estimate": "~{seconds} s",
+    "stop_of": "Stop {n} of {total}",
+    "rail_label": "Tour stops",
+    "current": "Current stop",
+    "done": "Done",
+    "start": "Start the tour",
+    "resume_title": "Welcome back",
+    "resume_body": "You stopped at {title}.",
+    "resume": "Resume",
+    "start_over": "Start over",
+    "next_stop": "Next: {title} · ~{seconds} s",
+    "continue": "Continue",
+    "replay": "Play this stop again",
+    "ask_tutor": "Ask the tutor",
+    "back_to_tour": "Back to the tour",
+    "tutor_label": "Ask the tutor about this stop",
+    "finished": "Tour complete",
+    "finished_body": "You finished {title}.",
+    "all_tours": "All tours",
+    "unavailable": "This stop is not available right now."
+  },
+  "health": {
+    "disclaimer": "Educational information, not medical advice.",
+    "source": "Source: {publisher}, {title}"
+  },
+  "assessment": {
+    "title": "Tour check: {tour}",
+    "intro": "{count} short question to finish the tour.|{count} short questions to finish the tour.",
+    "start": "Start the check",
+    "submit": "Finish the check",
+    "score": "{correct} of {total} correct",
+    "unavailable": "The check is not available right now."
+  },
+  "errors": {
+    "not_finished": "Finish every stop and the check before completing the tour.",
+    "load_failed": "The tour could not be loaded. Please try again."
+  },
+  "entry": {
+    "take": "Take the {minutes}-minute tour",
+    "label": "Guided tour: {title}"
+  }
+}

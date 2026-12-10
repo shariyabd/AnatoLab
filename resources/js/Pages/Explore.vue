@@ -29,6 +29,7 @@ import {
 } from '@/Components/Explore/exploreActions'
 import Icon from '@/Components/Atelier/Icon.vue'
 import TutorPanel from '@/Components/Tutor/TutorPanel.vue'
+import TourEntryLink from '@/Components/Tours/TourEntryLink.vue'
 import { GUIDED_TOUR_ID } from '@/composables/useAnatomyViewer'
 import { useLearningEvents } from '@/composables/useLearningEvents'
 import { useDemonstration } from '@/composables/useDemonstration'
@@ -910,6 +911,7 @@ async function addToFlashcards(): Promise<void> {
             @flashcards="addToFlashcards"
             @hear-story="hearStory"
           />
+          <TourEntryLink :organ-slug="organ?.slug ?? null" />
         </template>
 
         <template #structure>

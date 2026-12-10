@@ -151,6 +151,16 @@ return [
             'order' => 100,
         ],
 
+        // Handover 31. Guided anatomy tours (25 is the atlas, so the next free slot).
+        [
+            'key' => 'tours',
+            'label' => 'Tours',
+            'route' => 'tours.index',
+            'icon' => 'compass',
+            'roles' => ['student', 'teacher', 'admin'],
+            'order' => 26,
+        ],
+
     ],
 
     'admin' => [
