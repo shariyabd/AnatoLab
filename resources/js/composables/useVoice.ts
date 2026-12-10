@@ -16,110 +16,32 @@
  * talking after the student has navigated away.
  */
 
-import { getCurrentScope, onScopeDispose, readonly, ref, shallowRef } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, readonly, ref, shallowRef } from 'vue'
 import { useTutorI18n } from '@/composables/useTutorI18n'
+import { WebSpeechInput, COULD_NOT_START } from '@/voice/WebSpeechInput'
+import { WebSpeechOutput } from '@/voice/WebSpeechOutput'
+import { pickVoice, primaryOf } from '@/voice/voiceCatalog'
+import {
+  MAX_RATE,
+  MIN_RATE,
+  type SpeechInputProvider,
+  type SpeechOutputProvider,
+  type VoiceGender,
+  type VoiceMode,
+  type VoiceOption,
+} from '@/voice/types'
 
-/* Minimal typings: lib.dom does not ship SpeechRecognition. */
-interface RecognitionAlternative {
-  readonly transcript: string
-}
-interface RecognitionResult {
-  readonly isFinal: boolean
-  readonly length: number
-  readonly [index: number]: RecognitionAlternative
-}
-interface RecognitionResultList {
-  readonly length: number
-  readonly [index: number]: RecognitionResult
-}
-export interface RecognitionEventLike {
-  readonly resultIndex: number
-  readonly results: RecognitionResultList
-}
-export interface RecognitionErrorLike {
-  readonly error: string
-}
-export interface SpeechRecognitionLike {
-  lang: string
-  interimResults: boolean
-  continuous: boolean
-  maxAlternatives: number
-  onresult: ((event: RecognitionEventLike) => void) | null
-  onerror: ((event: RecognitionErrorLike) => void) | null
-  onend: (() => void) | null
-  start(): void
-  stop(): void
-  abort(): void
-}
-type RecognitionConstructor = new () => SpeechRecognitionLike
-
-function recognitionConstructor(): RecognitionConstructor | null {
-  if (typeof window === 'undefined') return null
-  const scope = window as unknown as {
-    SpeechRecognition?: RecognitionConstructor
-    webkitSpeechRecognition?: RecognitionConstructor
-  }
-
-  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null
-}
-
-function synthesis(): SpeechSynthesis | null {
-  if (typeof window === 'undefined') return null
-  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return null
-
-  return window.speechSynthesis ?? null
-}
-
-const NATURAL = /natural|neural|premium|enhanced|wavenet/i
-const PLEASANT = /google|samantha|daniel|karen|serena|moira|aria|jenny|guy|libby|sonia|ava|allison/i
-const ROBOTIC =
-  /espeak|compact|fred|albert|zarvox|trinoids|bad news|bells|boing|bubbles|cellos|whisper/i
-
-/** Regional tags to prefer, in order, when the exact one is not installed. */
-const REGIONAL_PREFERENCE: Record<string, readonly string[]> = {
-  en: ['en-gb', 'en-us'],
-  bn: ['bn-bd', 'bn-in'],
-}
-
-function primaryOf(lang: string): string {
-  return lang.replace('_', '-').toLowerCase().split('-')[0] ?? ''
-}
-
-/**
- * The most natural voice on offer for `lang`'s language (English by default),
- * or null when the device has none — then the caller decides whether to let
- * the browser pick. Exported for tests: voice lists differ on every platform.
+/*
+ * Handover 23: the recogniser and synthesiser moved behind provider
+ * interfaces (resources/js/voice/). Everything this module exported before
+ * is still exported from here, with the same behaviour.
  */
-export function pickVoice(
-  voices: readonly SpeechSynthesisVoice[],
-  lang = 'en-GB',
-): SpeechSynthesisVoice | null {
-  let best: SpeechSynthesisVoice | null = null
-  let bestScore = -Infinity
-  const primary = primaryOf(lang)
-  const regional = REGIONAL_PREFERENCE[primary] ?? []
-
-  for (const voice of voices) {
-    const voiceLang = voice.lang.replace('_', '-').toLowerCase()
-    if (primaryOf(voiceLang) !== primary) continue
-
-    let score = 0
-    if (voiceLang === lang.toLowerCase()) score += 4
-    else if (regional.includes(voiceLang)) score += 3 - regional.indexOf(voiceLang)
-    if (NATURAL.test(voice.name)) score += 6
-    if (PLEASANT.test(voice.name)) score += 3
-    if (ROBOTIC.test(voice.name)) score -= 8
-    if (voice.localService) score += 1
-    if (voice.default) score += 1
-
-    if (score > bestScore) {
-      best = voice
-      bestScore = score
-    }
-  }
-
-  return best
-}
+export type {
+  RecognitionErrorLike,
+  RecognitionEventLike,
+  SpeechRecognitionLike,
+} from '@/voice/WebSpeechInput'
+export { pickVoice }
 
 /** Recognition error code → catalog key under `tutor.voice`. */
 const RECOGNITION_ERRORS: Record<string, string> = {
@@ -129,11 +51,7 @@ const RECOGNITION_ERRORS: Record<string, string> = {
   'no-speech': 'no_speech',
   network: 'network',
   'language-not-supported': 'language_not_supported',
-}
-
-/** A second tag to try when the browser will not listen in the first. */
-const RECOGNITION_FALLBACK: Record<string, string> = {
-  'bn-bd': 'bn-IN',
+  [COULD_NOT_START]: 'could_not_start',
 }
 
 export interface VoiceOptions {
@@ -143,33 +61,70 @@ export interface VoiceOptions {
    * the next question without remounting.
    */
   lang?: string | (() => string)
+  /** Handover 23: the speech input to use; browser recognition by default. */
+  input?: SpeechInputProvider
+  /** Handover 23: the speech output to use; browser synthesis by default. */
+  output?: SpeechOutputProvider
+}
+
+/** Optional hooks for one listening turn (handover 23's conversation loop). */
+export interface ListenHooks {
+  /** Every interim transcript, as it grows. */
+  onInterim?: (text: string) => void
+  /** Listening ended; `heard` is false when nothing usable was transcribed. */
+  onEnd?: (heard: boolean) => void
+  /** Do not stop a reply that is being read aloud (barge-in listening). */
+  keepSpeaking?: boolean
+}
+
+function clampRate(rate: number): number {
+  if (!Number.isFinite(rate)) return 1
+
+  return Math.min(MAX_RATE, Math.max(MIN_RATE, Math.round(rate * 100) / 100))
 }
 
 export function useVoice(options: VoiceOptions = {}) {
   const { t } = useTutorI18n()
   const currentLang = (): string =>
     (typeof options.lang === 'function' ? options.lang() : options.lang) ?? 'en-GB'
-  const Recognition = recognitionConstructor()
-  const speech = synthesis()
+  const input: SpeechInputProvider = options.input ?? new WebSpeechInput()
+  const output: SpeechOutputProvider = options.output ?? new WebSpeechOutput()
 
-  const recognitionSupported = Recognition !== null
-  const synthesisSupported = speech !== null
+  const recognitionSupported = input.supported
+  const synthesisSupported = output.supported
 
   const isListening = ref(false)
   const interim = ref('')
   const listenError = ref<string | null>(null)
   const isSpeaking = ref(false)
 
+  /* Handover 23 additions. */
+  const mode = ref<VoiceMode>('toggle')
+  const voiceGender = ref<VoiceGender>('any')
+  const selectedVoice = shallowRef<VoiceOption | null>(null)
+  const rate = ref(1)
+  const level = ref(0)
+
   /* Voice lists load asynchronously in Chrome; keep a reactive copy. */
-  const voices = shallowRef<readonly SpeechSynthesisVoice[]>(speech?.getVoices() ?? [])
-  const refreshVoices = (): void => {
-    voices.value = speech?.getVoices() ?? []
-  }
-  const voiceEvents = speech as unknown as {
-    addEventListener?: (type: string, listener: () => void) => void
-    removeEventListener?: (type: string, listener: () => void) => void
-  } | null
-  voiceEvents?.addEventListener?.('voiceschanged', refreshVoices)
+  const voiceRevision = ref(0)
+  const stopVoiceWatch = output.onVoicesChanged?.(() => {
+    voiceRevision.value += 1
+  })
+
+  /** Every voice for the current language, best first. */
+  const availableVoices = computed<VoiceOption[]>(() => {
+    void voiceRevision.value
+
+    return output.voices(currentLang())
+  })
+
+  /** Voices for the current language, best first; filtered by gender when one is chosen. */
+  const voices = computed<VoiceOption[]>(() => {
+    const all = availableVoices.value
+    if (voiceGender.value === 'any') return all
+
+    return all.filter((voice) => voice.gender === voiceGender.value)
+  })
 
   /**
    * Whether read-aloud can speak `lang` (default: the current language).
@@ -177,105 +132,147 @@ export function useVoice(options: VoiceOptions = {}) {
    * language needs an installed voice of its own.
    */
   function hasVoiceFor(lang: string = currentLang()): boolean {
-    if (speech === null) return false
+    void voiceRevision.value
+    if (!output.supported) return false
     if (primaryOf(lang) === 'en') return true
+    if (output.canSpeak !== undefined) return output.canSpeak(lang)
 
-    return pickVoice(voices.value.length > 0 ? voices.value : speech.getVoices(), lang) !== null
+    return output.voices(lang).length > 0
   }
 
-  let recognition: SpeechRecognitionLike | null = null
-  let utterance: SpeechSynthesisUtterance | null = null
+  /* ---- Listening -------------------------------------------------------- */
+
+  let onFinalHandler: ((transcript: string) => void) | null = null
+  let hooks: ListenHooks = {}
+  let heardText = ''
+  const unsubscribers: Array<() => void> = []
+
+  unsubscribers.push(
+    input.on('interim', (text: string) => {
+      if (!isListening.value) return
+      interim.value = text
+      hooks.onInterim?.(text)
+    }),
+    input.on('final', (text: string) => {
+      if (!isListening.value) return
+      heardText = text
+    }),
+    input.on('error', (code: string) => {
+      const key = RECOGNITION_ERRORS[code] ?? 'stopped'
+      listenError.value = t(`tutor.voice.${key}`)
+    }),
+    input.on('level', (value: number) => {
+      level.value = typeof value === 'number' && Number.isFinite(value) ? value : 0
+    }),
+    input.on('end', () => {
+      if (!isListening.value) return
+      isListening.value = false
+      interim.value = ''
+      level.value = 0
+      const transcript = heardText.trim()
+      const onFinal = onFinalHandler
+      const turnHooks = hooks
+      heardText = ''
+      onFinalHandler = null
+      hooks = {}
+      if (transcript !== '') onFinal?.(transcript)
+      turnHooks.onEnd?.(transcript !== '')
+    }),
+  )
 
   function startListening(
     onFinal: (transcript: string) => void,
     lang: string = currentLang(),
+    turnHooks: ListenHooks = {},
   ): void {
-    if (Recognition === null || isListening.value) return
+    if (!input.supported || isListening.value) return
 
-    stopSpeaking()
+    if (turnHooks.keepSpeaking !== true) stopSpeaking()
     listenError.value = null
     interim.value = ''
-
-    const instance = new Recognition()
-    instance.lang = lang
-    instance.interimResults = true
-    instance.continuous = false
-    instance.maxAlternatives = 1
-
-    let finalText = ''
-    let retryWith: string | null = null
-
-    instance.onresult = (event) => {
-      let live = ''
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const result = event.results[i]
-        const text = result?.[0]?.transcript ?? ''
-        if (result?.isFinal) finalText += text
-        else live += text
-      }
-      interim.value = (finalText + live).trim()
-    }
-
-    instance.onerror = (event) => {
-      if (event.error === 'aborted') return
-
-      const fallback = RECOGNITION_FALLBACK[lang.toLowerCase()]
-      if (event.error === 'language-not-supported' && fallback !== undefined) {
-        // bn-BD is not offered everywhere; bn-IN hears the same language.
-        retryWith = fallback
-        return
-      }
-
-      const key = RECOGNITION_ERRORS[event.error] ?? 'stopped'
-      listenError.value = t(`tutor.voice.${key}`)
-    }
-
-    instance.onend = () => {
-      isListening.value = false
-      recognition = null
-      const transcript = finalText.trim()
-      interim.value = ''
-      if (retryWith !== null && transcript === '') {
-        startListening(onFinal, retryWith)
-        return
-      }
-      if (transcript !== '') onFinal(transcript)
-    }
-
-    recognition = instance
+    heardText = ''
+    onFinalHandler = onFinal
+    hooks = turnHooks
     isListening.value = true
 
-    try {
-      instance.start()
-    } catch {
-      isListening.value = false
-      recognition = null
-      listenError.value = t('tutor.voice.could_not_start')
-    }
+    input.start({ lang, continuous: false })
   }
 
   /** Ends listening; a final transcript already heard is still delivered. */
   function stopListening(): void {
-    recognition?.stop()
+    input.stop()
   }
 
   /** Ends listening and discards whatever was heard. */
   function cancelListening(): void {
-    if (recognition === null) return
-    const instance = recognition
-    instance.onresult = null
-    instance.onend = null
-    instance.abort()
-    recognition = null
+    input.cancel()
+    if (!isListening.value) return
     isListening.value = false
     interim.value = ''
+    level.value = 0
+    heardText = ''
+    onFinalHandler = null
+    hooks = {}
   }
 
+  /* ---- Speaking --------------------------------------------------------- */
+
+  let speakToken = 0
+
   function stopSpeaking(): void {
-    if (speech === null) return
-    if (utterance !== null || isSpeaking.value) speech.cancel()
-    utterance = null
+    if (!output.supported) return
+    speakToken += 1
+    output.stop()
     isSpeaking.value = false
+  }
+
+  /** The voice to read `lang` with: the chosen one, else the best of the gender. */
+  function voiceFor(lang: string): VoiceOption | undefined {
+    const chosen = selectedVoice.value
+    if (chosen !== null && primaryOf(chosen.lang) === primaryOf(lang)) return chosen
+    if (voiceGender.value === 'any') return undefined
+
+    return (
+      pickVoice(
+        output.voices(lang).filter((voice) => voice.gender === voiceGender.value),
+        lang,
+      ) ?? undefined
+    )
+  }
+
+  /**
+   * Reads `text` aloud and resolves true when it has finished (or was
+   * stopped); resolves false at once when it could not start — no voice for a
+   * non-English language: Bangla read by an English voice is noise, not help.
+   */
+  function speakAsync(text: string, lang: string = currentLang()): Promise<boolean> {
+    if (!output.supported) return Promise.resolve(false)
+    const clean = text.trim()
+    if (clean === '') return Promise.resolve(false)
+
+    stopSpeaking()
+
+    if (!hasVoiceFor(lang)) return Promise.resolve(false)
+
+    const token = speakToken
+    isSpeaking.value = true
+    const finish = (): void => {
+      if (token !== speakToken) return
+      isSpeaking.value = false
+    }
+
+    return output
+      .speak(clean, { lang, voice: voiceFor(lang), rate: rate.value, onEnd: finish })
+      .then(
+        () => {
+          finish()
+          return true
+        },
+        () => {
+          finish()
+          return false
+        },
+      )
   }
 
   /**
@@ -284,45 +281,48 @@ export function useVoice(options: VoiceOptions = {}) {
    * noise, not help.
    */
   function speak(text: string, lang: string = currentLang()): boolean {
-    if (speech === null) return false
-    const clean = text.trim()
-    if (clean === '') return false
-
-    stopSpeaking()
-
-    const voice = pickVoice(speech.getVoices(), lang)
-    if (voice === null && primaryOf(lang) !== 'en') return false
-
-    const next = new SpeechSynthesisUtterance(clean)
-    if (voice !== null) {
-      next.voice = voice
-      next.lang = voice.lang
-    } else {
-      next.lang = lang
+    if (!output.supported || text.trim() === '') return false
+    if (!hasVoiceFor(lang)) {
+      stopSpeaking()
+      return false
     }
-    next.rate = 1
-    next.pitch = 1
-
-    const finish = (): void => {
-      if (utterance !== next) return
-      utterance = null
-      isSpeaking.value = false
-    }
-    next.onend = finish
-    next.onerror = finish
-
-    utterance = next
-    isSpeaking.value = true
-    speech.speak(next)
+    void speakAsync(text, lang)
 
     return true
+  }
+
+  /* ---- Preferences (handover 23) ---------------------------------------- */
+
+  function setMode(next: VoiceMode): void {
+    if (next !== mode.value && isListening.value) cancelListening()
+    mode.value = next
+  }
+
+  /** Choose a voice by id (null: let the language decide). Unknown ids clear it. */
+  function setVoice(id: string | null): void {
+    if (id === null) {
+      selectedVoice.value = null
+      return
+    }
+    selectedVoice.value = output.voices().find((voice) => voice.id === id) ?? null
+  }
+
+  function setGender(next: VoiceGender): void {
+    voiceGender.value = next
+    const chosen = selectedVoice.value
+    if (chosen !== null && next !== 'any' && chosen.gender !== next) selectedVoice.value = null
+  }
+
+  function setRate(next: number): void {
+    rate.value = clampRate(next)
   }
 
   if (getCurrentScope() !== undefined) {
     onScopeDispose(() => {
       cancelListening()
       stopSpeaking()
-      voiceEvents?.removeEventListener?.('voiceschanged', refreshVoices)
+      stopVoiceWatch?.()
+      unsubscribers.forEach((unsubscribe) => unsubscribe())
     })
   }
 
@@ -339,5 +339,20 @@ export function useVoice(options: VoiceOptions = {}) {
     speak,
     stopSpeaking,
     hasVoiceFor,
+    // Handover 23.
+    mode: readonly(mode),
+    voices,
+    availableVoices,
+    selectedVoice: readonly(selectedVoice),
+    voiceGender: readonly(voiceGender),
+    rate: readonly(rate),
+    level: readonly(level),
+    setVoice,
+    setMode,
+    setGender,
+    setRate,
+    speakAsync,
   }
 }
+
+export type VoiceApi = ReturnType<typeof useVoice>

@@ -31,7 +31,7 @@ it('renders the same page for a signed-in user', function (): void {
 it('passes the page no props of its own', function (): void {
     // The palette has one source of truth — theme.css, read back by the
     // browser. A prop here would be a second copy of it and the first to rot.
-    $shared = ['auth', 'navigation', 'flash', 'csrfToken', 'errors', 'locale', 'locales', 'messages', 'learningMode'];
+    $shared = ['auth', 'navigation', 'flash', 'csrfToken', 'errors', 'locale', 'locales', 'messages', 'learningMode', 'voiceProvider'];
 
     $this->get('/design-tokens')
         ->assertOk()

@@ -31,4 +31,6 @@ return [
     App\Providers\ClassroomServiceProvider::class,
     // Handover 24. Tags the learning-mode and narrator prompt fragments.
     App\Providers\LearningServiceProvider::class,
+    // Handover 23. Speech contracts, the `voice` limiter, the voiceProvider prop.
+    App\Providers\VoiceServiceProvider::class,
 ];

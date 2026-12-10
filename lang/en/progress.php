@@ -45,6 +45,7 @@ return [
             'flashcard_reviewed' => 'Reviewed a flashcard',
             'tutor_action_run' => 'Watched the tutor show it on the model',
             'point_ask' => 'Asked a quick question about a structure',
+            'voice_turn' => 'Asked the tutor by voice',
         ],
 
         'many' => [

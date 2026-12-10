@@ -1,0 +1,39 @@
+{
+  "button": {
+    "start": "Ask by voice",
+    "stop": "Stop listening",
+    "hold": "Hold to talk",
+    "hold_title": "Hold the button, or the Space key, while you speak",
+    "continuous_start": "Start a hands-free voice conversation",
+    "continuous_stop": "End the voice conversation"
+  },
+  "state": {
+    "listening": "Listening…",
+    "thinking": "Thinking…",
+    "speaking": "Speaking…",
+    "conversation": "Voice conversation on"
+  },
+  "settings": {
+    "open": "Voice settings",
+    "title": "Voice settings",
+    "voice": "Voice",
+    "voice_auto": "Best available",
+    "no_voices": "This device has no voice for this language.",
+    "gender": "Voice type",
+    "gender_any": "Any",
+    "gender_female": "Female",
+    "gender_male": "Male",
+    "rate": "Speaking speed",
+    "rate_value": "{rate}×",
+    "mode": "Microphone",
+    "mode_toggle": "Tap to talk",
+    "mode_hold": "Hold to talk",
+    "mode_continuous": "Hands-free conversation",
+    "auto_read": "Read replies aloud",
+    "close": "Close voice settings"
+  },
+  "conversation": {
+    "ended_silence": "The voice conversation ended because it went quiet. Tap the microphone to start again.",
+    "ended_time": "The voice conversation ended after five minutes. Tap the microphone to start again."
+  }
+}

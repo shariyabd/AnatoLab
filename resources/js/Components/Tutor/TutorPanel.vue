@@ -1,18 +1,31 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { router, usePage } from '@inertiajs/vue3'
 import Icon from '@/Components/Atelier/Icon.vue'
 import { UiButton } from '@/Components/Ui'
 import { controlClasses } from '@/Components/Ui/controlClasses'
 import TutorActionChip from '@/Components/Tutor/TutorActionChip.vue'
 import TutorMessage from '@/Components/Tutor/TutorMessage.vue'
+import ListeningIndicator, { type IndicatorState } from '@/Components/Voice/ListeningIndicator.vue'
+import VoiceButton from '@/Components/Voice/VoiceButton.vue'
+import VoiceSettings from '@/Components/Voice/VoiceSettings.vue'
 import { toPlainText } from '@/Components/Tutor/markdown'
 import { usePrefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { useSound } from '@/composables/useSound'
-import { useTutor } from '@/composables/useTutor'
+import { jsonHeaders, useTutor } from '@/composables/useTutor'
 import { useTutorI18n } from '@/composables/useTutorI18n'
 import { useTutorPractice } from '@/composables/useTutorPractice'
 import { useVoice } from '@/composables/useVoice'
+import { speechProvidersFor } from '@/voice'
+import { ConversationLoop, type LoopState, type LoopStopReason } from '@/voice/conversationLoop'
+import {
+  DEFAULT_PREFERENCES,
+  fetchPreferences,
+  loadLocalPreferences,
+  savePreferences,
+  type VoicePreferences,
+} from '@/voice/preferences'
+import type { VoiceMode } from '@/voice/types'
 import type {
   PendingQuestion,
   PointAskView,
@@ -43,6 +56,13 @@ import type {
  * page's language (the server reads the locale), voice input listens in
  * Bangla (bn-BD, falling back to bn-IN) when the page is Bangla, and
  * read-aloud uses a Bangla voice — or says the device has none.
+ *
+ * Handover 23: the microphone is a VoiceButton with three modes — tap to
+ * talk, hold to talk, and a hands-free conversation loop — plus a listening
+ * indicator and voice settings (voice, male/female where known, speed, mode,
+ * read-aloud), saved per learner. A spoken question is sent exactly like a
+ * typed one, with the same lesson and view context, so 3D actions in the
+ * reply run while it is read aloud.
  */
 const props = withDefaults(
   defineProps<{
@@ -124,7 +144,11 @@ const {
 
 const { t, locale, speechLang } = useTutorI18n()
 const { isStarting, practiceAvailable, startPractice } = useTutorPractice()
-const voice = useVoice({ lang: () => speechLang.value })
+const page = usePage()
+const voice = useVoice({
+  lang: () => speechLang.value,
+  ...speechProvidersFor((page?.props as Record<string, unknown> | undefined)?.voiceProvider),
+})
 const reducedMotion = usePrefersReducedMotion()
 const { play } = useSound()
 
@@ -186,17 +210,94 @@ function loadReadAloud(): boolean {
 
 const readAloud = ref(voice.synthesisSupported && loadReadAloud())
 
-/** Read-aloud is on but the device cannot speak this language (Bangla). */
-const noVoice = computed(() => readAloud.value && !voice.hasVoiceFor(speechLang.value))
+/** The hands-free conversation's state (handover 23, phase 5). */
+const loopState = ref<LoopState>('idle')
+const conversationOn = computed(() => loopState.value !== 'idle')
 
-function toggleReadAloud(): void {
-  readAloud.value = !readAloud.value
+/** Read-aloud is on but the device cannot speak this language (Bangla). */
+const noVoice = computed(
+  () => (readAloud.value || conversationOn.value) && !voice.hasVoiceFor(speechLang.value),
+)
+
+function setReadAloud(on: boolean): void {
+  readAloud.value = voice.synthesisSupported && on
   if (!readAloud.value) voice.stopSpeaking()
   try {
     window.localStorage.setItem(READ_ALOUD_KEY, readAloud.value ? '1' : '0')
   } catch {
     // Storage blocked: the toggle still works for this visit.
   }
+}
+
+function toggleReadAloud(): void {
+  setReadAloud(!readAloud.value)
+  updatePreferences({ autoRead: readAloud.value })
+}
+
+/* ---- Voice preferences (handover 23) ---------------------------------- */
+
+const signedIn = computed(() => {
+  const auth = (page?.props as Record<string, unknown> | undefined)?.auth as
+    { user?: unknown } | undefined
+
+  return auth?.user !== null && auth?.user !== undefined
+})
+
+const preferences = ref<VoicePreferences>({ ...DEFAULT_PREFERENCES, autoRead: readAloud.value })
+const settingsOpen = ref(false)
+const hasVoiceControls = computed(() => voice.recognitionSupported || voice.synthesisSupported)
+
+/** Make the voice follow `next`; read-aloud too, unless told this device decides it. */
+function applyPreferences(next: VoicePreferences, options: { readAloud: boolean }): void {
+  preferences.value = next
+  voice.setRate(next.rate)
+  voice.setGender(next.gender ?? 'any')
+  voice.setVoice(next.voiceUri)
+  if (next.mode !== voice.mode.value) setVoiceMode(next.mode)
+  if (options.readAloud && next.autoRead !== readAloud.value) setReadAloud(next.autoRead)
+}
+
+function updatePreferences(changes: Partial<VoicePreferences>): void {
+  const next = { ...preferences.value, ...changes }
+  applyPreferences(next, { readAloud: 'autoRead' in changes })
+  void savePreferences(next, { remote: signedIn.value })
+}
+
+/* A voice saved by URI may load after the page does (Chrome lists voices late). */
+watch(voice.availableVoices, () => {
+  const uri = preferences.value.voiceUri
+  if (uri !== null && voice.selectedVoice.value === null) voice.setVoice(uri)
+})
+
+onMounted(() => {
+  const local = loadLocalPreferences()
+  // Read-aloud already has its own switch on this device; it wins when set.
+  const deviceDecides = readAloudStored()
+  if (local !== null) applyPreferences(local, { readAloud: !deviceDecides })
+  if (!signedIn.value) return
+
+  void fetchPreferences().then((remote) => {
+    if (remote !== null) applyPreferences(remote, { readAloud: !deviceDecides })
+  })
+})
+
+function readAloudStored(): boolean {
+  try {
+    return window.localStorage.getItem(READ_ALOUD_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
+/** Notes a question asked by voice (`voice_turn`, recorded server-side). */
+function recordVoiceTurn(mode: VoiceMode): void {
+  if (!signedIn.value) return
+  void fetch('/api/v1/voice/turns', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: jsonHeaders(true),
+    body: JSON.stringify({ mode }),
+  }).catch(() => undefined)
 }
 
 /* ---- Context changes -------------------------------------------------- */
@@ -217,11 +318,17 @@ watch(
 
 watch(latestLiveKey, (key) => {
   if (key === null) return
-  voice.stopSpeaking()
+  // In a hands-free conversation the loop reads the reply itself.
+  if (!conversationOn.value) voice.stopSpeaking()
   play('tick')
 
   const reply = entries.value.find((entry) => entry.key === key)
-  if (readAloud.value && reply !== undefined && reply.role === 'assistant') {
+  if (
+    readAloud.value &&
+    !conversationOn.value &&
+    reply !== undefined &&
+    reply.role === 'assistant'
+  ) {
     voice.speak(toPlainText((reply as TutorTurn).content), speechLang.value)
   }
 
@@ -323,6 +430,13 @@ async function quizMe(): Promise<void> {
   notice.value = outcome.message
 }
 
+/** A spoken question: sent like a typed one, then noted as a voice turn. */
+async function sendVoice(question: string, mode: VoiceMode): Promise<void> {
+  draft.value = ''
+  await send(question)
+  recordVoiceTurn(mode)
+}
+
 function toggleMic(): void {
   if (voice.isListening.value) {
     voice.stopListening()
@@ -332,13 +446,99 @@ function toggleMic(): void {
   play('select')
   voice.startListening((transcript) => {
     if (transcript.trim().length >= 3) {
-      draft.value = ''
-      void send(transcript.trim())
+      void sendVoice(transcript.trim(), 'toggle')
     } else {
       draft.value = transcript
     }
   })
 }
+
+/* ---- Hold to talk ------------------------------------------------------ */
+
+function startHold(): void {
+  if (isThinking.value) return
+  play('select')
+  voice.startListening((transcript) => {
+    // Sent on release; a fragment under three characters is discarded.
+    if (transcript.trim().length >= 3) void sendVoice(transcript.trim(), 'hold')
+  })
+}
+
+function endHold(): void {
+  voice.stopListening()
+}
+
+/* ---- Hands-free conversation (phase 5) -------------------------------- */
+
+const conversationNotice: Record<Exclude<LoopStopReason, 'user'>, string> = {
+  silence: 'voice.conversation.ended_silence',
+  timeout: 'voice.conversation.ended_time',
+}
+
+const loop = new ConversationLoop({
+  listen: (handlers) =>
+    voice.startListening(handlers.onFinal, speechLang.value, {
+      onInterim: handlers.onInterim,
+      onEnd: handlers.onEnd,
+      keepSpeaking: handlers.keepSpeaking,
+    }),
+  cancelListening: () => voice.cancelListening(),
+  send: async (text) => {
+    const before = latestLiveKey.value
+    await sendVoice(text, 'continuous')
+    const key = latestLiveKey.value
+    if (key === null || key === before) return null
+    const reply = entries.value.find((entry) => entry.key === key)
+    if (reply === undefined || reply.role !== 'assistant') return null
+
+    return toPlainText((reply as TutorTurn).content)
+  },
+  speak: (text) => voice.speakAsync(text, speechLang.value),
+  stopSpeaking: () => voice.stopSpeaking(),
+  onState: (state) => {
+    loopState.value = state
+  },
+  onStop: (reason) => {
+    if (reason !== 'user') notice.value = t(conversationNotice[reason])
+  },
+})
+
+function toggleConversation(): void {
+  if (loop.active) {
+    loop.stop()
+    return
+  }
+  play('select')
+  notice.value = null
+  loop.start()
+}
+
+function setVoiceMode(mode: VoiceMode): void {
+  if (loop.active) loop.stop()
+  voice.setMode(mode)
+}
+
+function onVoiceToggle(): void {
+  if (voice.mode.value === 'continuous') toggleConversation()
+  else toggleMic()
+}
+
+/** What the indicator shows: the loop's state while it runs, else the mic's. */
+const indicatorState = computed<IndicatorState>(() => {
+  if (conversationOn.value) {
+    if (loopState.value === 'sending') return 'thinking'
+    if (loopState.value === 'speaking') return voice.isSpeaking.value ? 'speaking' : 'listening'
+
+    return 'listening'
+  }
+  if (voice.isListening.value) return 'listening'
+  if (voice.isSpeaking.value) return 'speaking'
+
+  return 'idle'
+})
+
+// Leaving the page ends the conversation; useVoice releases the mic and speech.
+onBeforeUnmount(() => loop.stop())
 
 function focusInput(): void {
   inputEl.value?.focus()
@@ -417,6 +617,28 @@ defineExpose({ ask: send, askIntent, explain: runExplain, quizMe, focusInput, re
           data-read-aloud
           @click="toggleReadAloud"
         />
+        <div v-if="hasVoiceControls" class="relative">
+          <UiButton
+            variant="ghost"
+            size="sm"
+            icon="sliders"
+            :aria-label="t('voice.settings.open')"
+            :aria-expanded="settingsOpen ? 'true' : 'false'"
+            :title="t('voice.settings.open')"
+            data-voice-settings
+            @click="settingsOpen = !settingsOpen"
+          />
+          <VoiceSettings
+            v-if="settingsOpen"
+            class="absolute top-full right-0 z-20 mt-2"
+            :voices="voice.availableVoices.value"
+            :preferences="preferences"
+            :recognition-supported="voice.recognitionSupported"
+            :synthesis-supported="voice.synthesisSupported"
+            @update="updatePreferences"
+            @close="settingsOpen = false"
+          />
+        </div>
         <UiButton
           v-if="entries.length > 0"
           variant="ghost"
@@ -573,6 +795,14 @@ defineExpose({ ask: send, askIntent, explain: runExplain, quizMe, focusInput, re
         </UiButton>
       </div>
 
+      <ListeningIndicator
+        class="mb-2.5"
+        :state="indicatorState"
+        :level="voice.level.value"
+        :reduced-motion="reducedMotion"
+        :conversation="conversationOn"
+      />
+
       <form class="flex items-center gap-2" @submit.prevent="submit">
         <label class="sr-only" :for="inputId">{{ t('tutor.panel.input_label') }}</label>
         <div class="relative min-w-0 flex-1">
@@ -589,17 +819,14 @@ defineExpose({ ask: send, askIntent, explain: runExplain, quizMe, focusInput, re
             @input="onInput"
           />
         </div>
-        <UiButton
+        <VoiceButton
           v-if="voice.recognitionSupported"
-          :variant="voice.isListening.value ? 'primary' : 'secondary'"
-          :icon="voice.isListening.value ? 'mic-off' : 'mic'"
-          :aria-pressed="voice.isListening.value ? 'true' : 'false'"
-          :aria-label="
-            voice.isListening.value ? t('tutor.panel.mic_stop') : t('tutor.panel.mic_start')
-          "
-          :disabled="isThinking"
-          data-mic
-          @click="toggleMic"
+          :mode="voice.mode.value"
+          :active="voice.mode.value === 'continuous' ? conversationOn : voice.isListening.value"
+          :disabled="isThinking && !conversationOn"
+          @toggle="onVoiceToggle"
+          @press="startHold"
+          @release="endHold"
         />
         <UiButton
           type="submit"
