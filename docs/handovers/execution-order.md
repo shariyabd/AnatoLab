@@ -3,9 +3,9 @@
 The plan, contracts and file ownership for these handovers are in
 [`final-prd-program.md`](final-prd-program.md).
 
-**Status (2026-12-09):** stage 1 is complete. In stage 2, handovers 22 and 24 are complete;
-25 and 47 are assigned to a teammate and still open. PRD 5.1–5.5 are the current priority, so
-23 (5.1 voice), 30 (5.4 show-me) and 31 (5.5 guided tours) are now active stages 3–5. The
+**Status (2026-12-10):** stages 1, 3, 4 and 5 are complete. In stage 2, handovers 22 and 24 are
+complete; 25 and 47 are assigned to a teammate and still open. PRD 5.1–5.5 are done:
+23 (5.1 voice), 30 (5.4 show-me) and 31 (5.5 guided tours) were stages 3–5. The
 other handovers are parked in [`later/`](later/) as stages 6–11. The order is program doc §7.1.
 Handovers marked **\*** have no file yet; the program doc already covers their scope.
 
@@ -22,21 +22,21 @@ Handovers marked **\*** have no file yet; the program doc already covers their s
 | 2 | 24 — Learning modes | ✅ Done | `73d68fe` |
 | 2 | 25 — Misconception engine | ⏳ Open (teammate) | — |
 | 2 | 47 — Realtime foundation | ⏳ Open (teammate) | — |
-| 3 | 23 — Voice tutor (PRD 5.1) | ▶ Next | — |
-| 4 | 30 — Show-me mode (PRD 5.4) | Waiting for 23 | — |
-| 5 | 31 — Guided tours (PRD 5.5) | Waiting for 30 | — |
+| 3 | 23 — Voice tutor (PRD 5.1) | ✅ Done | `384a47c` |
+| 4 | 30 — Show-me mode (PRD 5.4) | ✅ Done | `574b0d3` |
+| 5 | 31 — Guided tours (PRD 5.5) | ✅ Done | `9c137db` |
 
 PRD 5.2 (AI ↔ 3D sync) is handover 21, and PRD 5.3 (Point-and-Ask) is handover 22. Both are done.
 
-**Verification at `73d68fe`:**
+**Verification at `9c137db`** (stages 1–5):
 
 | Check | Result |
 |---|---|
-| Pest, full suite | 1,985 passed, 0 failed, 1 todo |
+| Pest, full suite | 2,116 passed, 1 todo. The one failure (`DesignTokensPageTest`, missing `voiceProvider`) was fixed and re-run green. |
 | PHPStan | 0 errors |
 | Pint | passed |
 | vue-tsc | passed |
-| Vitest | 1,532 passed. 2 failures in `Pages/Exams` (`Result.test.ts`, `Take.test.ts`) were already failing before stage 1. |
+| Vitest | 1,683 passed. 2 failures in `Pages/Exams` (`Result.test.ts`, `Take.test.ts`) were already failing before stage 1. |
 
 The Playwright specs were written but have not been run. They need a seeded database and a running server.
 
@@ -51,6 +51,8 @@ The Playwright specs were written but have not been run. They need a seeded data
 - **22:** `keep_healthy` uses the organ story's general guidance, labelled as not yet reviewed, until health statements are approved. `Lessons/Show.vue` has no tutor panel.
 - **24:** `/settings/learning` is not linked from the user menu yet.
 - **44:** the `teach` nav entry is in the `main` group, because `AppLayout` renders only the `main` and `admin` groups.
+- **23:** the five voice Contracts in `app/Contracts/` need approval. In hands-free mode on loudspeakers, the tutor's own voice can trigger barge-in.
+- **31:** the blood-flow stop's intro sentence (EN and BN) was written by the agent and needs review. The health-concepts stop is skipped until health statements are approved.
 
 ---
 
@@ -60,9 +62,9 @@ The Playwright specs were written but have not been run. They need a seeded data
 
 1. ✅ `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel (all done)
 2. `22-point-and-ask.md` ✅, `24-learning-modes.md` ✅, `25-misconception-engine.md` ⏳, `47-realtime-foundation.md` ⏳ — Parallel
-3. `23-voice-tutor.md` — Solo (may run alongside 25 and 47, since they share no file)
-4. `30-show-me-mode.md` — Solo (after 23; both edit `TutorPanel.vue`)
-5. `31-guided-tours.md` — Solo (after 30; reuses its player and overlay)
+3. ✅ `23-voice-tutor.md` — Solo (may run alongside 25 and 47, since they share no file)
+4. ✅ `30-show-me-mode.md` — Solo (after 23; both edit `TutorPanel.vue`)
+5. ✅ `31-guided-tours.md` — Solo (after 30; reuses its player and overlay)
 
 **Parked**
 
@@ -96,7 +98,7 @@ Each prompt is complete on its own. Run **one handover per new session**: paste 
 and nothing else. Handovers in the same stage can run at the same time in separate sessions.
 Start stage 2 only after stage 1 is merged and `/verify` is green.
 
-The prompts for completed handovers are kept for reference. Still to run: **25** and **47** (teammate), then **23 → 30 → 31**.
+The prompts for completed handovers are kept for reference. Still to run: **25** and **47** (teammate).
 
 ### Stage 1
 
@@ -224,7 +226,7 @@ When the last phase is done, report: each phase's result, the tests run with the
 
 ### Stage 3
 
-**23 — Voice tutor (PRD 5.1)** — ▶ next
+**23 — Voice tutor (PRD 5.1)** — ✅ done (`384a47c`)
 ```
 Execute the handover docs/handovers/23-voice-tutor.md in this session, on a new branch feat/f23-voice-tutor created from main.
 
@@ -241,7 +243,7 @@ When the last phase is done, report: each phase's result, the tests run with the
 
 ### Stage 4
 
-**30 — Show-me mode (PRD 5.4)** — waiting for 23
+**30 — Show-me mode (PRD 5.4)** — ✅ done (`574b0d3`)
 ```
 Execute the handover docs/handovers/30-show-me-mode.md in this session, on a new branch feat/f30-show-me-mode created from main.
 
@@ -258,7 +260,7 @@ When the last phase is done, report: each phase's result, the tests run with the
 
 ### Stage 5
 
-**31 — Guided tours (PRD 5.5)** — waiting for 30
+**31 — Guided tours (PRD 5.5)** — ✅ done (`9c137db`)
 ```
 Execute the handover docs/handovers/31-guided-tours.md in this session, on a new branch feat/f31-guided-tours created from main.
 

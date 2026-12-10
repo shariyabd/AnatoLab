@@ -102,11 +102,11 @@ Every handover has these sections:
 
 ## 3. The handovers
 
-**Folder layout and status (re-planned 2026-12-09).** Stage 1 is done. In stage 2, 22 and 24 are done and 25 and 47 are open. PRD 5.1–5.5 were pulled forward: 23, 30 and 31 are now active stages 3–5. The order in §7.1 supersedes §7.
+**Folder layout and status (re-planned 2026-12-09).** Stage 1 is done. In stage 2, 22 and 24 are done and 25 and 47 are open. PRD 5.1–5.5 were pulled forward: 23, 30 and 31 were stages 3–5 and are done. The order in §7.1 supersedes §7.
 
 | Where | What | Status |
 |---|---|---|
-| `docs/handovers/` | Active handovers: 20, 21, 22, 24, 36, 44 (done); 25, 47 (open); 23, 30, 31 (stages 3–5) | **Active** |
+| `docs/handovers/` | Active handovers: 20, 21, 22, 24, 36, 44 (done); 25, 47 (open); 23, 30, 31 (stages 3–5, done) | **Active** |
 | `docs/handovers/later/` | Parked handovers already written: 26, 27, 37–43, 45, 46, 48–50 | **Parked**: complete drafts |
 | *(no file yet)* | 28, 29, 32, 33, 34, 35 | **Planned only**: their contracts are in §4 and their order in §7.1, but the handover files still need writing |
 
@@ -460,9 +460,9 @@ A stage number written in a parked handover's header is superseded by this list.
 
 1. ✅ `20-anatomy-knowledge-graph.md`, `21-ai-3d-command-bridge.md`, `36-health-knowledge-foundation.md`, `44-teacher-classrooms.md` — Parallel
 2. `22-point-and-ask.md` ✅, `24-learning-modes.md` ✅, `25-misconception-engine.md`, `47-realtime-foundation.md` — Parallel
-3. `23-voice-tutor.md` — Solo. It shares no file with 25 or 47, so those can still be running.
-4. `30-show-me-mode.md` — Solo. It runs after 23 because both edit `TutorPanel.vue`.
-5. `31-guided-tours.md` — Solo. It reuses 30's player and overlay.
+3. ✅ `23-voice-tutor.md` — Solo. It shares no file with 25 or 47, so those can still be running.
+4. ✅ `30-show-me-mode.md` — Solo. It runs after 23 because both edit `TutorPanel.vue`.
+5. ✅ `31-guided-tours.md` — Solo. It reuses 30's player and overlay.
 6. `26-adaptive-learner-profile.md`, `37-health-ai-safety-trusted-rag.md`, `45-assignments-class-quizzes.md` — Parallel (parked)
 7. `27-socratic-tutoring.md`, `28-predict-reveal-explain.md`, `38-organ-health-hub.md`, `48-shared-scene-sync.md` — Parallel (parked)
 8. `29-teach-back.md`, `39-disease-awareness-get-help.md`, `46-teacher-dashboard.md` — Parallel (parked)
